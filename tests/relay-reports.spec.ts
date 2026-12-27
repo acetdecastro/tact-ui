@@ -137,3 +137,17 @@ test("completing work updates every report and Undo restores the linked tasks", 
   await expect(page.getByRole("checkbox")).toHaveCount(2);
   await expect(page.getByRole("combobox", { name: "Assignee" })).toHaveText("Unassigned");
 });
+
+test("adjacent hovered and current reports keep the primary navigation gap", async ({ page }) => {
+  await signIn(page, report("workload"));
+  const nav = navigation(page);
+  const current = nav.getByRole("link", { name: "Team workload" });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Project health" }).hover();
+  const gaps = await nav.evaluate((element) => {
+    const rows = Array.from(element.querySelectorAll("a"), (link) => link.getBoundingClientRect());
+    return rows.slice(1).map((row, index) => row.top - rows[index].bottom);
+  });
+  expect(gaps[0]).toBeGreaterThan(0);
+  expect(gaps.slice(-2)).toEqual([gaps[0], gaps[0]]);
+});
