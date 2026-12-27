@@ -172,7 +172,7 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
           {taskMetric("Upcoming", { status: "open", due: "upcoming" })}
         </div>
         {open.length ? (
-          <TaskList {...work} tasks={open} />
+          <TaskList {...work} tasks={open} byDeadline />
         ) : (
           <EmptyState title="All tasks complete">
             <Link className="relay-text-link" href={tasksHref()}>

@@ -397,6 +397,22 @@ export const coreGuides = {
     states:
       "Turn on reminders to enable the weekend setting. The thumb changes position without a transition when reduced motion is enabled.",
   },
+  ActionBar: {
+    group: "Data",
+    description: "Keep actions for selected records within reach.",
+    anatomy: "A sticky group with a live count, actions and a clear button.",
+    props: [
+      ["count", "number", "Number of selected records. Zero hides the group."],
+      ["onClear", "() => void", "Clear selection and return focus to a useful control."],
+      ["clearLabel", "string", "Accessible name for the clear button. Defaults to Clear selection."],
+      content,
+    ],
+    usage:
+      "Place the bar after the records in their scrolling region. Scope selection to visible IDs and keep batch changes reversible.",
+    accessibility:
+      "Label each checkbox. Use a mixed state for a partial selection and keep Escape available to clear selection after nested menus close.",
+    states: "Select one or both records. Preview the total or clear the selection to hide the bar.",
+  },
   Table: {
     group: "Data",
     description: "Align records in columns so values can be compared.",
@@ -423,11 +439,11 @@ export const coreGuides = {
       ["TableCell", "td props", "Supports colSpan and rowSpan for grouped content."],
     ],
     usage:
-      "Keep labels left aligned and amounts right aligned. Sort the original values before formatting them. Use a short list on narrow screens when only a few fields matter.",
+      "Keep labels left aligned and amounts right aligned. Sort the original values before formatting them. Stack details on narrow screens and move sorting above the rows. Keep the same sort state and hide duplicate controls.",
     accessibility:
       "Use real column headers. Put the sorting button inside its header and aria-sort on the sorted header cell. Keep actions reachable by keyboard.",
     states:
-      "Press Paid to reverse the order. Use a Skeleton during loading and a resettable EmptyState when filters leave no rows.",
+      "Press Customer to sort by name or Paid to sort by amount. Paired chevrons mark other sortable columns. Use a Skeleton during loading and a resettable EmptyState when filters leave no rows.",
   },
   EmptyState: {
     group: "Data",

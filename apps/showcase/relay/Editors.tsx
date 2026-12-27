@@ -1,6 +1,7 @@
 import {
   Button,
   Combobox,
+  DateField,
   Dialog,
   DialogClose,
   Field,
@@ -95,7 +96,7 @@ export function useEditors(workspace: Workspace, onSave: Save) {
         return;
       }
       const due = dateField.current?.value || null;
-      if (dateField.current?.validity.badInput || (due && !isDate(due))) {
+      if (dateField.current?.validity.valid === false || (due && !isDate(due))) {
         setError({ field: "due", message: "Enter a valid date or clear this field." });
         dateField.current?.focus();
         return;
@@ -201,8 +202,8 @@ export function useEditors(workspace: Workspace, onSave: Save) {
               </Field>
               <div className="relay-deadline">
                 <Field label="Due date" error={error?.field === "due" && error.message}>
-                  <TextInput
-                    type="date"
+                  <DateField
+                    today={TODAY}
                     ref={dateField}
                     defaultValue={task ? (task.due ?? "") : TODAY}
                     onValueChange={() => setError(null)}

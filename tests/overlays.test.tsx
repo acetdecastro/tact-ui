@@ -88,6 +88,7 @@ test("a nested alert focuses Cancel, closes independently, and confirms only by 
         title="Reset preferences?"
         description="Your saved books will stay available."
         onConfirm={reset}
+        destructive
         confirmLabel="Restore defaults"
       />
     </Dialog>,
@@ -100,6 +101,9 @@ test("a nested alert focuses Cancel, closes independently, and confirms only by 
     name: "Reset preferences?",
     description: "Your saved books will stay available.",
   });
+  expect(
+    screen.getByRole("alertdialog").querySelector(".kubai-icon-trash")?.getAttribute("aria-hidden"),
+  ).toBe("true");
   const safe = screen.getByRole("button", { name: "Cancel" });
   await waitFor(() => expect(document.activeElement).toBe(safe));
   await user.keyboard("{Enter}");
@@ -169,6 +173,7 @@ test("the notice live region persists when empty while its actions follow the me
 test("notice tone leaves urgency under the application's control", () => {
   const { rerender } = render(<Notice tone="error" message="Sync failed" />);
   const status = screen.getByRole("status");
+  expect(status.querySelector(".kubai-duotone.kubai-icon-circle-x")).toBeTruthy();
   expect(status.querySelector(".tact-status")?.getAttribute("data-tone")).toBe("error");
   expect(status.querySelector(".tact-status")?.getAttribute("aria-hidden")).toBe("true");
   rerender(<Notice role="alert" tone="warning" message="Unsaved changes will be lost" />);

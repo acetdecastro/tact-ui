@@ -21,6 +21,8 @@
   --relay-sidebar: 4.75rem;
 }
 .relay-sidebar {
+  width:100%;
+  gap:0;
   container: relay-sidebar / inline-size;
   display: flex;
   flex-direction: column;
@@ -47,6 +49,7 @@
   gap: 0;
 }
 .relay-sidebar-head .relay-brand {
+  white-space: nowrap;
   min-width: 0;
   overflow: hidden;
   margin-right: auto;
@@ -88,19 +91,19 @@
   background: transparent;
 }
 .relay-nav .tact-button[data-active="true"],
-.relay-subnav a[aria-current] {
+.relay-reports-nav ul a[aria-current] {
   color: var(--tact-color-text-primary);
   background: color-mix(in srgb, currentColor 8%, transparent);
   font-weight: var(--tact-weight-medium);
 }
-.relay-caret {
+.tact-nav-caret {
   margin-inline-start: auto;
 }
-.relay-subnav {
+.relay-reports-nav ul {
   overflow: hidden;
   position: relative;
 }
-.relay-subnav::before {
+.relay-reports-nav ul::before {
   content: "";
   position: absolute;
   inset-block: var(--tact-space-1);
@@ -108,7 +111,7 @@
   width: var(--tact-border-width);
   background: color-mix(in srgb, currentColor 15%, transparent);
 }
-.relay-subnav a {
+.relay-reports-nav ul a {
   display: flex;
   align-items: center;
   margin-inline-start: var(--tact-size-sm);
@@ -122,12 +125,12 @@
   transition: background var(--tact-duration-press);
 }
 @media (pointer: coarse) {
-  .relay-subnav a {
+  .relay-reports-nav ul a {
     min-height: max(var(--tact-size-md), var(--tact-control-height));
   }
 }
 @media (hover: hover) {
-  .relay-subnav a:hover {
+  .relay-reports-nav ul a:hover {
     background: color-mix(in srgb, currentColor 7%, transparent);
     color: var(--tact-color-text-primary);
   }
@@ -176,7 +179,7 @@
   padding-inline: var(--tact-space-2);
 }
 .relay-sidebar .relay-account > svg,
-.relay-sidebar .relay-caret {
+.relay-sidebar .tact-nav-caret {
   margin-right: var(--tact-space-2);
 }
 /* Reveal the copy only when it fits, including during interrupted transitions. */
@@ -184,7 +187,7 @@
   :is(
     .relay-brand,
     .relay-nav .tact-button > span,
-    .relay-subnav,
+    .relay-reports-nav ul,
     .relay-identity,
     .relay-account > svg
   ) {
@@ -195,10 +198,10 @@
     :is(
       .relay-brand,
       .relay-nav .tact-button > span,
-      .relay-subnav,
+      .relay-reports-nav ul,
       .relay-identity,
       .relay-account > svg,
-      .relay-caret
+      .tact-nav-caret
     ) {
     opacity: 0;
     transition: none;
@@ -436,3 +439,5 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
     border-color: CanvasText;
   }
 }
+.relay-commands {display:flex;align-items:center;gap:var(--tact-space-1)}
+.relay-meta:has(.relay-commands) {align-items:center;flex-wrap:wrap}

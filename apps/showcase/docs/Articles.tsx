@@ -130,6 +130,23 @@ const pages: Record<string, [string, React.ReactNode]> = {
         <code>html &#123; font-family: var(--tact-font-sans); &#125;</code> in your app CSS. To keep your
         own typeface, skip <code>fonts.css</code> and override <code>--tact-font-sans</code>.
       </p>
+      <h2>Swift Package Manager</h2>
+      <p>
+        In Xcode, add this checkout as a local package. Choose <code>TactTokens</code> for the generated
+        values or <code>TactUI</code> for the SwiftUI button and card. The native examples live in{" "}
+        <code>apps/swift-examples</code>.
+      </p>
+      <Code>{`import SwiftUI
+import TactUI
+
+struct ReadingAction: View {
+    let save: () -> Void
+
+    var body: some View {
+        Button("Log reading", action: save)
+            .buttonStyle(TactButtonStyle())
+    }
+}`}</Code>
       <h2>Using Tailwind</h2>
       <p>
         Tailwind v4 projects can opt into the shared theme. Review semantic aliases such as primary and

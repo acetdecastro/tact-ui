@@ -1,12 +1,28 @@
 "use client";
 
-import { Notice, ToastProvider, UndoIcon, useToast } from "@tact-ui/react";
-import { useSearchParams } from "next/navigation";
+import {
+  CommandPalette,
+  IconButton,
+  SearchIcon,
+  Notice,
+  ToastProvider,
+  UndoIcon,
+  useToast,
+} from "@tact-ui/react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Auth } from "./Auth";
 import { useEditors } from "./Editors";
-import { type Destination, destination, relayHref } from "./links";
-import { type Change, type Identity, type Session, type Task, TODAY } from "./model";
+import {
+  type Destination,
+  destination,
+  relayHref,
+  projectsHref,
+  tasksHref,
+  reportHref,
+  reports,
+} from "./links";
+import { type Change, type Identity, type Session, type Task, type TaskPatch, TODAY } from "./model";
 import { Overview } from "./Overview";
 import { Projects } from "./Projects";
 import { Reports } from "./Reports";
@@ -41,6 +57,14 @@ function Workspace({
 }) {
   const { workspace } = session;
   const toast = useToast();
+  const router = useRouter();
+  const destinations = [
+    ["Overview", relayHref],
+    ["Projects", projectsHref()],
+    ["Tasks", tasksHref()],
+    ...reports.map((report) => [report.label, reportHref(report.id)]),
+    ...workspace.projects.map((project) => [project.name, projectsHref(project.id)]),
+  ];
   function undo() {
     if (lastToast.current) toast.close(lastToast.current.id);
     lastToast.current = null;
@@ -55,8 +79,9 @@ function Workspace({
     tone: "success" | "information" = "success",
   ) {
     actions.change(change, message, target);
-    const record = change.kind === "project" ? change.project : change.task;
-    const item = `${change.kind}-${record.id}`;
+    const record =
+      change.kind === "project" ? change.project : change.kind === "task" ? change.task : undefined;
+    const item = record ? `${change.kind}-${record.id}` : "batch";
     const previous = lastToast.current;
     // Only the latest change can be undone. Keep earlier confirmations on their original timers.
     if (previous && previous.item !== item) {
@@ -66,7 +91,7 @@ function Workspace({
       id: previous?.item === item ? previous.id : undefined,
       tone,
       title: message,
-      description: "name" in record ? record.name : record.title,
+      description: record ? ("name" in record ? record.name : record.title) : undefined,
       actionProps: {
         onClick: undo,
         children: (
@@ -93,7 +118,28 @@ function Workspace({
     });
   }
 
-  const work = { workspace, editProject, editTask, toggleTask };
+  function updateTasks(tasks: Task[], patch: TaskPatch) {
+    const ids = tasks
+      .filter((t) => ("status" in patch ? t.status !== patch.status : t.assigneeId !== patch.assigneeId))
+      .map((t) => t.id);
+    if (!ids.length) return;
+    const result =
+      "status" in patch
+        ? patch.status === "done"
+          ? "completed"
+          : "updated"
+        : patch.assigneeId
+          ? "assigned"
+          : "unassigned";
+    const target = `relay-toggle-${ids[0]}`;
+    save(
+      { kind: "batch", ids, patch },
+      `${ids.length} ${ids.length === 1 ? "task" : "tasks"} ${result}.`,
+      target,
+    );
+    focusAfterChange(target);
+  }
+  const work = { workspace, editProject, editTask, toggleTask, updateTasks };
   return (
     <div className="relay-shell" data-collapsed={session.collapsed}>
       <Sidebar
@@ -114,8 +160,29 @@ function Workspace({
             {workspace.name}
             {route.view === "reports" && " / Reports"}
           </span>
-          <span>
-            <time dateTime={TODAY}>{sampleDate}</time> · Sample data
+          <span className="relay-commands">
+            <span>
+              <time dateTime={TODAY}>{sampleDate}</time> · Sample data
+            </span>
+            <CommandPalette
+              shortcut
+              title="Go to"
+              trigger={
+                <IconButton
+                  size="sm"
+                  aria-label="Search workspace"
+                  aria-keyshortcuts="Meta+k Control+k"
+                  title="Search workspace (Command K or Ctrl K)"
+                >
+                  <SearchIcon size={16} />
+                </IconButton>
+              }
+              commands={destinations.map(([label, href]) => ({
+                id: href,
+                label,
+                onSelect: () => router.push(href),
+              }))}
+            />
           </span>
         </div>
         {actions.temporary && (

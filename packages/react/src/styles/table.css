@@ -39,3 +39,91 @@
     min-height: var(--tact-size-md);
   }
 }
+
+.tact-table-sort-hint {
+  color: var(--tact-color-text-muted);
+}
+.tact-table th[aria-sort],
+.tact-table-sort:is(:hover, :focus-visible) .tact-table-sort-hint {
+  color: var(--tact-color-text-primary);
+}
+.tact-table tbody tr:has(:focus-visible) {
+  background-color: var(--tact-color-surface-subtle);
+}
+@media (hover: hover) {
+  .tact-table tbody tr:hover:has(a[href], button:enabled, input:enabled, [role="checkbox"]) {
+    background-color: var(--tact-color-surface-subtle);
+  }
+}
+
+.tact-action-bar {
+  position: sticky;
+  bottom: max(var(--tact-space-4), env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  margin: var(--tact-space-4) auto;
+  padding: var(--tact-space-2);
+  gap: var(--tact-space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--tact-color-surface-raised);
+  border: var(--tact-border-width) solid var(--tact-color-border-subtle);
+  border-radius: var(--tact-radius-lg);
+  box-shadow: var(--tact-shadow-md);
+  font-size: var(--tact-type-label);
+}
+.tact-action-bar[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 var(--tact-space-2);
+}
+.tact-action-count {
+  padding-inline: var(--tact-space-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--tact-weight-medium);
+}
+.tact-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--tact-space-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tact-action-bar {
+    transition:
+      opacity var(--tact-duration-press),
+      translate var(--tact-duration-selection) var(--tact-ease-standard),
+      display var(--tact-duration-selection) allow-discrete;
+  }
+  @starting-style {
+    .tact-action-bar:not([hidden]) {
+      opacity: 0;
+      translate: 0 var(--tact-space-2);
+    }
+  }
+  .tact-action-count > span {
+    animation: tact-count-in var(--tact-duration-press) var(--tact-ease-standard);
+  }
+}
+@keyframes tact-count-in {
+  from {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 32rem) {
+  .tact-action-bar {
+    padding: var(--tact-space-1);
+    gap: var(--tact-space-1);
+  }
+  .tact-action-count {
+    padding-inline: var(--tact-space-1);
+  }
+  .tact-action-buttons .tact-button[data-size="sm"] {
+    padding-inline: var(--tact-space-2);
+  }
+}

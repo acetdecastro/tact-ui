@@ -41,3 +41,5 @@ jobs:
         with:
           persist-credentials: false
       - run: swiftc -swift-version 6 -typecheck packages/tokens/generated/TactTokens.swift
+      - run: swift build --target TactExamples
+      - run: swift test

@@ -1,6 +1,7 @@
 import {
   Autocomplete,
   Button,
+  DateField,
   Dialog,
   Field,
   Metric,
@@ -116,8 +117,8 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
       }}
       description={`Issue date · ${displayDate(today)}`}
       trigger={
-        <Button className="ledger-create">
-          <PlusIcon />
+        <Button data-kubai-trigger className="ledger-create">
+          <PlusIcon motion />
           New invoice
         </Button>
       }
@@ -153,7 +154,7 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
           <TextInput name="amount" inputMode="decimal" placeholder="0.00" required />
         </Field>
         <Field label="Due date" error={errors.due}>
-          <TextInput name="due" type="date" min={today} defaultValue="2027-02-13" required />
+          <DateField name="due" today={today} min={today} defaultValue="2027-02-13" required />
         </Field>
         <Button type="submit">Create invoice</Button>
       </form>

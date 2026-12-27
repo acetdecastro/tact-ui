@@ -1,6 +1,25 @@
 # SwiftUI portability
 
-Add [TactTokens.swift](../packages/tokens/generated/TactTokens.swift) to your Swift target. The file exposes every semantic role and scale in the [resolved manifest](../packages/tokens/generated/manifest.json). The source palette stays private to the generator. Apps can use the scalar values without SwiftUI. Apple builds with SwiftUI also get color resolution and animations.
+With Swift 6, add the checkout containing [Package.swift](../Package.swift) as a local package in Xcode. Select the TactTokens product for shared values and TactUI for SwiftUI controls. The web installer is separate. For another Swift package, use a local dependency and add the products to your target.
+
+```swift
+// Package dependencies
+.package(path: "../tact-ui")
+
+// Target dependencies
+.product(name: "TactTokens", package: "tact-ui"),
+.product(name: "TactUI", package: "tact-ui")
+```
+
+Import each module you use. The token target builds directly from [TactTokens.swift](../packages/tokens/generated/TactTokens.swift). Existing apps that copy this file can continue using it. Remove the copy when adopting the package to avoid duplicate definitions.
+
+Open [Examples.swift](../apps/swift-examples/Examples.swift) in Xcode for the light and dark previews. Log reading time in Folio, toggle a payment in Ledger, or edit a deadline and complete a task in Relay. These views keep their own sample data. The previews include an accessibility text size.
+
+The file exposes every semantic role and scale in the [resolved manifest](../packages/tokens/generated/manifest.json). The source palette stays private to the generator. Apps can use the scalar values without SwiftUI. Apple builds with SwiftUI also get color resolution and animations.
+
+## Shared workspace patterns
+
+The TactUI product also includes TactSparkline, TactTrend and TactActionBar. The Folio example renders reading minutes with a spoken series and signed change. Relay uses a native TextField, Toggle and DatePicker and adapts action placement with ViewThatFits. Platform coverage is listed in the [workspace release guide](workspace.md).
 
 ## A status label
 
@@ -8,6 +27,7 @@ Read the environment in the view so changing appearance updates the background a
 
 ```swift
 import SwiftUI
+import TactTokens
 
 struct PaymentStatus: View {
     @Environment(\.colorScheme) private var scheme
@@ -50,7 +70,9 @@ From the repository root, run the following on a Mac with a Swift toolchain.
 ```sh
 npm run tokens:check
 npm test -w @tact-ui/tokens
-swiftc -typecheck packages/tokens/generated/TactTokens.swift
+swiftc -swift-version 6 -typecheck packages/tokens/generated/TactTokens.swift
+swift build --target TactExamples
+swift test
 ```
 
 Tests compare semantic colors, shadow fields, typography, dimensions, icon metrics, density, timing curves and durations against the manifest. Tests also compare the original names with web values. The generated file and the status example type-check with Apple Swift 6.1.2 on arm64 macOS. Device rendering, Dynamic Type and assistive technology still need native testing.
@@ -71,51 +93,36 @@ Tests compare semantic colors, shadow fields, typography, dimensions, icon metri
 
 ## Icons
 
-The [official Swift guide](https://icons.kubai.design/docs/swift/) and the [0.35.2 package manifest](https://github.com/kubai087/kubai-icons-swift/blob/0.35.2/Package.swift) specify Swift tools 5.9 and minimum iOS 17, macOS 14, tvOS 17, watchOS 10 or visionOS 1. The Swift Package Manager URL is [kubai-icons-swift](https://github.com/kubai087/kubai-icons-swift) and the library product is `KubaiIcons`. Keep the provider in a future Swift adapter. Preserve the upstream MIT notice when distributing it.
+Use `TactIcon` inside a labeled control. Its static Kubai Line paths inherit the foreground color, scale with Dynamic Type and stay hidden from VoiceOver. The reading, invoice and project examples use `.plus` and `.check`. Trends use `.arrowUp` and `.arrowDown` alongside a signed value.
 
-| Role | Web entry | Native view and enum |
-| --- | --- | --- |
-| Standard controls | `kubai-icons-react/line` | `KubaiLineIcon(.plus, progress: 0)` uses `KubaiLineName` |
-| Selection | `kubai-icons-react/duotone` | `KubaiDuotoneIcon(.calendar, progress: 0)` uses `KubaiDuotoneName` |
-| Empty states | `kubai-icons-react` | `KubaiIcon(.folder, progress: 0)` uses `KubaiIconName` |
+```swift
+Button { minutes += 5 } label: {
+    Label { Text("Log 5 minutes") } icon: { TactIcon(.plus) }
+}
+.buttonStyle(TactButtonStyle())
+```
 
-The [name enums](https://github.com/kubai087/kubai-icons-swift/blob/0.35.2/Sources/KubaiIcons/Names.swift) and [Line initializers](https://github.com/kubai087/kubai-icons-swift/blob/0.35.2/Sources/KubaiIcons/KubaiLineIcon.swift) were checked against this tag. Pass `progress: 0` to keep a glyph still. Use `isActive:` for meaningful state or `trigger:` for a one-shot event. Only Line takes a stroke width. Layered animation relies on JavaScriptCore and stays static on watchOS.
+The [upstream Swift package](https://github.com/kubai087/kubai-icons-swift/blob/0.35.2/Package.swift) requires newer deployment targets. To support all tact-ui platforms, `npm run icons:swift` extracts the four paths from the rendered React adapter. Commit the generated Swift source and preserve the [Kubai notices](../packages/swift/NOTICE.md). SwiftPM builds need no Node installation. The web typecheck detects stale paths.
 
-## One action across platforms
+## A task and its action
 
-A primary web button such as `<Button loading={saving}><PlusIcon />Log reading</Button>` maps to a labeled SwiftUI button. A future primary `ButtonStyle` would use the action color pair, a capsule, a minimum 44-point hit area, a scaled medium-weight label and pressed feedback. The native control keeps responsibility for activation, accessibility and focus. This sketch uses the system prominent style until that style is tested.
+Use the outlined card for one subject. The primary button follows the environment’s appearance, enabled state and Reduce Motion preference.
 
 ```swift
 import SwiftUI
-import KubaiIcons
+import TactUI
 
-struct LogReading: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var glyphSize = TactTokens.iconControl
-    let saving: Bool
-    let save: () -> Void
+struct TaskSummary: View {
+    @State private var done = false
 
     var body: some View {
-        Button(action: save) {
-            Label {
-                Text(saving ? "Saving…" : "Log reading")
-            } icon: {
-                if saving && !reduceMotion {
-                    ProgressView().accessibilityHidden(true)
-                } else {
-                    KubaiLineIcon(.plus, progress: 0, size: glyphSize,
-                                  strokeWidth: TactTokens.iconStroke, color: .white)
-                }
-            }
-            .frame(minHeight: 44)
+        TactCard {
+            Text("Review launch copy").font(.headline)
+            Button(done ? "Reopen task" : "Complete task") { done.toggle() }
+                .buttonStyle(TactButtonStyle())
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .disabled(saving)
-        .accessibilityLabel("Log reading")
-        .accessibilityValue(saving ? Text("Saving") : Text(""))
     }
 }
 ```
 
-Start the native work by validating one button and the reading goal at maximum Dynamic Type in light and dark mode, with VoiceOver and Reduce Motion. Check native text metrics, contrast, pressed feedback and focus restoration on device.
+Verify the native layout on a device at maximum Dynamic Type with VoiceOver and Reduce Motion. Check contrast, pressed feedback and focus restoration in both appearances.

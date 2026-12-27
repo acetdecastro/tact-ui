@@ -7,7 +7,21 @@ import {
   Invoice as LayeredInvoice,
   Lock as LayeredLock,
 } from "kubai-icons-react";
-import { Lock as DuotoneLock, Settings as DuotoneSettings } from "kubai-icons-react/duotone";
+import {
+  Calendar as DuotoneCalendar,
+  History as DuotoneHistory,
+  Invoice as DuotoneInvoice,
+  LayoutDashboard as DuotoneLayoutDashboard,
+  Folder as DuotoneFolder,
+  CircleCheck as DuotoneCircleCheck,
+  ChartBar as DuotoneChartBar,
+  TriangleAlert as DuotoneTriangleAlert,
+  Trash as DuotoneTrash,
+  CircleX as DuotoneCircleX,
+  Info as DuotoneInfo,
+  Lock as DuotoneLock,
+  Settings as DuotoneSettings,
+} from "kubai-icons-react/duotone";
 import {
   type KubaiIconComponent,
   TriangleAlert,
@@ -39,6 +53,9 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ChevronsUpDown,
+  Command,
+  CornerDownLeft,
   Copy,
   Download,
   History,
@@ -135,6 +152,9 @@ export const ChevronDownIcon = /* @__PURE__ */ glyph(ChevronDown);
 export const ChevronLeftIcon = /* @__PURE__ */ glyph(ChevronLeft);
 export const ChevronRightIcon = /* @__PURE__ */ glyph(ChevronRight);
 export const ChevronUpIcon = /* @__PURE__ */ glyph(ChevronUp);
+export const ChevronsUpDownIcon = /* @__PURE__ */ glyph(ChevronsUpDown);
+export const CommandIcon = /* @__PURE__ */ glyph(Command);
+export const CornerDownLeftIcon = /* @__PURE__ */ glyph(CornerDownLeft);
 export const CopyIcon = /* @__PURE__ */ glyph(Copy);
 export const DownloadIcon = /* @__PURE__ */ glyph(Download);
 export const HistoryIcon = /* @__PURE__ */ glyph(History);
@@ -167,11 +187,68 @@ export const LayeredLockIcon: (props: IconProps) => React.JSX.Element = /* @__PU
   LayeredLock,
   false,
 );
+export const DuotoneCalendarIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneCalendar,
+  false,
+  "tact-duotone",
+);
+export const DuotoneHistoryIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneHistory,
+  false,
+  "tact-duotone",
+);
+export const DuotoneInvoiceIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneInvoice,
+  false,
+  "tact-duotone",
+);
+export const DuotoneLayoutDashboardIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneLayoutDashboard,
+  false,
+  "tact-duotone",
+);
+export const DuotoneFolderIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneFolder,
+  false,
+  "tact-duotone",
+);
+export const DuotoneCircleCheckIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneCircleCheck,
+  false,
+  "tact-duotone",
+);
+export const DuotoneChartBarIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneChartBar,
+  false,
+  "tact-duotone",
+);
+export const DuotoneAlertTriangleIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneTriangleAlert,
+  false,
+  "tact-duotone",
+);
+export const DuotoneTrashIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneTrash,
+  false,
+  "tact-duotone",
+);
+export const DuotoneCircleXIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneCircleX,
+  false,
+  "tact-duotone",
+);
+export const DuotoneInfoIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
+  DuotoneInfo,
+  false,
+  "tact-duotone",
+);
 export const DuotoneLockIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
   DuotoneLock,
   false,
+  "tact-duotone",
 );
 export const DuotoneSettingsIcon: (props: IconProps) => React.JSX.Element = /* @__PURE__ */ glyph(
   DuotoneSettings,
   false,
+  "tact-duotone",
 );

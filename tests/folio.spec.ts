@@ -302,3 +302,23 @@ test("updates from a second tab replace stale Undo without losing new sessions",
   await expect(button(page, "Undo")).toHaveCount(0);
   await other.close();
 });
+
+test("history search and duration sorting leave Today intact", async ({ page }) => {
+  await page.goto(reader);
+  await button(page, "History").click();
+  const search = page.getByRole("searchbox", { name: "Search sessions" });
+  await search.fill("murakami");
+  const titles = page.locator(".reader-list li h3");
+  await expect(titles).toHaveText(["Norwegian Wood"]);
+  await search.fill("nothing matches");
+  await expect(page.getByText("No matching sessions")).toBeVisible();
+  await button(page, "Clear search").click();
+  await page.getByRole("combobox", { name: "Sort sessions" }).click();
+  await page.getByRole("option", { name: "Longest first" }).click();
+  await expect(titles.first()).toHaveText("The Design of Everyday Things");
+  await button(page, "Remove The Design of Everyday Things session").click();
+  await button(page, "Undo").click();
+  await expect(titles.first()).toHaveText("The Design of Everyday Things");
+  await button(page, "Today").click();
+  await expect(titles.first()).toHaveText("The Creative Act");
+});

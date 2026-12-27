@@ -1,4 +1,5 @@
 "use client";
+import { ContextMenu as Context } from "@base-ui/react/context-menu";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { useId, useState } from "react";
@@ -137,5 +138,22 @@ export function Tooltip({ children, content, side, sideOffset = 6 }: TooltipProp
         </TooltipPrimitive.Positioner>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
+  );
+}
+
+export function ContextMenu({ trigger, items }: Pick<MenuProps, "trigger" | "items">) {
+  const { marker, container } = usePortalScope();
+  return (
+    <Context.Root>
+      {marker}
+      <Context.Trigger render={trigger} />
+      <Context.Portal container={container}>
+        <Context.Positioner className="tact-float" collisionPadding={8}>
+          <Context.Popup className="tact-popup tact-scrollbar">
+            <MenuContents items={items} />
+          </Context.Popup>
+        </Context.Positioner>
+      </Context.Portal>
+    </Context.Root>
   );
 }

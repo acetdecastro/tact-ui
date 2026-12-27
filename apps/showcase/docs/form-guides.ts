@@ -36,7 +36,48 @@ const suggestions: Guide["props"][number] = [
   "Required. Supply distinct strings in display order.",
 ];
 
+const dates: Guide["props"] = [
+  ["value / defaultValue", "string", "A controlled or initial calendar date in YYYY-MM-DD format."],
+  ["min / max", "string", "Inclusive first and last available dates."],
+  ["today", "string", "Override the current local day for a fixed reference date."],
+];
+
 export const formGuides = {
+  DateField: {
+    group: "Forms",
+    description: "Type a date or choose a day from an anchored calendar.",
+    anatomy: "A native date input, a calendar button and a non-modal Popover.",
+    props: [
+      ...dates,
+      ...inputProps.filter(([name]) => name !== "placeholder"),
+      [
+        "onValueChange",
+        "(value, details) => void",
+        "Receives a date string or an empty string when cleared.",
+      ],
+      ["calendarLabel", "string", "Names the button and popover. Defaults to Choose date."],
+    ],
+    usage:
+      "Wrap the input in Field. Ledger requires a date on or after issue. Relay lets you clear a deadline.",
+    accessibility:
+      "Keyboard users can edit the input directly. Escape closes the calendar and returns to its button.",
+    states: "Choose a deadline, then reopen the calendar and clear it.",
+  },
+  Calendar: {
+    group: "Forms",
+    description: "Pick a single day with the whole month in view.",
+    anatomy: "Month navigation, weekday headings and a keyboard-accessible grid of days.",
+    props: [
+      ...dates,
+      ["onValueChange", "(value: string) => void", "Receives the selected date."],
+      ["aria-label", "string", "Names this calendar. Defaults to Calendar."],
+      ["disabled", "boolean", "Prevent navigation and selection."],
+    ],
+    usage: "Use Calendar for inline selection. Use DateField for a form input with a calendar button.",
+    accessibility:
+      "Move by day or week with the arrow keys. Page Up and Page Down change months. Enter selects the focused date.",
+    states: "Go back to January. Dates before the invoice issue date are unavailable.",
+  },
   TextInput: {
     group: "Forms",
     description: "Collect one line of text, with optional icons and actions.",

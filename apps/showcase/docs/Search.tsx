@@ -3,7 +3,16 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useRouter } from "next/navigation";
 import { useMemo, type Ref } from "react";
-import { ArrowRightIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from "@tact-ui/react";
+import {
+  ArrowDownIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  CornerDownLeftIcon,
+  MonitorIcon,
+  MoonIcon,
+  SearchIcon,
+  SunIcon,
+} from "@tact-ui/react";
 import { chooseTheme } from "../components/Appearance";
 import type { Destination } from "./catalog";
 
@@ -119,8 +128,13 @@ export function Search({ destinations, field, query, setQuery, close }: SearchPr
         </Autocomplete.List>
       </div>
       <div className="guide-shortcuts" aria-hidden="true">
-        <span>↑ ↓ Move</span>
-        <span>↵ Select</span>
+        <span>
+          <ArrowUpIcon size={16} />
+          <ArrowDownIcon size={16} /> Move
+        </span>
+        <span>
+          <CornerDownLeftIcon size={16} /> Select
+        </span>
         <span>Esc Close</span>
       </div>
     </Autocomplete.Root>

@@ -225,29 +225,9 @@
   position: absolute;
   right: calc(100% + 0.7em);
 }
-.ledger-plot svg,
-.ledger-plot > span {
-  position: absolute;
-  top: 0;
-  height: 100%;
-}
-.ledger-plot svg {
-  width: 100%;
-}
-.ledger-point {
-  position: absolute;
-  width: 0.68em;
-  aspect-ratio: 1;
-  background: var(--tact-color-canvas);
-  border-radius: 50%;
-  border: 0.12em solid;
-  transform: translate(-50%, -50%);
-}
-.ledger-point-label {
-  position: absolute;
-  top: calc(100% + 0.65em);
-  transform: translateX(-50%);
-}
+.ledger-plot .tact-line-chart {height:100%;margin:0;color:inherit;font-size:inherit}
+.ledger-plot .tact-line-column > span:last-of-type {font-size:inherit}
+.ledger-payments .tact-trend {margin-inline-start:var(--tact-space-2)}
 .ledger-breakdown {
   --paid: color-mix(in srgb, currentColor 92%, var(--tact-color-canvas));
   --pending: color-mix(in srgb, currentColor 21%, var(--tact-color-canvas));
@@ -849,4 +829,20 @@
   .ledger-recent button {
     font-size: 0.9rem;
   }
+}
+.ledger-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tact-size-md);
+  font-size: var(--tact-type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--tact-color-text-secondary);
+}
+.ledger-results {
+  flex-wrap: wrap;
+  gap: var(--tact-space-1);
+}
+.ledger-table td:last-child .tact-checkbox {
+  margin-inline-end: var(--tact-space-3);
 }

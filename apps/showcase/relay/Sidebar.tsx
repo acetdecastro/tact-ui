@@ -2,16 +2,20 @@ import {
   Avatar,
   Button,
   ChartBarIcon,
+  DuotoneChartBarIcon,
   CheckIcon,
   ChevronUpIcon,
   CircleCheckIcon,
-  Collapsible,
-  CollapsibleIndicator,
+  DuotoneCircleCheckIcon,
+  Sidebar as TactSidebar,
+  NavigationGroup,
   Dialog,
   Drawer,
   FolderIcon,
+  DuotoneFolderIcon,
   IconButton,
   LayoutDashboardIcon,
+  DuotoneLayoutDashboardIcon,
   Menu,
   MenuIcon,
   MonitorIcon,
@@ -24,6 +28,7 @@ import { tokens } from "@tact-ui/tokens";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ComponentProps, useRef, useState } from "react";
+import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
 import { type Destination, projectsHref, relayHref, reportHref, reports, tasksHref } from "./links";
 import type { Session } from "./model";
@@ -34,9 +39,9 @@ const rowOffset = 21;
 const toggleOffset = 25;
 
 const destinations = [
-  ["overview", "Overview", relayHref, LayoutDashboardIcon],
-  ["projects", "Projects", projectsHref(), FolderIcon],
-  ["tasks", "Tasks", tasksHref(), CircleCheckIcon],
+  ["overview", "Overview", relayHref, LayoutDashboardIcon, DuotoneLayoutDashboardIcon],
+  ["projects", "Projects", projectsHref(), FolderIcon, DuotoneFolderIcon],
+  ["tasks", "Tasks", tasksHref(), CircleCheckIcon, DuotoneCircleCheckIcon],
 ] as const;
 
 type SidebarProps = {
@@ -58,11 +63,11 @@ function Brand() {
 }
 
 // Both the tooltip and the menu use the same focusable button.
-function ReportsTrigger(props: ComponentProps<typeof Button>) {
+function ReportsTrigger({ selected, ...props }: ComponentProps<typeof Button> & { selected: boolean }) {
   return (
     <Tooltip content="Reports" side="right" sideOffset={rowOffset}>
       <Button {...props} variant="ghost" aria-label="Reports">
-        <ChartBarIcon />
+        {selected ? <DuotoneChartBarIcon /> : <ChartBarIcon />}
       </Button>
     </Tooltip>
   );
@@ -84,7 +89,7 @@ function ReportLinks({
         side="right"
         align="start"
         sideOffset={rowOffset}
-        trigger={<ReportsTrigger data-active={!!current} />}
+        trigger={<ReportsTrigger selected={!!current} data-active={!!current} />}
         items={[
           { type: "label", label: "Reports" },
           ...reports.map((report) => ({
@@ -101,33 +106,27 @@ function ReportLinks({
   }
 
   return (
-    <Collapsible
+    <NavigationGroup
       className="relay-reports-nav"
+      label="Reports"
+      icon={current ? <DuotoneChartBarIcon /> : <ChartBarIcon />}
+      active={!!current && !reportsOpen}
       open={reportsOpen}
       onOpenChange={toggleReports}
-      trigger={
-        <Button variant="ghost" data-active={!!current && !reportsOpen}>
-          <ChartBarIcon />
-          <span>Reports</span>
-          <CollapsibleIndicator className="relay-caret" />
-        </Button>
-      }
     >
-      <ul className="relay-subnav" aria-label="Reports">
-        {reports.map((report) => (
-          <li key={report.id}>
-            <Link
-              href={reportHref(report.id)}
-              tabIndex={0}
-              onNavigate={onNavigate}
-              aria-current={current === report.id ? "page" : undefined}
-            >
-              {report.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Collapsible>
+      {reports.map((report) => (
+        <li key={report.id}>
+          <Link
+            href={reportHref(report.id)}
+            tabIndex={0}
+            onNavigate={onNavigate}
+            aria-current={current === report.id ? "page" : undefined}
+          >
+            {report.label}
+          </Link>
+        </li>
+      ))}
+    </NavigationGroup>
   );
 }
 
@@ -140,7 +139,7 @@ function Navigation({ route, session, toggleReports, undo, signOut, onNavigate }
   return (
     <>
       <nav aria-label="Relay" className="relay-nav">
-        {destinations.map(([key, label, href, Icon]) => {
+        {destinations.map(([key, label, href, Icon, SelectedIcon]) => {
           const link = (
             <Button
               key={key}
@@ -150,7 +149,7 @@ function Navigation({ route, session, toggleReports, undo, signOut, onNavigate }
               aria-current={route.view === key ? "page" : undefined}
               aria-label={label}
             >
-              <Icon />
+              {route.view === key ? <SelectedIcon /> : <Icon />}
               {!compact && <span>{label}</span>}
             </Button>
           );
@@ -216,6 +215,7 @@ function Navigation({ route, session, toggleReports, undo, signOut, onNavigate }
         <p className="tact-description">
           This demo uses 16 May 2027. Changes stay in this tab until you sign out.
         </p>
+        <FailureSimulator product="relay" />
       </Dialog>
     </>
   );
@@ -230,7 +230,7 @@ export function Sidebar(props: SidebarProps) {
   return (
     <>
       <TooltipProvider delay={collapsed ? tokens.light["duration.press"] : undefined}>
-        <aside className="relay-sidebar tact-scrollbar">
+        <TactSidebar collapsed={collapsed} className="relay-sidebar">
           <div className="relay-sidebar-head">
             {!collapsed && <Brand />}
             <Tooltip
@@ -244,7 +244,7 @@ export function Sidebar(props: SidebarProps) {
             </Tooltip>
           </div>
           <Navigation {...props} />
-        </aside>
+        </TactSidebar>
       </TooltipProvider>
       <header className="relay-mobile">
         <Drawer

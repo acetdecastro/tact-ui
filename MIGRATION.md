@@ -1,8 +1,26 @@
 # Upgrading tact-ui
 
+## Moving from 1.5 to 2.0
+
+Install both 2.0.0 packages together using the [local installer](docs/distribution.md). Retain the existing CSS import. Existing component names, date strings and stored example data remain compatible. Enable the CommandPalette shortcut on only one palette per page. Scope command handlers and storage to the host application.
+
+## Moving from 1.4 to 1.5
+
+Use the [1.5.0 installer](docs/distribution.md) for both packages. ActionBar is optional. Pass the selected count and a clear callback. Keep selected IDs and the scope of each action in your application.
+
+## Moving from 1.3 to 1.4
+
+Use the [1.4.0 installer](docs/distribution.md) for both packages. The table API stays the same. Allow space for a 16px indicator on all sortable headers. When stacking rows, move the sort control above them and hide the header buttons from the tab order.
+
+## Moving from 1.2 to 1.3
+
+Use the [1.3.0 installer](docs/distribution.md) to update both packages together. Replace a date TextInput with DateField to add a calendar. Keep the name, ref and YYYY-MM-DD values. Use Calendar alone for inline selection. Existing React imports remain available. The scrollbar ref now applies the persistent scrollbar class.
+
+For native projects, follow the [Swift package instructions](docs/swiftui.md). The generated file remains available for existing targets.
+
 ## Moving from 1.1 to 1.2
 
-Use the [1.2.0 installer](docs/distribution.md) to update both packages together. Existing imports and session data continue to work. Keep the previous vendor folder until the new lockfile passes a clean install and the app’s tests.
+Use the matching installer to update both packages together. Existing imports and session data continue to work. Keep the previous vendor folder until the new lockfile passes a clean install and the app’s tests.
 
 | Existing pattern | Optional migration |
 | --- | --- |

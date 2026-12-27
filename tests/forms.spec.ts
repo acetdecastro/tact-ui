@@ -92,3 +92,52 @@ test("tabs activate the next panel on focus and respect reduced motion", async (
   await expect(page.getByRole("tabpanel", { name: "Up next" })).toHaveText(/Just Kids/);
   await expect(page.locator(".tact-tab-indicator")).toHaveCSS("transition-duration", /^0s(, 0s)*$/);
 });
+
+for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
+  test(`DateField keeps a calendar day through keyboard selection in ${timezoneId}`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({ timezoneId, viewport: { width: 320, height: 720 } });
+    try {
+      await page.goto("/components/date-field");
+      const field = page.getByLabel("Due date");
+      const trigger = page.locator(".guide-preview").getByRole("button", { name: "Choose date" });
+      await field.fill("2028-02-28");
+      await trigger.press("Enter");
+      const picker = page.getByRole("dialog", { name: "Choose date" });
+      await expect(picker.locator("td button:focus")).toHaveText("28");
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Enter");
+      await expect(field).toHaveValue("2028-02-29");
+      await expect(picker).toBeHidden();
+      const output = page.locator(".guide-preview output");
+      await expect(output).toHaveText("2028-02-29");
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await picker.getByRole("button", { name: "Clear date" }).click();
+      await expect(field).toHaveValue("");
+      await expect(output).toHaveText("No deadline");
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test("Ledger limits the calendar to dates from issue and Escape leaves the invoice open", async ({
+  page,
+}) => {
+  await page.goto("/examples/invoices");
+  await page.getByRole("button", { name: "New invoice" }).click();
+  const field = page.getByLabel("Due date");
+  await page.getByRole("button", { name: "Choose date" }).click();
+  const panel = page.getByRole("dialog", { name: "Choose date" });
+  await panel.locator(".rdp-button_previous").click();
+  await expect(panel.getByText("29", { exact: true })).toBeDisabled();
+  await panel.getByText("30", { exact: true }).click();
+  await expect(field).toHaveValue("2027-01-30");
+  await page.getByRole("button", { name: "Choose date" }).click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(field).toBeVisible();
+});

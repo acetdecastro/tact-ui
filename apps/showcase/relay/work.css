@@ -401,3 +401,47 @@
     gap: var(--tact-space-1);
   }
 }
+.relay-task-tools {
+  display: grid;
+  gap: var(--tact-space-2);
+  margin-top: var(--tact-space-3);
+}
+.relay-task-sort {
+  display: none;
+}
+@container (max-width: 38rem) {
+  .relay-task-sort {
+    display: grid;
+  }
+  .relay-tasks .tact-table-sort {
+    display: none;
+  }
+  .relay-tasks .tact-table-sort-label {
+    display: inline;
+  }
+}
+.relay-task-count {
+  flex-wrap: wrap;
+  gap: var(--tact-space-1);
+}
+@container (min-width: 38.01rem) {
+  .relay-tasks thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--tact-color-surface);
+    box-shadow: 0 1px var(--tact-color-border-subtle);
+  }
+  .relay-tasks button {
+    scroll-margin-top: 6rem;
+  }
+}
+@container (max-width: 38rem) {
+  .relay-tasks tr:has(td[hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .relay-tasks tr:has(td:nth-child(2)[hidden]) td:nth-child(3) {
+    padding-inline-start: calc(var(--tact-icon-20) + var(--tact-space-4));
+    text-align: start;
+  }
+}

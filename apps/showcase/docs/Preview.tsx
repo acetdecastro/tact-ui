@@ -13,6 +13,7 @@ import {
   Menu,
   MonitorIcon,
   MoonIcon,
+  DateField,
   NumberField,
   PlusIcon,
   RotateCcwIcon,
@@ -95,6 +96,7 @@ const fields: Record<string, (props: StateProps) => ReactNode> = {
   Field: (props) => <TextInput {...props} />,
   TextInput: (props) => <TextInput {...props} clearable placeholder="Title" />,
   Textarea: (props) => <Textarea {...props} rows={2} />,
+  DateField: (props) => <DateField {...props} />,
   NumberField: (props) => <NumberField {...props} min={1} />,
   Select: (props) => (
     <Select {...props} placeholder="Select" options={[{ label: "Folio", value: "folio" }]} />

@@ -1,7 +1,7 @@
 "use client";
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import { CheckIcon } from "../icons.js";
+import { CheckIcon, MinusIcon } from "../icons.js";
 import { cn } from "../lib/utils.js";
 export type CheckboxProps = Omit<
   React.ComponentProps<typeof CheckboxPrimitive.Root>,
@@ -16,7 +16,7 @@ export function Checkbox({ className, indeterminate, ...props }: CheckboxProps) 
       {...props}
     >
       <CheckboxPrimitive.Indicator>
-        {indeterminate ? <span aria-hidden="true">−</span> : <CheckIcon size={16} />}
+        {indeterminate ? <MinusIcon size={16} /> : <CheckIcon size={16} />}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

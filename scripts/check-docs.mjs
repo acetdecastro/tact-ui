@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import * as reactPackage from "@tact-ui/react";
 import { allComponents, links } from "../apps/showcase/docs/routes.ts";
 import {
   installCode,
@@ -9,6 +10,7 @@ import {
   copyCode,
   lockCode,
   downloadCode,
+  toneCode,
 } from "../apps/showcase/docs/snippets.ts";
 import { exampleCode } from "../apps/showcase/docs/source.ts";
 
@@ -18,6 +20,12 @@ try {
   const app = join(root, "apps/showcase");
   process.chdir(app);
   assert.equal(new Set(links.map(({ href }) => href)).size, links.length, "Duplicate guide path");
+  for (const name of allComponents) {
+    const symbols = name === "Toast" ? ["ToastProvider", "useToast"] : [name];
+    for (const symbol of symbols) {
+      assert(Object.hasOwn(reactPackage, symbol), `Missing public export for ${name}: ${symbol}`);
+    }
+  }
   const examples = await Promise.all(allComponents.map(async (name) => [name, await exampleCode(name)]));
   examples.push(
     ["SaveBook", readFileSync("docs/SaveBook.tsx", "utf8")],
@@ -27,6 +35,7 @@ try {
     ["SizedIcons", lockCode(32, 1.75)],
     ["AnimatedIcon", downloadCode(true)],
     ["StaticIcon", downloadCode(false)],
+    ["Feedback", toneCode],
   );
   writeFileSync(join(dir, "css.d.ts"), 'declare module "*.css";');
   for (const [name, source] of examples) writeFileSync(join(dir, `${name}.tsx`), source);

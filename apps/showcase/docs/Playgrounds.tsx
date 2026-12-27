@@ -1,5 +1,5 @@
 "use client";
-import { lockCode, downloadCode, copyCode } from "./snippets";
+import { lockCode, downloadCode, copyCode, toneCode } from "./snippets";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -8,6 +8,7 @@ import {
   CopyIcon,
   DownloadIcon,
   DuotoneLockIcon,
+  Notice,
   Field,
   IconButton,
   type IconSize,
@@ -117,6 +118,19 @@ export function Icons() {
         </Stack>
       </div>
       <Code>{downloadCode(motion)}</Code>
+      <h2>Semantic tones</h2>
+      <p>
+        Keep the current destination neutral, even when its icon is a checkmark. Use color to reinforce
+        the message. A red trash icon marks a destructive confirmation.
+      </p>
+      <div className="guide-preview">
+        <Stack>
+          <Notice tone="success" message="Payment recorded." />
+          <Notice tone="warning" message="Changes will be lost on reload." />
+          <Notice tone="error" message="Sync failed. Try again." />
+        </Stack>
+      </div>
+      <Code>{toneCode}</Code>
       <h2>Accessible names</h2>
       <p>
         Keep the button name stable while the checkmark confirms a successful copy. A status message

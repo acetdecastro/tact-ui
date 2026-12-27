@@ -1,6 +1,6 @@
 {
   "name": "tact-ui",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "packageManager": "npm@11.19.0",
@@ -20,8 +20,9 @@
     "build": "npm run tokens:check && npm run lib && npm run build -w showcase",
     "start": "npm run start -w showcase",
     "lint": "biome lint .",
-    "typecheck": "npm run lib && npm run typecheck -w showcase && tsc -p tests/tsconfig.json",
+    "typecheck": "npm run lib && node scripts/swift-icons.mjs --check && npm run typecheck -w showcase && tsc -p tests/tsconfig.json",
     "test": "npm run test -w @tact-ui/tokens && vitest run",
+    "icons:swift": "npm run lib && node scripts/swift-icons.mjs",
     "icons:check": "node scripts/icons.mjs",
     "test:browser": "playwright test",
     "test:consumer": "npm run lib && node tests/consumer/verify.mjs",

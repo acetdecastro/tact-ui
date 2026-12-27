@@ -13,15 +13,23 @@ export const sections = {
   Guides: ["Layout patterns", "Theming", "Accessibility"],
 };
 export const groups = {
+  Navigation: ["Sidebar", "NavigationGroup", "Breadcrumbs", "CommandPalette"],
   Layout: ["Container", "Stack", "Inline", "Divider", "Card", "Collapsible", "Tabs"],
   Information: ["Text", "Heading", "Metric", "ListRow", "Avatar", "Progress", "Status", "Notice"],
   Actions: ["Button", "IconButton", "Link"],
   Forms: [
+    "InputGroup",
+    "DateRangePicker",
+    "MultiSelect",
+    "FileUpload",
+    "InlineEdit",
     "Field",
     "Label",
     "TextInput",
     "Textarea",
     "NumberField",
+    "DateField",
+    "Calendar",
     "Checkbox",
     "Select",
     "Combobox",
@@ -29,8 +37,17 @@ export const groups = {
     "SegmentedControl",
     "Switch",
   ],
-  Overlays: ["Dialog", "AlertDialog", "Drawer", "Popover", "Menu", "Tooltip", "Toast"],
-  Data: ["Table", "EmptyState", "Skeleton", "Pagination"],
+  Overlays: ["Dialog", "AlertDialog", "Drawer", "Popover", "ContextMenu", "Menu", "Tooltip", "Toast"],
+  Data: [
+    "LineChart",
+    "Sparkline",
+    "Trend",
+    "Table",
+    "ActionBar",
+    "EmptyState",
+    "Skeleton",
+    "Pagination",
+  ],
 };
 export const examples = [
   ["marketing", "Folio", "Marketing"],

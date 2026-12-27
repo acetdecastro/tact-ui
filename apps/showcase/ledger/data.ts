@@ -123,6 +123,9 @@ export function series(rows: Invoice[], month: string) {
 
 export type SortField = "amount" | "issued" | "due";
 export type Filters = {
+  start?: string;
+  end?: string;
+  customers?: string[];
   search: string;
   status: string;
   month: string;
@@ -143,6 +146,9 @@ export function filterRows(rows: Invoice[], filters: Filters) {
     .filter(
       (i) =>
         (!filters.status || statusOf(i) === filters.status) &&
+        (!filters.customers?.length || filters.customers.includes(i.customer)) &&
+        (!filters.start || (filters.status === "Paid" ? (i.paid ?? "") : i.issued) >= filters.start) &&
+        (!filters.end || (filters.status === "Paid" ? (i.paid ?? "") : i.issued) <= filters.end) &&
         // Dashboard payment drilldowns follow the date the payment arrived.
         (filters.status === "Paid" ? i.paid : i.issued)?.startsWith(filters.month) &&
         `${i.id} ${i.customer}`.toLowerCase().includes(query),

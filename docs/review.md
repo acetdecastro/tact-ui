@@ -44,6 +44,35 @@ In the [Folio reader](http://localhost:3000/examples/reader), saving a corrected
 - **Interaction** follows the restrained page turn around five seconds into the supplied recording. A single object moves in response to the task. The typography and layout stay in place. The [Rema site](https://getrema.app/) and the recording informed this review. No Rema assets, fonts or recording were added to the app. The original movie remains in Downloads.
 - **Stateful actions** keep the target in place. In Chromium, [Save book](http://localhost:3000/docs/getting-started#stateful-action) stayed at 140 × 44 CSS pixels after activation. With the pointer still over Saved, text contrast rose from 1.41 to 14.30 in light mode and from 1.23 to 13.17 in dark mode. In Chromium, Firefox and WebKit we checked the checkmark drawing, the plus returning and keyboard focus through the [logging example](http://localhost:3000/components/button).
 
+## Version 2.0 review
+
+- Open the Relay palette with Ctrl K. Choose a project with the keyboard. Expand and collapse the sidebar and check that labels never wrap during the transition.
+- Restore a saved view after reload. Sign out of Relay and confirm that another session cannot restore the previous views.
+- On Ledger, tab to the first payment point, press End and inspect the latest value. Check that month labels stay horizontal at 320px. Export a customer selection with an inclusive date range.
+- In Folio, import a valid and an invalid file. Check that an invalid record cancels the entire import. Change an author, cancel with Escape and save with Enter.
+- Compare keyboard and touch behavior against the [workspace release guide](workspace.md). Automated axe scans supplement manual inspection and do not establish accessibility conformance.
+
+## Version 1.5 review
+
+- In the [ActionBar guide](http://localhost:3000/components/action-bar), select two payments, show the total and clear the selection. Check focus and reduced motion.
+- In Ledger, select some invoices, then select the page. Check the mixed checkbox, CSV contents and page changes. Hide a date column and restore it.
+- In Relay, enter selection mode. Verify that checking a task leaves its status unchanged. Use Assign and Status, then undo each change. Escape closes an open menu before it exits selection.
+- In Folio History, remove selected sessions and check that Undo restores the original records and daily total.
+
+## Version 1.4 review
+
+- In the [Table guide](http://localhost:3000/components/table), sort by Customer and Paid using the keyboard. Check that only the active header announces its direction.
+- In Ledger, filter invoices and compare the count with the exported rows. Reset filters and check that the search field receives focus.
+- In Relay, search by project, sort by due date and resize to 320px. Reverse the order with the mobile selector. Undated tasks should stay last. Check the project detail view keeps the search within its project.
+- In Folio History, search by author, sort by duration and undo a removal. Return to Today and check the original order and total.
+- Chromium layout checks covered the three views at 320, 390, 768, 1024 and 1440 CSS pixels in both themes and densities.
+
+## Version 1.3 review
+
+- Select February 29, 2028 with the keyboard, then clear the date. Check that Escape closes only the calendar inside a dialog.
+- In Ledger, verify the invoice issue date is selectable and earlier days are disabled. In Relay, save a task with no deadline.
+- Build the [SwiftUI examples](../apps/swift-examples/Examples.swift) and run the package tests.
+
 ## Version 1.2 review
 
 - In the Avatar guide, change the display name, then clear it. Check that the circle stays in place. In Relay, check the account name with both sidebar widths.
@@ -67,11 +96,11 @@ In the [Folio reader](http://localhost:3000/examples/reader), saving a corrected
 - Twelve token tests covered aliases, malformed inputs, missing themes, collisions, deterministic output, adapter parity and contrast. The unit tests cover components, payment calculations, brand colors and Relay’s workspace and session behavior.
 - The Playwright tests cover the five examples, documentation, local font loading, stateful actions, scrollbar interaction, keyboard and touch interaction, theme persistence, reduced motion, error messages, empty states, menu and dialog focus, clipboard, downloads, server HTML, hydration and responsive layouts. The suite includes axe checks on the main pages, all component guides, an invalid dialog and both themes of the examples at 390 and 1440 pixels. No violations were reported by those scans.
 - An earlier axe scan caught low text contrast during the opening transition of a dialog. The backdrop now fades while the controls stay opaque. Eight additional scans during opening, four per theme, found no violations.
-- All 40 component snippets, Save book, two installation examples and four icon examples were checked as standalone TSX. The preview and copyable code use the same source functions.
+- All 42 component snippets, Save book, two installation examples and four icon examples were checked as standalone TSX. The preview and copyable code use the same source functions.
 - In Chromium, Firefox and WebKit, the four new guides and the Folio, Ledger and Relay popovers fit 320, 390, 768, 1024 and 1440 CSS pixels in both themes. Keyboard checks covered toggling steps and sections, opening popovers and returning focus with Escape.
 - Chromium, WebKit and Firefox checks covered the two [Card examples](http://localhost:3000/components/card) and both Relay cards at five widths in light and dark modes, with comfortable and compact density. Completing a task, undoing it and opening the project preserved focus and navigation. At 200% Chromium zoom, the guide, Overview and Project detail fit both 320 and 720 CSS pixels.
 - In a separate local Chrome profile, actual 200% browser zoom produced 720 and 320 CSS pixel widths. The original 56 content routes reflowed without document overflow at both widths. Relay’s entry, Overview, navigation drawer, Projects, Tasks and task editor also fit at both zoomed widths. In an earlier review, a narrow invoice-number focus ring extended beyond the left edge. After reducing the horizontal hit-area extension, its left edge measured 8px inside the viewport and the 2px focus outline was visible.
-- The independent fixture checked archive integrity, installed the ZIP in a clean temporary directory, removed the extracted release and ran a clean offline reinstall from the lockfile. It type-checked, built and exercised both hosts in Chromium. The plain CSS build had no Tailwind installation. A second build used Tailwind. Both kept unrelated controls unchanged, loaded Sunghyun Sans Medium, inherited scoped theme, font overrides and density through Dialog and Popover, and retained only the six icons used by the example.
+- The independent fixture checked archive integrity, installed the ZIP in a clean temporary directory, removed the extracted release and ran a clean offline reinstall from the lockfile. It type-checked, built and exercised both hosts in Chromium. The plain CSS build had no Tailwind installation. A second build used Tailwind. Both kept unrelated controls unchanged, loaded Sunghyun Sans Medium, inherited scoped theme, font overrides and density through Dialog and Popover, and retained only the eight icons used by the example.
 - Apple Swift 6.1.2 type-checked [the generated adapter](../packages/tokens/generated/TactTokens.swift) and the [SwiftUI example](swiftui.md) in strict Swift 6 mode. The parity checks cover 81 non-palette tokens, including 28 pairs of semantic colors.
 
 ## Scope

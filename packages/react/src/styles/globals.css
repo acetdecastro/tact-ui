@@ -22,6 +22,7 @@
   .tact-status,
   .tact-link,
   .tact-table,
+  .tact-action-bar,
   .tact-empty,
   .tact-select,
   .tact-page
@@ -693,4 +694,9 @@
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
+}
+
+/* Kubai's white mix loses the secondary layer on dark surfaces. */
+.tact-duotone {
+  --kd-b: color-mix(in srgb, currentColor 40%, transparent);
 }

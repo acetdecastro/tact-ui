@@ -36,6 +36,18 @@ export function Locks() {
   );
 }`;
 
+export const toneCode = `import { Notice, Stack } from "@tact-ui/react";
+
+export function Feedback() {
+  return (
+    <Stack>
+      <Notice tone="success" message="Payment recorded." />
+      <Notice tone="warning" message="Changes will be lost on reload." />
+      <Notice tone="error" message="Sync failed. Try again." />
+    </Stack>
+  );
+}`;
+
 export const downloadCode = (motion: boolean) => `import { Button, DownloadIcon } from "@tact-ui/react";
 
 export function Download({ save }: { save: () => void }) {

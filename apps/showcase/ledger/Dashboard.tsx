@@ -1,4 +1,11 @@
-import { ArrowUpRightIcon, Button, EmptyState, LayeredInvoiceIcon } from "@tact-ui/react";
+import {
+  LineChart,
+  Trend,
+  ArrowUpRightIcon,
+  Button,
+  EmptyState,
+  LayeredInvoiceIcon,
+} from "@tact-ui/react";
 import Link from "next/link";
 import { Customer } from "./components";
 import { type Invoice, displayDate, pesos, series, statuses, summary } from "./data";
@@ -16,35 +23,36 @@ function Payments({ rows, month }: { rows: Invoice[]; month: string }) {
   const increment = suffix === "k" ? 500_000 : peak < unit * 10 ? unit / 10 : unit;
   const step = Math.max(1, Math.ceil(peak / 6 / increment)) * increment;
   const ticks = Array.from({ length: 7 }, (_, i) => (6 - i) * step);
-  const coordinates = points.map(({ amount }, i) => ({
-    x: 4.5 + i * 18,
-    y: 100 * (1 - amount / (step * 6)),
-  }));
+  const previous = points.at(-2)?.amount ?? 0;
+  const current = points.at(-1)?.amount ?? 0;
   return (
     <section className="ledger-payments">
       <h2>Payments received</h2>
-      <p>Last 6 months</p>
-      <div className="ledger-plot" aria-hidden="true">
+      <p>
+        Last 6 months{" "}
+        {previous > 0 && (
+          <Trend
+            change={Math.round(((current - previous) * 100) / previous)}
+            unit="%"
+            label="vs last month"
+          />
+        )}
+      </p>
+      <div className="ledger-plot">
         {ticks.map((amount, i) => (
-          <div key={amount} style={{ top: `${(100 * i) / 6}%` }}>
+          <div aria-hidden="true" key={amount} style={{ top: `${(100 * i) / 6}%` }}>
             <span>{amount ? `${amount / unit}${suffix}` : 0}</span>
           </div>
         ))}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <polyline
-            points={coordinates.map((p) => `${p.x},${p.y}`).join(" ")}
-            stroke="currentColor"
-            strokeWidth="2.5"
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        {points.map((point, i) => (
-          <span key={point.month} style={{ left: `${coordinates[i].x}%` }}>
-            <span className="ledger-point" style={{ top: `${coordinates[i].y}%` }} />
-            <span className="ledger-point-label">{displayDate(point.month, "short")}</span>
-          </span>
-        ))}
+        <LineChart
+          label="Monthly payments"
+          ceiling={step * 6}
+          points={points.map((point) => ({
+            label: displayDate(point.month, "short"),
+            value: point.amount,
+            formatted: pesos(point.amount),
+          }))}
+        />
       </div>
       <dl className="sr-only">
         {points.map((point) => (

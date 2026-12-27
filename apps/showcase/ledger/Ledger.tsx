@@ -7,7 +7,9 @@ import {
   Dialog,
   IconButton,
   InvoiceIcon,
+  DuotoneInvoiceIcon,
   LayoutDashboardIcon,
+  DuotoneLayoutDashboardIcon,
   Notice,
   Popover,
   Select,
@@ -16,6 +18,7 @@ import {
 } from "@tact-ui/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
 import { Customer, InvoiceDetails, Metrics, NewInvoice } from "./components";
 import { Dashboard } from "./Dashboard";
@@ -48,10 +51,10 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
         <nav aria-label="Ledger">
           {(
             [
-              ["Overview", "dashboard", LayoutDashboardIcon],
-              ["Invoices", "invoices", InvoiceIcon],
+              ["Overview", "dashboard", LayoutDashboardIcon, DuotoneLayoutDashboardIcon],
+              ["Invoices", "invoices", InvoiceIcon, DuotoneInvoiceIcon],
             ] as const
-          ).map(([name, path, Icon]) => (
+          ).map(([name, path, Icon, SelectedIcon]) => (
             <Button
               key={name}
               nativeButton={false}
@@ -59,7 +62,7 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
               variant="ghost"
               aria-current={view === name ? "page" : undefined}
             >
-              <Icon />
+              {view === name ? <SelectedIcon /> : <Icon />}
               {name}
             </Button>
           ))}
@@ -121,6 +124,7 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
               This demo uses Philippine pesos and a fixed date of {displayDate(today)}. New invoices and
               payments stay in this browser tab.
             </p>
+            <FailureSimulator product="ledger" />
           </Popover>
           <Avatar className="ledger-avatar" name="A. D." />
         </div>

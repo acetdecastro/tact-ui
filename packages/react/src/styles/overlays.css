@@ -7,6 +7,14 @@
 .tact-dialog-title {
   min-width: 0;
 }
+.tact-destructive-title {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-2);
+}
+.tact-destructive-title > svg {
+  flex: none;
+}
 .tact-dialog-footer {
   display: flex;
   flex-wrap: wrap;
@@ -161,7 +169,11 @@
   flex: 1 1 7rem;
   min-width: 0;
 }
+.tact-feedback-message > .tact-status::before {
+  content: none;
+}
 .tact-feedback-message > .tact-status {
+  color: var(--tact-dot);
   flex: none;
   height: 1lh;
 }

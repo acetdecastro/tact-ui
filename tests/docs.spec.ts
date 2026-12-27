@@ -3,7 +3,9 @@ import { test, expect } from "@playwright/test";
 test("search shortcut, component preview controls and clipboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
+  await expect(page.locator(".key-face svg.kubai-icon-command")).toBeVisible();
   await page.getByRole("button", { name: /Search with Command/ }).click();
+  await expect(page.locator(".guide-shortcuts svg.kubai-line")).toHaveCount(3);
   const field = page.getByRole("combobox", { name: "Search documentation" });
   await expect(field).toBeFocused();
   await field.fill("absent");
@@ -79,4 +81,58 @@ test("gallery switches the live example and opens its source", async ({ page }) 
   await page.getByRole("link", { name: "View guide" }).click();
   await expect(page.locator("h1")).toHaveText("Dialog");
   await expect(page.locator("pre")).toContainText("function DialogExample");
+});
+
+test("feedback icons use the theme's semantic ink and retain text in forced colors", async ({
+  page,
+}) => {
+  await page.goto("/docs/iconography");
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const [tone, name] of [
+      ["success", "circle-check"],
+      ["warning", "triangle-alert"],
+      ["error", "circle-x"],
+    ]) {
+      const icon = page.locator(`.tact-notice[data-tone="${tone}"] .kubai-duotone.kubai-icon-${name}`);
+      await expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(
+        await icon.evaluate((svg, tone) => {
+          const css = getComputedStyle(svg);
+          const token = css.getPropertyValue(`--tact-color-${tone}`).trim();
+          const probe = document.createElement("span");
+          probe.style.color = token;
+          svg.parentElement?.append(probe);
+          const expected = getComputedStyle(probe).color;
+          probe.remove();
+          return (
+            !!token && expected === css.color && css.getPropertyValue("--kd-b").includes("transparent")
+          );
+        }, tone),
+      ).toBe(true);
+    }
+  }
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(page.locator(".tact-notice").getByText("Payment recorded.")).toBeVisible();
+});
+
+test("Ledger export animates only when enabled and motion is allowed", async ({ page }) => {
+  await page.goto("/examples/invoices");
+  await expect(page.locator('nav [aria-current="page"] .kubai-duotone')).toBeVisible();
+  const action = page.getByRole("button", { name: "Export invoices", exact: true });
+  const drawn = action.locator("[stroke-dasharray]");
+  await action.hover();
+  await expect(drawn.first()).toBeAttached();
+  await page.mouse.move(1, 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(drawn).toHaveCount(0);
+  await action.hover();
+  await page.waitForTimeout(150);
+  await expect(drawn).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByLabel("Search invoices").fill("not-an-invoice");
+  await expect(action).toBeDisabled();
+  await action.hover({ force: true });
+  await page.waitForTimeout(150);
+  await expect(drawn).toHaveCount(0);
 });

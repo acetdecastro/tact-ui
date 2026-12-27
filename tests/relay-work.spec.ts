@@ -207,7 +207,9 @@ test("all four filters survive editing, moving, and undoing a task", async ({ pa
   await button(page, "Show projects").click();
   await page.getByRole("option", { name: "Brand refresh" }).click();
   await choose(page, "Assignee", "Theo Tan");
-  await dialog.getByLabel("Due date").fill("2027-05-17");
+  await button(page, "Choose date").click();
+  await page.getByRole("dialog", { name: "Choose date" }).getByText("17", { exact: true }).click();
+  await expect(dialog.getByLabel("Due date")).toHaveValue("2027-05-17");
   await button(page, "Save changes").click();
   const row = page.getByRole("row").filter({ hasText: "Approve final copy" });
   await expect(row).toContainText("Theo Tan");
@@ -275,4 +277,25 @@ test.describe("Relay on a small phone", () => {
     await expect(edit).toBeHidden();
     await expect(create).toBeFocused();
   });
+});
+
+test("task search and sort survive switching to stacked rows", async ({ page }) => {
+  await start(page, "Tasks");
+  const search = page.getByRole("searchbox", { name: "Search tasks" });
+  await search.fill("website launch");
+  await expect(page.getByRole("checkbox")).toHaveCount(6);
+  await search.fill("approve final");
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+  await search.fill("");
+  await button(page, "Due date").press("Enter");
+  const rows = page.locator(".relay-tasks tbody tr");
+  await expect(rows.last()).toContainText("No date");
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(button(page, "Due date")).toHaveCount(0);
+  await choose(page, "Sort tasks", "Latest due first");
+  await expect(rows.last()).toContainText("No date");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".relay-tasks th[aria-sort]")).toHaveAttribute("aria-sort", "descending");
+  await button(page, "Task").press("Enter");
+  await expect(page.locator(".relay-tasks th[aria-sort]")).toHaveAttribute("aria-sort", "ascending");
 });

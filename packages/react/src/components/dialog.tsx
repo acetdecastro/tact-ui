@@ -3,7 +3,7 @@ import { AlertDialog as AlertPrimitive } from "@base-ui/react/alert-dialog";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { useRef } from "react";
-import { XIcon } from "../icons.js";
+import { DuotoneTrashIcon, XIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
 import { cn } from "../lib/utils.js";
 import { Button, type ButtonProps, IconButton } from "./button.js";
@@ -143,6 +143,7 @@ export interface AlertDialogProps extends Omit<DialogProps, "initialFocus" | "fo
 }
 
 export function AlertDialog({
+  title,
   confirmLabel,
   cancelLabel = "Cancel",
   destructive,
@@ -154,6 +155,16 @@ export function AlertDialog({
     <Modal
       {...props}
       alert
+      title={
+        destructive ? (
+          <span className="tact-destructive-title">
+            <DuotoneTrashIcon color="var(--tact-color-error)" />
+            {title}
+          </span>
+        ) : (
+          title
+        )
+      }
       initialFocus={cancel}
       footer={
         <>

@@ -266,9 +266,10 @@
     0 1px 1px white,
     0 -1px 1px #0004;
 }
-.key-base:first-child .key-face {
-  font-weight: var(--tact-weight-regular);
-  padding-bottom: 0.055em;
+/* Scale the keycap engraving with the adjacent K as the illustration resizes. */
+.key-face svg {
+  width: 0.94em;
+  height: 0.94em;
 }
 .key-base::after {
   content: "";
@@ -718,6 +719,11 @@
   padding-top: var(--tact-space-3);
   border-top: 1px solid var(--tact-color-border-subtle);
   flex-wrap: wrap;
+}
+.guide-shortcuts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tact-space-1);
 }
 .guide-search-empty {
   padding: var(--tact-space-2);

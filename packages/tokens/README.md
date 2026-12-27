@@ -33,7 +33,7 @@ JavaScript returns the resolved values for explicit appearances. Use CSS for liv
 
 ## SwiftUI
 
-Add [generated/TactTokens.swift](./generated/TactTokens.swift) to the app target. Semantic pairs expose packed light and dark sRGB. In SwiftUI, read the current color scheme with `@Environment(\.colorScheme)` and call `TactTokens.colorTextPrimary.color(for: scheme)`. Dimensions use points and durations use seconds. Use `TactTokens.animationSelection` for selection changes, or `nil` when Reduce Motion is enabled. The adapter includes both density scales, text sizes, font data, radii, icon metrics and shadows. See the [native example and verification steps](../../docs/swiftui.md).
+Add the repository root as a Swift package and import `TactTokens`, or copy [generated/TactTokens.swift](./generated/TactTokens.swift) into the app target. Semantic pairs expose packed light and dark sRGB. In SwiftUI, read the current color scheme with `@Environment(\.colorScheme)` and call `TactTokens.colorTextPrimary.color(for: scheme)`. Dimensions use points and durations use seconds. Use `TactTokens.animationSelection` for selection changes, or `nil` when Reduce Motion is enabled. The adapter includes both density scales, text sizes, font data, radii, icon metrics and shadows. See the [native example and verification steps](../../docs/swiftui.md).
 
 ## Authoring conventions
 

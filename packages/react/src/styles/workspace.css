@@ -1,0 +1,204 @@
+:where(
+  .tact-sidebar,
+  .tact-crumbs,
+  .tact-nav-group,
+  .tact-input-group,
+  .tact-line-chart,
+  .tact-trend,
+  .tact-file,
+  .tact-edit
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--tact-color-text-primary);
+  font-family: inherit;
+  font-size: var(--tact-type-label);
+  overflow-wrap: anywhere;
+}
+:where(.tact-sidebar) {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 16rem);
+  gap: var(--tact-space-2);
+  padding: var(--tact-space-3);
+  border-inline-end: 1px solid var(--tact-color-border-subtle);
+  overflow: auto;
+}
+:where(.tact-sidebar[data-collapsed="true"]) {
+  width: fit-content;
+}
+.tact-crumbs ol,
+.tact-crumbs li,
+.tact-edit,
+.tact-trend,
+.tact-options label {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-2);
+}
+.tact-crumbs ol,
+.tact-nav-group ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tact-crumbs ol {
+  flex-wrap: wrap;
+}
+.tact-crumbs li:not([aria-current]),
+.tact-trend {
+  color: var(--tact-color-text-secondary);
+}
+.tact-crumbs svg {
+  flex: none;
+}
+.tact-nav-caret {
+  margin-inline-start: auto;
+}
+.tact-nav-group > .tact-button {
+  width: 100%;
+  justify-content: flex-start;
+}
+:where(.tact-nav-group) li > a {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--tact-space-3);
+  min-height: var(--tact-control-height);
+}
+.tact-command-list,
+.tact-options {
+  display: grid;
+  overflow: auto;
+  max-height: min(18rem, 42dvh);
+  padding: var(--tact-space-1);
+}
+.tact-command-list .tact-button {
+  text-align: start;
+  justify-content: start;
+  border-radius: var(--tact-radius-md);
+}
+.tact-input-group {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  gap: var(--tact-space-3);
+}
+.tact-input-group legend {
+  padding: 0;
+  margin-bottom: var(--tact-space-2);
+}
+.tact-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--tact-space-3);
+}
+.tact-range > div,
+.tact-file {
+  min-width: 0;
+  display: grid;
+  gap: var(--tact-space-1);
+}
+.tact-file input {
+  max-width: 100%;
+  min-width: 0;
+}
+.tact-file input::file-selector-button {
+  background: var(--tact-color-surface-subtle);
+  color: inherit;
+  border: 0;
+  border-radius: var(--tact-radius-sm);
+  padding: var(--tact-space-1) var(--tact-space-2);
+  font: inherit;
+  cursor: pointer;
+}
+.tact-options label {
+  min-height: var(--tact-control-height);
+  gap: var(--tact-space-3);
+  cursor: pointer;
+}
+.tact-edit {
+  gap: var(--tact-space-1);
+}
+.tact-edit input {
+  min-width: 0;
+}
+.tact-trend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--tact-space-1);
+  font-variant-numeric: tabular-nums;
+}
+.tact-spark {
+  display: inline-block;
+  width: 6rem;
+  max-width: 100%;
+  height: 2rem;
+  vertical-align: middle;
+}
+.tact-spark svg,
+.tact-line-chart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.tact-line-chart {
+  position: relative;
+  height: 10rem;
+  margin: var(--tact-space-6) var(--tact-space-4) var(--tact-space-10);
+}
+.tact-line-column {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.tact-line-column > span:last-of-type {
+  white-space: nowrap;
+  position: absolute;
+  top: calc(100% + var(--tact-space-3));
+  transform: translateX(-50%);
+  font-size: var(--tact-type-caption);
+  color: var(--tact-color-text-secondary);
+}
+.tact-line-column button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  width: var(--tact-size-sm);
+  height: var(--tact-size-sm);
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  border-radius: 50%;
+}
+.tact-line-column button::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  background: var(--tact-color-canvas);
+  border-radius: 50%;
+}
+.tact-line-column button:is(:hover, :focus-visible, [aria-pressed="true"])::before {
+  background: currentColor;
+}
+.tact-line-column button:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+}
+.tact-line-chart output {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -120%;
+  white-space: nowrap;
+  font-size: var(--tact-type-caption);
+  background: var(--tact-color-surface-raised);
+  padding: var(--tact-space-1) var(--tact-space-2);
+  border-radius: var(--tact-radius-sm);
+  box-shadow: var(--tact-shadow-sm);
+}

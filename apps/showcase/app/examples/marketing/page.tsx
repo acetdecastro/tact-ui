@@ -1,3 +1,4 @@
+import { FailureSimulator } from "../../../components/FailureSimulator";
 import Link from "next/link";
 import { ArrowRightIcon, ArrowUpRightIcon, Button, Popover, Stack, Text } from "@tact-ui/react";
 import { Brand } from "../../../folio/Brand";
@@ -24,15 +25,14 @@ export default function Page() {
         <nav aria-label="Folio">
           <Popover title="How it works" trigger={<Button variant="ghost">How it works</Button>}>
             <Stack>
+              <Text as="p">Start with a daily goal of 30 minutes or choose your own in Settings.</Text>
               <Text as="p">
-                Start with a daily goal of 30 minutes or choose your own in Settings.
-              </Text>
-              <Text as="p">
-                Log a book and your reading time to move the ribbon. Drag the ribbon on the preview
-                to try it.
+                Log a book and your reading time to move the ribbon. Drag the ribbon on the preview to
+                try it.
               </Text>
               <Text as="p">Open History to review or remove a session.</Text>
               <TryFolio />
+              <FailureSimulator product="folio" />
             </Stack>
           </Popover>
           <Button

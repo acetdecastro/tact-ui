@@ -1,3 +1,4 @@
+import { relayViews } from "../components/SavedViews";
 import { useSyncExternalStore } from "react";
 import { createDemoStore, useDemoState } from "../components/demo-storage";
 import {
@@ -91,6 +92,7 @@ export function useRelaySession() {
       write({ workspace: createWorkspace(identity), collapsed: false, undo: null });
     },
     signOut() {
+      relayViews.write([]);
       // Clear the store's memory fallback and notify subscribers even if storage is blocked.
       write(null);
       try {

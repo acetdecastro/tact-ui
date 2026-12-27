@@ -1,9 +1,13 @@
+import { useSearchShortcut } from "../components/useSearchShortcut";
 import { useState } from "react";
 import {
+  ActionBar,
   ArrowDownIcon,
   ArrowUpIcon,
   Button,
   CalendarIcon,
+  ContextMenu,
+  type MenuItem,
   CheckIcon,
   EyeIcon,
   DownloadIcon,
@@ -25,6 +29,9 @@ import {
   TextInput,
   Tooltip,
 } from "@tact-ui/react";
+import { ColumnPicker, useSelection } from "../components/Selection";
+import { MoreFilters } from "./MoreFilters";
+import { SavedViews } from "../components/SavedViews";
 import { Customer, InvoiceStatus } from "./components";
 import {
   type Filters,
@@ -69,6 +76,7 @@ export function InvoiceList({
   onMarkPaid: (row: Invoice) => void;
   onMonthChange: (month: string) => void;
 }) {
+  const searchInput = useSearchShortcut();
   const [filters, setFilters] = useState<Filters>(
     paidIn ? { ...defaults, status: "Paid", month: paidIn } : defaults,
   );
@@ -77,6 +85,11 @@ export function InvoiceList({
   // Keep the requested page so Undo can return to a restored last row.
   const page = Math.min(requestedPage, Math.max(1, Math.ceil(filtered.length / perPage)));
   const visible = filtered.slice((page - 1) * perPage, page * perPage);
+  const selection = useSelection(
+    visible.map((i) => i.id),
+    "invoices",
+  );
+  const [hidden, setHidden] = useState<string[]>([]);
   function update(changes: Partial<Filters>) {
     if (changes.month !== undefined) onMonthChange(changes.month || currentMonth);
     setFilters({ ...filters, ...changes });
@@ -89,12 +102,33 @@ export function InvoiceList({
     const current = filters.field === field;
     return (
       <TableSortHead
+        hidden={hidden.includes(name)}
         direction={current ? (filters.ascending ? "ascending" : "descending") : undefined}
         onSort={() => sort(field)}
       >
         {name}
       </TableSortHead>
     );
+  }
+  function commands(i: Invoice): MenuItem[] {
+    return [
+      { label: "View details", icon: <EyeIcon size={16} />, onClick: () => show(i) },
+      ...(!i.paid
+        ? [
+            {
+              label: "Mark as paid",
+              icon: <CheckIcon size={16} />,
+              onClick: () => onMarkPaid(i),
+            },
+          ]
+        : []),
+      { type: "separator" },
+      {
+        label: "Download CSV",
+        icon: <DownloadIcon size={16} />,
+        onClick: () => download([i]),
+      },
+    ];
   }
   return (
     <>
@@ -104,6 +138,9 @@ export function InvoiceList({
             leading={<SearchIcon />}
             clearable
             clearLabel="Clear search"
+            ref={searchInput}
+            aria-keyshortcuts="Control+/ Meta+/"
+            title="Search (Command / or Ctrl /)"
             aria-label="Search invoices"
             type="search"
             placeholder="Search invoices"
@@ -124,22 +161,110 @@ export function InvoiceList({
           options={dates}
           icon={<CalendarIcon />}
           value={filters.month}
-          onValueChange={(month) => update({ month })}
+          onValueChange={(month) => update({ month, start: "", end: "" })}
         />
         <Tooltip content="Export filtered invoices as CSV">
           <IconButton
+            data-kubai-trigger
             aria-label="Export invoices"
             variant="secondary"
             disabled={!filtered.length}
             onClick={() => download(filtered)}
           >
-            <DownloadIcon />
+            <DownloadIcon motion={filtered.length > 0} />
           </IconButton>
         </Tooltip>
       </div>
       {filters.status === "Paid" && filters.month && (
         <p className="ledger-period">Payments received in {displayDate(filters.month, "month")}</p>
       )}
+      {(filters.start || filters.end) && (
+        <p className="ledger-period">
+          {filters.status === "Paid" ? "Paid" : "Issued"}{" "}
+          {filters.start && `from ${displayDate(filters.start)}`}{" "}
+          {filters.end && `through ${displayDate(filters.end)}`}
+        </p>
+      )}
+      <div className="ledger-results">
+        <span aria-live="polite">
+          {filtered.length} {filtered.length === 1 ? "invoice" : "invoices"}
+        </span>
+        <div className="selection-tools">
+          {!selection.mode && (
+            <>
+              <MoreFilters filters={filters} rows={rows} update={update} />
+              <SavedViews
+                scope="invoices"
+                current={{
+                  search: filters.search,
+                  order: filters.field,
+                  hidden,
+                  customers: filters.customers ?? [],
+                  filters: {
+                    month: filters.month,
+                    status: filters.status,
+                    start: filters.start ?? "",
+                    end: filters.end ?? "",
+                    direction: filters.ascending ? "asc" : "desc",
+                  },
+                }}
+                restore={(view) => {
+                  const { month, status, start, end, direction } = view.filters;
+                  update({
+                    month: month ?? "",
+                    status: status ?? "",
+                    start,
+                    end,
+                    ascending: direction === "asc",
+                    field: view.order === "due" || view.order === "amount" ? view.order : "issued",
+                    customers: view.customers,
+                    search: view.search,
+                  });
+                  setHidden(view.hidden);
+                }}
+              />
+            </>
+          )}
+          {Boolean(
+            filters.search ||
+              filters.status ||
+              filters.month ||
+              filters.start ||
+              filters.end ||
+              filters.customers?.length,
+          ) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                update({ search: "", status: "", month: "", start: "", end: "", customers: [] });
+                searchInput.current?.focus();
+              }}
+            >
+              Reset filters
+            </Button>
+          )}
+          {filtered.length > 0 && (
+            <>
+              {!selection.mode && (
+                <ColumnPicker
+                  columns={["Issued", "Due date"]}
+                  hidden={hidden}
+                  onChange={(next) => {
+                    setHidden(next);
+                    if (
+                      (filters.field === "issued" && next.includes("Issued")) ||
+                      (filters.field === "due" && next.includes("Due date"))
+                    )
+                      sort("amount");
+                  }}
+                />
+              )}
+              {selection.controls}
+            </>
+          )}
+        </div>
+      </div>
       {filtered.length ? (
         <>
           <div className="ledger-mobile-sort">
@@ -150,22 +275,24 @@ export function InvoiceList({
                 ["due", "Due date"],
                 ["amount", "Amount"],
               ] as const
-            ).map(([field, label]) => (
-              <button
-                type="button"
-                key={field}
-                onClick={() => sort(field)}
-                aria-pressed={filters.field === field}
-              >
-                {label}
-                {filters.field === field &&
-                  (filters.ascending ? (
-                    <ArrowUpIcon size={16} title="Ascending" />
-                  ) : (
-                    <ArrowDownIcon size={16} title="Descending" />
-                  ))}
-              </button>
-            ))}
+            )
+              .filter(([, label]) => !hidden.includes(label))
+              .map(([field, label]) => (
+                <button
+                  type="button"
+                  key={field}
+                  onClick={() => sort(field)}
+                  aria-pressed={filters.field === field}
+                >
+                  {label}
+                  {filters.field === field &&
+                    (filters.ascending ? (
+                      <ArrowUpIcon size={16} title="Ascending" />
+                    ) : (
+                      <ArrowDownIcon size={16} title="Descending" />
+                    ))}
+                </button>
+              ))}
           </div>
           <Table className="ledger-table" aria-label="Invoices">
             <TableHeader>
@@ -177,26 +304,31 @@ export function InvoiceList({
                 <TableHead>Status</TableHead>
                 {column("amount", "Amount")}
                 <TableHead>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{selection.mode ? "Select" : "Actions"}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visible.map((i) => (
-                <TableRow key={i.id}>
+                <TableRow key={i.id} data-selected={selection.selected.has(i.id)}>
                   <TableCell>
-                    <button type="button" onClick={() => show(i)}>
-                      {i.id}
-                    </button>
+                    <ContextMenu
+                      items={commands(i)}
+                      trigger={
+                        <button type="button" onClick={() => show(i)}>
+                          {i.id}
+                        </button>
+                      }
+                    />
                   </TableCell>
                   <TableCell>
                     <Customer name={i.customer} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell hidden={hidden.includes("Issued")}>
                     <span aria-hidden="true">Issued </span>
                     {displayDate(i.issued)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell hidden={hidden.includes("Due date")}>
                     <span aria-hidden="true">Due </span>
                     {displayDate(i.due)}
                   </TableCell>
@@ -205,36 +337,36 @@ export function InvoiceList({
                   </TableCell>
                   <TableCell>{pesos(i.amount)}</TableCell>
                   <TableCell>
-                    <Menu
-                      trigger={
-                        <IconButton id={`ledger-actions-${i.id}`} aria-label={`Actions for ${i.id}`}>
-                          <MoreHorizontalIcon size={16} />
-                        </IconButton>
-                      }
-                      items={[
-                        { label: "View details", icon: <EyeIcon size={16} />, onClick: () => show(i) },
-                        ...(!i.paid
-                          ? [
-                              {
-                                label: "Mark as paid",
-                                icon: <CheckIcon size={16} />,
-                                onClick: () => onMarkPaid(i),
-                              },
-                            ]
-                          : []),
-                        { type: "separator" },
-                        {
-                          label: "Download CSV",
-                          icon: <DownloadIcon size={16} />,
-                          onClick: () => download([i]),
-                        },
-                      ]}
-                    />
+                    {selection.mode ? (
+                      selection.checkbox(i.id, i.id)
+                    ) : (
+                      <Menu
+                        trigger={
+                          <IconButton id={`ledger-actions-${i.id}`} aria-label={`Actions for ${i.id}`}>
+                            <MoreHorizontalIcon size={16} />
+                          </IconButton>
+                        }
+                        items={commands(i)}
+                      />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
+          <ActionBar count={selection.selected.size} onClear={selection.clear}>
+            <Button
+              size="sm"
+              data-kubai-trigger
+              aria-label="Export selected"
+              onClick={() => {
+                download(visible.filter((i) => selection.selected.has(i.id)));
+                selection.clear();
+              }}
+            >
+              <DownloadIcon motion size={16} /> Export
+            </Button>
+          </ActionBar>
           <Pagination
             page={page}
             pageSize={perPage}
@@ -253,13 +385,7 @@ export function InvoiceList({
               : "Create an invoice to get started."
           }
           role="status"
-        >
-          {rows.length > 0 && (
-            <Button variant="secondary" onClick={() => update(defaults)}>
-              Reset filters
-            </Button>
-          )}
-        </EmptyState>
+        />
       )}
     </>
   );

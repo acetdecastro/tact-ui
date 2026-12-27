@@ -3,7 +3,7 @@ import type { Guide } from "./guides";
 const toneProp: Guide["props"][number] = [
   "tone",
   "neutral | success | warning | error | information",
-  "Defaults to neutral. Other tones add a decorative Status dot. Describe the outcome in words.",
+  "Defaults to neutral. Other tones add a decorative Kubai icon. Describe the outcome in words.",
 ];
 
 const openProps: Guide["props"] = [

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
-import { ArrowDownIcon, ArrowUpIcon } from "../icons.js";
+import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "../icons.js";
 import { cn } from "../lib/utils.js";
 
 export interface TableContainerProps extends ComponentProps<"section"> {
@@ -56,8 +56,15 @@ export function TableSortHead({ direction, onSort, children, ...props }: TableSo
       <span className="tact-table-sort-label">{children}</span>
       <button type="button" className="tact-table-sort" onClick={onSort}>
         {children}
-        {direction &&
-          (direction === "ascending" ? <ArrowUpIcon size={16} /> : <ArrowDownIcon size={16} />)}
+        {direction ? (
+          direction === "ascending" ? (
+            <ArrowUpIcon size={16} />
+          ) : (
+            <ArrowDownIcon size={16} />
+          )
+        ) : (
+          <ChevronsUpDownIcon className="tact-table-sort-hint" size={16} />
+        )}
       </button>
     </th>
   );

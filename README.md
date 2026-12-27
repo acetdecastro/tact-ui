@@ -1,6 +1,8 @@
-# tact-ui 1.2
+# tact-ui 2.0
 
 A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and five product examples.
+
+For Apple platforms, add this checkout as a local Swift package. See [the SwiftUI guide](docs/swiftui.md) for TactTokens, TactUI and the three native examples.
 
 ## Start here
 
@@ -20,6 +22,7 @@ Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search
 | Scrollbars | [Layout patterns](http://localhost:3000/docs/layout-patterns#scrollbars) | Scroll through the guide links or drag the thumb |
 | Iconography | [Kubai](http://localhost:3000/docs/iconography) | Change the size and stroke and enable parent-triggered motion |
 | Theme customizer | [Theming](http://localhost:3000/docs/theming#customizer) | Try an accent in controls, Folio, Ledger and Relay, then copy CSS for light, dark and system appearance |
+| Date entry | [DateField](http://localhost:3000/components/date-field) and [Calendar](http://localhost:3000/components/calendar) | Type a date or choose one with the arrow keys and Enter |
 | Component gallery | [Components](http://localhost:3000/components) | Change the preview, open a guide and copy its source |
 | Folio | [Marketing](http://localhost:3000/examples/marketing) | Drag the ribbon or focus the book and use arrow keys |
 | Folio | [Reader](http://localhost:3000/examples/reader) | Log six minutes, undo, then switch to History |
@@ -27,19 +30,34 @@ Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search
 | Ledger | [Invoices](http://localhost:3000/examples/invoices) | Create, filter, mark as paid, undo and export |
 | Relay | [Project management](http://localhost:3000/examples/relay) | Sign in, finish the last Website launch task and undo it from Projects |
 
+### Simulate failure
+
+Open **How it works** on Folio’s landing page or **Settings** in the reader and both Ledger views. In Relay, use **Appearance** before signing in or **Account menu → Display settings** after signing in.
+
+Expand **Simulate failure** and choose **Error** or **Warning**. **Retry** shows a successful sync. Dismiss the notice or collapse the panel to clear it. These previews run inside the panel and leave your data and real actions unchanged.
+
+## Workspace features
+
+- **Relay** — Open workspace search with ⌘ K or Ctrl K. Use ↑ and ↓ to choose a page or project. In Tasks, save a named view with its filters, search, ordering and columns. Sign-out clears these views.
+- **Ledger** — Use Filters to select customers and inclusive date bounds. A custom range replaces a month. Paid invoices use payment dates. Right-click an invoice number or open its Actions menu. On Overview, use arrow keys on the payment line and press Enter to pin an amount.
+- **Folio** — In History, edit an author in place or import a local file. Import adds sessions to Today and supports one Undo. The sparkline summarizes up to 12 recent matching sessions, oldest first.
+- **Search** — Press ⌘ / or Ctrl / to focus the search field in task lists, invoice lists and reading history. The shortcut leaves text editing alone.
+
+The [workspace release guide](docs/workspace.md) explains storage, keyboard behavior, data formats and platform coverage.
+
 For tooling, [llms.txt](http://localhost:3000/llms.txt) lists the guides. [tact-ui.json](http://localhost:3000/tact-ui.json) includes the version, import names, props, examples, token values, icon names and design rules. The Toast guide uses `ToastProvider` and `useToast`.
 
 See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contributor instructions](AGENTS.md).
 
 ## Install in a separate app
 
-Run `npm run pack:local` here and extract `artifacts/tact-ui-1.2.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
+Run `npm run pack:local` here and extract `artifacts/tact-ui-2.0.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
 
 ```sh
-node "/path/to/tact-ui-1.2.0/install.mjs"
+node "/path/to/tact-ui-2.0.0/install.mjs"
 ```
 
-Keep the two archives under `vendor/tact-ui/1.2.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
+Keep the two archives under `vendor/tact-ui/2.0.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -149,7 +167,7 @@ Start from the public [component exports](packages/react/src/index.ts). Add shar
 | Layout | Container, Stack, Inline, Divider, [Card](http://localhost:3000/components/card), CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, [Collapsible](http://localhost:3000/components/collapsible), CollapsibleIndicator, Tabs |
 | Information | Text, Heading, Metric, ListRow, [Avatar](http://localhost:3000/components/avatar), [Progress](http://localhost:3000/components/progress), Status, Notice |
 | Actions | Button, IconButton, Link |
-| Forms | Field, Label, TextInput, Textarea, NumberField, Checkbox, Select, Autocomplete, Combobox, SegmentedControl, Switch |
+| Forms | Field, Label, TextInput, Textarea, NumberField, DateField, Calendar, Checkbox, Select, Autocomplete, Combobox, SegmentedControl, Switch |
 | Overlays | Dialog, DialogClose, Drawer, AlertDialog, [Popover](http://localhost:3000/components/popover), PopoverClose, Menu, Tooltip, TooltipProvider, ToastProvider, useToast |
 | Data | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableContainer, TableSortHead, EmptyState, Skeleton, Pagination |
 
@@ -193,7 +211,8 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 | --- | --- |
 | `npm run tokens` | Regenerate CSS, theme, ESM, declarations, manifest and Swift |
 | `npm run tokens:check` | Detect drift without writing files |
-| `npm run icons:check` | Reject unintended providers and imports outside the adapter |
+| `npm run icons:check` | Check provider imports, inline artwork and glyph substitutes |
+| `npm run icons:swift` | Regenerate the [SwiftUI icons](docs/swiftui.md#icons) from the shared Kubai adapter |
 | `npm run lib` | Build the shared ESM, types and compiled CSS |
 | `npm run lint` | Lint sources with Biome |
 | `npm run typecheck` | Check the library, generated Next route types, app and tests |
@@ -207,9 +226,9 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 
 [CI](.github/workflows/verify.yml) runs the web checks on Linux, builds the release bundle and checks Swift on macOS. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
 
-### Local 1.2.0
+### Local 2.0.0
 
-Next.js 16.5.3, React and React DOM 19.3.1, TypeScript 7.1.2, Base UI 1.10.0, Tailwind CSS, CLI and PostCSS adapter 4.3.5, PostCSS 8.5.35, Sunghyun Sans Std 1.2.0, Kubai Icons React 0.35.2. Tooling uses Biome 2.6.12, Vitest 5.1.2, Playwright 1.66.1 and the axe Playwright adapter 4.14.1.
+Next.js 16.5.3, React and React DOM 19.3.1, TypeScript 7.1.2, Base UI 1.10.0, React DayPicker 9.14.0, Tailwind CSS, CLI and PostCSS adapter 4.3.5, PostCSS 8.5.35, Sunghyun Sans Std 1.2.0, Kubai Icons React 0.35.2. Tooling uses Biome 2.6.12, Vitest 5.1.2, Playwright 1.66.1 and the axe Playwright adapter 4.14.1.
 
 All data is local. The Folio fixture uses Monday, January 4, 2027. Folio stores sessions and the goal in local storage. Use Settings to restore the sample data. Ledger uses January 30, 2027 and stores created invoices and simulated payment changes in the current browser tab. If storage fails, changes stay in memory for this visit. No payments are processed. Metrics use actual payment dates and balances for the selected issue month. Outstanding includes overdue. The table count reflects the active filters and its headline metrics stay scoped to January. Sample payments settle on their issue dates.
 

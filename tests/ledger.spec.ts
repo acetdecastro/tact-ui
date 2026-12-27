@@ -68,6 +68,8 @@ test("combined filters, an empty result and the export share one scope", async (
   await select(page, "Date", "January 2027");
   const pagination = page.getByRole("navigation", { name: "Pagination" });
   await expect(pagination).toContainText("1–2 of 2 invoices");
+  await expect(page.locator(".ledger-results")).toContainText("2 invoices");
+  await expect(button(page, "Reset filters")).toBeVisible();
   const download = page.waitForEvent("download");
   await button(page, "Export invoices").click();
   const file = await download;
@@ -283,6 +285,9 @@ test("table guide exposes horizontal keyboard scrolling only when the table over
     "ascending",
   );
   await expect(region.getByRole("row").nth(1)).toContainText("Northline");
+  await region.getByRole("button", { name: "Customer" }).press("Enter");
+  await expect(region.locator("th[aria-sort]")).toHaveText(/Customer/);
+  await expect(region.getByRole("row").nth(1)).toContainText("Atlas");
 });
 
 test("unavailable session storage keeps payments and Undo usable while navigating", async ({ page }) => {

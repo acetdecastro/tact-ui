@@ -1,5 +1,5 @@
 import {
-  ArrowLeftIcon,
+  Breadcrumbs,
   Button,
   Card,
   CardAction,
@@ -55,9 +55,20 @@ function Detail({ project, filter, ...work }: WorkProps & { project: Project; fi
   const tasks = filterTasks(work.workspace, { project: project.id });
   return (
     <>
-      <Link href={projectsHref("", filter)} scroll={false} className="relay-go-back">
-        <ArrowLeftIcon size={16} /> Back to projects
-      </Link>
+      <Breadcrumbs
+        className="relay-go-back"
+        items={[
+          <Link
+            key="projects"
+            href={projectsHref("", filter)}
+            scroll={false}
+            aria-label="Back to projects"
+          >
+            Projects
+          </Link>,
+          project.name,
+        ]}
+      />
       <Card>
         <CardHeader>
           <Stack gap="xs" className="relay-project-intro">
@@ -92,10 +103,11 @@ function Detail({ project, filter, ...work }: WorkProps & { project: Project; fi
         <div className="relay-project-tasks">
           <h2>Tasks</h2>
           <Button
+            data-kubai-trigger
             id="relay-add-project-task"
             onClick={(event) => work.editTask(undefined, project.id, event.currentTarget.id)}
           >
-            <PlusIcon /> New task
+            <PlusIcon motion /> New task
           </Button>
         </div>
         {tasks.length ? (
@@ -178,10 +190,11 @@ export function Projects({ projectId, filter, view, onViewChange, ...work }: Pro
           Projects
         </h1>
         <Button
+          data-kubai-trigger
           id="relay-add-project"
           onClick={(event) => editProject(undefined, event.currentTarget.id)}
         >
-          <PlusIcon /> New project
+          <PlusIcon motion /> New project
         </Button>
       </div>
       <div className="relay-work">

@@ -2,7 +2,16 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useRef, useEffect, useId, useState } from "react";
-import { Button, Dialog, Drawer, IconButton, MenuIcon, MonitorIcon, SearchIcon } from "@tact-ui/react";
+import {
+  Button,
+  CommandIcon,
+  Dialog,
+  Drawer,
+  IconButton,
+  MenuIcon,
+  MonitorIcon,
+  SearchIcon,
+} from "@tact-ui/react";
 import { Appearance } from "../components/Appearance";
 import { groups, sections, slug } from "./routes";
 
@@ -164,11 +173,14 @@ export function SearchKeys() {
     <Button
       variant="ghost"
       aria-label="Search with Command K or Control K"
+      aria-keyshortcuts="Meta+k Control+k"
       className="guide-keys"
       onClick={() => window.dispatchEvent(new Event("tact-search"))}
     >
       <span className="key-base" aria-hidden="true">
-        <span className="key-face">⌘</span>
+        <span className="key-face">
+          <CommandIcon size={64} />
+        </span>
       </span>
       <span className="key-base" aria-hidden="true">
         <span className="key-face">K</span>

@@ -1,16 +1,35 @@
 "use client";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { useCallback } from "react";
-import { XIcon } from "../icons.js";
+import {
+  XIcon,
+  DuotoneCircleCheckIcon,
+  DuotoneAlertTriangleIcon,
+  DuotoneCircleXIcon,
+  DuotoneInfoIcon,
+} from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
 import { cn } from "../lib/utils.js";
 import { Button, IconButton } from "./button.js";
 import { Status, type StatusProps } from "./layout.js";
 
+const feedbackIcons = {
+  success: DuotoneCircleCheckIcon,
+  warning: DuotoneAlertTriangleIcon,
+  error: DuotoneCircleXIcon,
+  information: DuotoneInfoIcon,
+  neutral: null,
+};
+
 function FeedbackMessage({ tone, children }: Pick<StatusProps, "tone" | "children">) {
+  const Icon = feedbackIcons[tone ?? "neutral"];
   return (
     <div className="tact-feedback-message">
-      {tone && tone !== "neutral" && <Status tone={tone} aria-hidden="true" />}
+      {Icon && (
+        <Status tone={tone} aria-hidden="true">
+          <Icon />
+        </Status>
+      )}
       <div>{children}</div>
     </div>
   );

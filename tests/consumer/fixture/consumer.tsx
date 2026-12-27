@@ -1,6 +1,7 @@
 import "@tact-ui/react/fonts.css";
 import "@tact-ui/react/styles.css";
 import {
+  ActionBar,
   Autocomplete,
   Avatar,
   Button,
@@ -14,6 +15,7 @@ import {
   Collapsible,
   CollapsibleIndicator,
   Combobox,
+  DateField,
   Dialog,
   DialogClose,
   Field,
@@ -41,6 +43,9 @@ function Consumer() {
       style={{ background: "var(--tact-color-canvas)" }}
     >
       <Stack ref={scrollbarRef} gap="lg" style={{ overflow: "auto" }}>
+        <ActionBar count={0} onClear={() => {}}>
+          <Button>Export</Button>
+        </ActionBar>
         <Card size={theme === "light" ? "default" : "sm"}>
           <CardHeader>
             <CardTitle>
@@ -96,6 +101,9 @@ function Consumer() {
                     { value: "print", label: "Print proofs", disabled: true },
                   ]}
                 />
+              </Field>
+              <Field label="Due date">
+                <DateField name="due" defaultValue="2027-02-13" />
               </Field>
               <Field label="Quantity">
                 <NumberField name="quantity" defaultValue={1} min={1} />

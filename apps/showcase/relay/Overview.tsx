@@ -105,10 +105,11 @@ export function Overview(work: WorkProps) {
         </h1>
         <Button
           variant="secondary"
+          data-kubai-trigger
           id="relay-add-task"
           onClick={(event) => editTask(undefined, undefined, event.currentTarget.id)}
         >
-          <PlusIcon size={16} /> New task
+          <PlusIcon motion size={16} /> New task
         </Button>
       </div>
       <div className="relay-metrics">

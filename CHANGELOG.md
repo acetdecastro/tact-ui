@@ -1,5 +1,33 @@
 # tact-ui changes
 
+## 2.0.0
+
+This local distribution combines the following roadmap milestones. Existing React imports remain available.
+
+- **Icons** — Shared Kubai Line icons for sorting, mixed selections and keyboard shortcuts. SwiftUI uses the same artwork for actions and trends.
+- **1.6 Navigation** — Sidebar, NavigationGroup, Breadcrumbs and CommandPalette. Relay supports Command or Control plus K.
+- **1.7 Forms** — InputGroup, DateRangePicker, MultiSelect and FileUpload. Ledger filters invoices by date range and customer. Folio imports reading sessions locally.
+- **1.8 Visualization** — LineChart, Sparkline and Trend. Ledger exposes exact monthly payments and Folio shows session duration.
+- **1.9 Productivity** — InlineEdit, ContextMenu and named views. Save filters, sort order and optional columns in Ledger and Relay.
+- **2.0 Distribution** — Shared component guides, compatibility checks, accessible keyboard paths and local package verification.
+
+## 1.5.0
+
+- Added ActionBar for selection counts and batch actions, with a live example and reduced motion support.
+- Ledger exports selected invoices on the current page. Relay assigns tasks or changes their status with one Undo. Folio History removes selected sessions with Undo.
+- Ledger and Relay offer optional columns. Long Relay task tables keep their headings visible on desktop.
+
+## 1.4.0
+
+- Sortable table headings reserve room for a direction indicator. Interactive rows highlight on hover and keyboard focus.
+- Ledger shows matching invoice counts and filter reset. Relay supports task and project search, title sorting and due dates with undated tasks last. Folio History supports title and author search and duration sorting.
+
+## 1.3.0
+
+- Added DateField and Calendar with keyboard navigation and date-only values. Ledger constrains invoice deadlines to the issue date or later. Relay supports optional task deadlines.
+- Added the TactTokens and TactUI Swift package products, a button style, an outlined card and native examples for Folio, Ledger and Relay.
+- Desktop scrollbars remain visible while idle. The showcase uses a layered tile logo and borderless Cancel actions.
+
 ## 1.2.0
 
 - Added Avatar with three sizes, optional photos, automatic initials and custom fallbacks. Folio, Ledger and Relay now share it.

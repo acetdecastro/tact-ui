@@ -12,6 +12,7 @@ import {
   Popover,
   TextInput,
 } from "@tact-ui/react";
+import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
 import type { Identity } from "./model";
 import { RelayMark } from "./RelayMark";
@@ -88,6 +89,7 @@ export function Auth({ onEnter }: AuthProps) {
           }
         >
           <Appearance />
+          <FailureSimulator product="relay" />
         </Popover>
       </header>
       <main id="main">

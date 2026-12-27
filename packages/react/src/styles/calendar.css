@@ -1,0 +1,99 @@
+.tact-date-field {
+  min-width: 0;
+}
+.tact-date-field .tact-input {
+  min-width: 0;
+  padding-inline-end: 0;
+}
+.tact-date-field .tact-input-trailing {
+  padding-inline-end: 0;
+}
+.tact-date-field .tact-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.tact-date-panel {
+  width: 21rem;
+  gap: var(--tact-space-2);
+  box-sizing: border-box;
+}
+.tact-calendar {
+  position: relative;
+  width: min(100%, 19rem);
+  margin-inline: auto;
+  font: var(--tact-weight-regular) var(--tact-type-label) / 1.4 var(--tact-font-sans);
+  color: var(--tact-color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.tact-calendar .rdp-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+}
+.tact-calendar .rdp-month_caption {
+  display: grid;
+  place-items: center;
+  min-height: var(--tact-control-height);
+  font-weight: var(--tact-weight-semibold);
+  font-size: var(--tact-type-body);
+}
+.tact-calendar .rdp-month_grid {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.tact-calendar :is(td, th) {
+  text-align: center;
+  padding: 0;
+}
+.tact-calendar th {
+  color: var(--tact-color-text-secondary);
+  font-size: var(--tact-type-caption);
+  font-weight: var(--tact-weight-medium);
+  height: var(--tact-size-sm);
+}
+.tact-calendar button {
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--tact-radius-full);
+  cursor: pointer;
+  padding: 0;
+  width: min(100%, var(--tact-control-height));
+  aspect-ratio: 1;
+  transition:
+    background-color var(--tact-duration-press),
+    transform var(--tact-duration-press) var(--tact-ease-standard);
+}
+.tact-calendar button:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.45;
+  cursor: default;
+}
+.tact-calendar button:where(:enabled:not([aria-disabled="true"])):hover {
+  background-color: var(--tact-color-surface-subtle);
+}
+.tact-calendar .rdp-today button {
+  box-shadow: inset 0 0 0 var(--tact-border-width) var(--tact-color-border-control);
+}
+.tact-calendar .rdp-selected button {
+  background: var(--tact-color-action-primary-background);
+  color: var(--tact-color-action-primary-foreground);
+  box-shadow: none;
+}
+.tact-calendar button:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tact-calendar button:enabled:active {
+    transform: scale(0.96);
+  }
+}
+@media (forced-colors: active) {
+  .tact-calendar .rdp-selected button {
+    border: 2px solid Highlight;
+  }
+}

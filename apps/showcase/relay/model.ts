@@ -20,7 +20,11 @@ export type Workspace = {
   projects: Project[];
   tasks: Task[];
 };
-export type Change = { kind: "project"; project: Project } | { kind: "task"; task: Task };
+export type TaskPatch = Pick<Task, "assigneeId"> | Pick<Task, "status">;
+export type Change =
+  | { kind: "batch"; ids: string[]; patch: TaskPatch }
+  | { kind: "project"; project: Project }
+  | { kind: "task"; task: Task };
 export type ProjectView = "list" | "cards";
 export type Session = {
   workspace: Workspace;
@@ -174,6 +178,13 @@ function upsert<T extends { id: string }>(rows: T[], row: T) {
 }
 
 export function applyChange(workspace: Workspace, change: Change): Workspace {
+  if (change.kind === "batch") {
+    const ids = new Set(change.ids);
+    return {
+      ...workspace,
+      tasks: workspace.tasks.map((task) => (ids.has(task.id) ? { ...task, ...change.patch } : task)),
+    };
+  }
   return change.kind === "task"
     ? { ...workspace, tasks: upsert(workspace.tasks, change.task) }
     : { ...workspace, projects: upsert(workspace.projects, change.project) };

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import {
   Autocomplete,
+  Calendar,
   Combobox,
+  DateField,
   Field,
   NumberField,
   SegmentedControl,
@@ -172,4 +174,34 @@ test("manual tabs move focus before selecting the next panel", async () => {
   expect(screen.getByRole("tabpanel", { name: "Current" }).textContent).toBe("The Creative Act");
   await user.keyboard("{Enter}");
   expect(screen.getByRole("tabpanel", { name: "Finished" }).textContent).toBe("Just Kids");
+});
+
+test("Calendar bounds include both endpoints and skip unavailable days", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  render(
+    <Calendar min="2028-02-27" max="2028-02-29" defaultValue="2028-02-27" onValueChange={change} />,
+  );
+  await user.click(screen.getByText("26"));
+  expect(change).not.toHaveBeenCalled();
+  await user.click(screen.getByText("29"));
+  expect(change).toHaveBeenCalledWith("2028-02-29");
+  expect(screen.getByText("29").closest("td")?.getAttribute("aria-selected")).toBe("true");
+  await user.click(screen.getByText("27"));
+  expect(change).toHaveBeenLastCalledWith("2028-02-27");
+});
+
+test("DateField preserves the input ref and native submission rules", () => {
+  const ref = createRef<HTMLInputElement>();
+  render(
+    <form aria-label="Deadlines">
+      <DateField ref={ref} aria-label="Issue" name="issue" defaultValue="2028-02-29" readOnly />
+      <DateField aria-label="Due" name="due" defaultValue="2028-03-01" disabled />
+    </form>,
+  );
+  expect(ref.current).toBe(screen.getByLabelText("Issue"));
+  expect(values()).toEqual({ issue: "2028-02-29" });
+  for (const trigger of screen.getAllByRole("button", { name: "Choose date" })) {
+    expect(trigger.hasAttribute("disabled")).toBe(true);
+  }
 });

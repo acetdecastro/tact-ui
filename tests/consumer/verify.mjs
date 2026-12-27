@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -26,6 +27,12 @@ function inspectBundle({ output }) {
     !modules.some((id) => id.endsWith("@tact-ui/react/dist/components/menu.js")),
     "Unused Menu reached the consumer bundle",
   );
+  for (const name of ["navigation", "charts", "advanced-forms"]) {
+    assert(
+      !modules.some((id) => id.endsWith(`@tact-ui/react/dist/components/${name}.js`)),
+      `Unused ${name} reached the consumer bundle`,
+    );
+  }
   const icons = modules.filter((id) => id.includes("kubai-icons-react/dist/") && id.includes("/icons/"));
   console.log(
     "Bundled Kubai modules:",
@@ -33,20 +40,41 @@ function inspectBundle({ output }) {
   );
   assert.deepEqual(
     icons.map((id) => id.split("/dist/").pop()).sort(),
-    ["check", "chevron-down", "chevron-right", "minus", "plus", "x"].map(
-      (name) => `line/icons/${name}.js`,
-    ),
-    "Only the combobox, stepper, disclosure and close icons belong in this consumer",
+    [
+      ...["circle-check", "circle-x", "info", "triangle-alert"].map(
+        (name) => `duotone/icons/${name}.js`,
+      ),
+      ...[
+        "calendar",
+        "check",
+        "chevron-down",
+        "chevron-left",
+        "chevron-right",
+        "minus",
+        "plus",
+        "x",
+      ].map((name) => `line/icons/${name}.js`),
+    ],
+    "Only the notice, calendar, combobox, stepper, disclosure and close icons belong in this consumer",
   );
 }
 
 function inspectPackage() {
   const dist = join(root, "node_modules/@tact-ui/react/dist");
+  const compressed = gzipSync(readFileSync(join(dist, "styles.css"))).byteLength;
+  console.log("Compressed component CSS (bytes)", compressed);
+  assert(compressed < 12 * 1024, "Review CSS growth before raising the 12 KiB gzip budget");
   const directive = /^["']use client["']/;
   assert.doesNotMatch(readFileSync(join(dist, "index.js"), "utf8"), directive);
   assert.doesNotMatch(readFileSync(join(dist, "components/card.js"), "utf8"), directive);
   for (const entry of [
     "icons",
+    "components/navigation",
+    "components/advanced-forms",
+    "components/charts",
+    "components/action-bar",
+    "components/calendar",
+    "components/date-field",
     "components/button",
     "components/dialog",
     "components/choices",
@@ -190,6 +218,11 @@ async function checkPage(page, tailwind, tokens) {
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveText("Prices include tax.");
     await expect(dialog.locator(".tact-notice")).toHaveAttribute("data-tone", "information");
+    await dialog.getByRole("button", { name: "Choose date" }).click();
+    const calendar = section.getByRole("dialog", { name: "Choose date" });
+    await expect(calendar.locator(".rdp-selected button")).toHaveCSS("background-color", primary);
+    await calendar.getByText("16", { exact: true }).click();
+    await expect(dialog.getByLabel("Due date")).toHaveValue("2027-02-16");
     const customer = dialog.getByRole("combobox", { name: "Customer" });
     await customer.fill("Isla");
     const option = page.getByRole("option", { name: "Isla Coffee" });

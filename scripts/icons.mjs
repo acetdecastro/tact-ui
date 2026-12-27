@@ -3,6 +3,16 @@ import { join } from "node:path";
 
 const forbidden =
   /^(?:lucide(?:-react)?|@radix-ui\/|radix-ui|@heroicons\/|@phosphor-icons\/|@tabler\/icons|react-icons(?:\/|$))/;
+// These inline illustrations are product identities or data, never action glyphs.
+const artwork = new Map([
+  ["apps/showcase/docs/Navigation.tsx", "0 0 36 36"],
+  ["apps/showcase/docs/Intro.tsx", "0 0 48 34"],
+  ["apps/showcase/folio/Brand.tsx", "0 0 48 34"],
+  ["apps/showcase/ledger/Ledger.tsx", "0 0 36 32"],
+  ["apps/showcase/ledger/components.tsx", "0 0 32 24"],
+  ["apps/showcase/relay/RelayMark.tsx", "0 0 28 28"],
+  ["packages/react/src/components/charts.tsx", "0 0 100 100"],
+]);
 const failures = [];
 let count = 0;
 function check(path, dependency) {
@@ -33,9 +43,24 @@ function inspect(folder) {
       ]) {
         for (const dependency of Object.keys(pkg[group] ?? {})) check(path, dependency);
       }
+    } else if (/\.(css|swift)$/.test(item.name)) {
+      count++;
+      const source = readFileSync(path, "utf8");
+      if (/\b(?:systemName|systemImage)\s*:|\bimport\s+KubaiIcons\b/.test(source))
+        failures.push(`${path} should use TactIcon`);
+      if (/content:\s*["'][↑↓←→↵⌘−✓✕]|border-(?:top|left)[^{}]*rotate\((?:-?45|225)deg\)/.test(source))
+        failures.push(`${path} draws a CSS glyph`);
     } else if (/\.[cm]?[jt]sx?$/.test(item.name)) {
       count++;
       const source = readFileSync(path, "utf8");
+      const svgs = source.match(/<svg\b[^>]*>/g) ?? [];
+      if (
+        svgs.length &&
+        (svgs.length > 1 || !artwork.has(path) || !svgs[0].includes(`viewBox="${artwork.get(path)}"`))
+      )
+        failures.push(`${path} contains an unreviewed inline SVG`);
+      if (/[↑↓←→↵⌘✓✕]|>\s*−\s*</.test(source))
+        failures.push(`${path} uses a text glyph instead of an icon`);
       for (const [, name] of source.matchAll(
         /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)["']([^"']+)["']/g,
       ))

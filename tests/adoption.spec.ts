@@ -289,7 +289,7 @@ test("machine-readable guides, exports, examples and tokens match the shipped re
   expect(catalog.tokens).toEqual(tokens);
   expect(catalog.guidelines).toBe(readFileSync("DESIGN.md", "utf8"));
   expect(catalog.components).toHaveLength(allComponents.length);
-  expect(catalog.icons).toHaveLength(54);
+  expect(catalog.icons).toHaveLength(68);
   expect(catalog.icons).toEqual(
     expect.arrayContaining(["FolderIcon", "SidebarIcon", "LayoutGridIcon", "LayoutListIcon"]),
   );
