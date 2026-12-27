@@ -115,6 +115,7 @@ test.describe("on a narrow touch screen", () => {
   test("navigation and long invoice data stay usable", async ({ page }) => {
     await page.goto(invoices);
     const id = button(page, "INV-1048");
+    await expect(id).toBeEnabled();
     await id.focus();
     await expect(id).toBeFocused();
     expect((await id.boundingBox())?.x).toBeGreaterThanOrEqual(4);
