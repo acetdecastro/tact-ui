@@ -88,7 +88,7 @@ export function useEditors(workspace: Workspace, onSave: Save) {
         );
       }
     } else {
-      const destination = workspace.projects.find((item) => item.name === data.get("project"));
+      const destination = workspace.projects.find((item) => item.id === data.get("project"));
       if (!destination) {
         setError({ field: "project", message: "Choose a project from the list." });
         projectField.current?.focus();
@@ -187,8 +187,8 @@ export function useEditors(workspace: Workspace, onSave: Save) {
                   required
                   placeholder="Choose a project"
                   triggerLabel="Show projects"
-                  items={workspace.projects.map((item) => item.name)}
-                  defaultValue={initialProject.name}
+                  items={workspace.projects.map(({ id, name }) => ({ value: id, label: name }))}
+                  defaultValue={initialProject.id}
                   onValueChange={() => setError(null)}
                 />
               </Field>

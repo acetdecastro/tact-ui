@@ -94,6 +94,8 @@ test("the notice live region persists when empty while its actions follow the me
   expect(region.childElementCount).toBe(0);
   rerender(notice("Payment saved"));
   expect(region.textContent).toContain("Payment saved");
+  expect(region.firstElementChild?.getAttribute("data-tone")).toBe("neutral");
+  expect(region.querySelector(".tact-status")).toBeNull();
   expect(undo.current).toBe(screen.getByRole("button", { name: "Undo" }));
   await user.click(screen.getByRole("button", { name: "Dismiss result" }));
   expect(dismiss).toHaveBeenCalledOnce();
@@ -102,12 +104,23 @@ test("the notice live region persists when empty while its actions follow the me
   expect(region.childElementCount).toBe(0);
 });
 
+test("notice tone leaves urgency under the application's control", () => {
+  const { rerender } = render(<Notice tone="error" message="Sync failed" />);
+  const status = screen.getByRole("status");
+  expect(status.querySelector(".tact-status")?.getAttribute("data-tone")).toBe("error");
+  expect(status.querySelector(".tact-status")?.getAttribute("aria-hidden")).toBe("true");
+  rerender(<Notice role="alert" tone="warning" message="Unsaved changes will be lost" />);
+  expect(screen.getByRole("alert").textContent).toBe("Unsaved changes will be lost");
+});
+
 function SyncControls() {
   const toast = useToast();
   return (
     <>
       <Button
-        onClick={() => toast.add({ title: "Saved", id: "save", actionProps: { children: "Undo" } })}
+        onClick={() =>
+          toast.add({ title: "Saved", id: "save", tone: "success", actionProps: { children: "Undo" } })
+        }
       >
         Save
       </Button>
@@ -126,9 +139,12 @@ test("useToast refreshes an existing notification by id and can dismiss it", asy
   );
   await user.click(screen.getByRole("button", { name: "Save" }));
   await screen.findByText("Saved");
+  expect(screen.getByRole("dialog").getAttribute("data-tone")).toBe("success");
   expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Update" }));
   await screen.findByText("Updated");
+  expect(screen.getByRole("dialog").getAttribute("data-tone")).toBe("neutral");
+  expect(screen.getByRole("dialog").querySelector(".tact-status")).toBeNull();
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   expect(screen.queryByText("Saved")).toBeNull();
   expect(screen.getAllByRole("button", { name: "Dismiss notification" })).toHaveLength(1);
@@ -148,6 +164,7 @@ test("a toast update keeps unspecified fields and can remove a shortcut", async 
           >
             Finish
           </Button>
+          <Button onClick={() => toast.update("save", { tone: "information" })}>Change tone</Button>
         </>
       )}
     </ToastProvider>,
@@ -155,6 +172,10 @@ test("a toast update keeps unspecified fields and can remove a shortcut", async 
   await user.click(screen.getByRole("button", { name: "Save" }));
   await screen.findByRole("button", { name: "Undo" });
   await user.click(screen.getByRole("button", { name: "Finish" }));
-  await screen.findByRole("dialog", { name: "Saved", description: "Synced" });
+  const notification = await screen.findByRole("dialog", { name: "Saved", description: "Synced" });
+  expect(notification.getAttribute("data-tone")).toBe("success");
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Change tone" }));
+  expect(notification.getAttribute("data-tone")).toBe("information");
+  expect(notification.querySelector(".tact-status")?.getAttribute("data-tone")).toBe("information");
 });

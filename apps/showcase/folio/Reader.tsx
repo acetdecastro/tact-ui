@@ -1,6 +1,4 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
 import {
   AlertDialog,
   ArrowUpRightIcon,
@@ -20,10 +18,13 @@ import {
   TextInput,
   TrashIcon,
 } from "@tact-ui/react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { Appearance } from "../components/Appearance";
 import { Book } from "./Book";
 import { Brand } from "./Brand";
-import { type Session, books, initial, minuteError, readingStorageKey, useReading } from "./reading";
+import { books, initial, minuteError, readingStorageKey, type Session, useReading } from "./reading";
+
 const nav = [
   ["Today", CalendarIcon],
   ["History", HistoryIcon],
@@ -191,12 +192,14 @@ function LogReading({
   );
 }
 
+type ReadingChange = { message: string; tone: "success" | "information"; before: Session[] };
+
 export function Reader() {
   const [view, setView] = useState<"Today" | "History">("Today");
   const undo = useRef<HTMLButtonElement>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
   const [{ sessions, goal }, saveReading, temporary] = useReading();
-  const [change, setChange] = useState<{ message: string; before: Session[] } | null>(null);
+  const [change, setChange] = useState<ReadingChange | null>(null);
   // A local Undo must never replace a newer history saved in another tab.
   useEffect(() => {
     function clearUndo(event: StorageEvent) {
@@ -207,8 +210,8 @@ export function Reader() {
   }, []);
   const total = sessions.reduce((sum, entry) => (entry.day === "Today" ? sum + entry.minutes : sum), 0);
   const today = view === "Today";
-  function update(next: Session[], message: string) {
-    setChange({ message, before: sessions });
+  function update(next: Session[], message: string, tone: ReadingChange["tone"]) {
+    setChange({ message, tone, before: sessions });
     saveReading({ sessions: next, goal });
   }
   return (
@@ -278,6 +281,7 @@ export function Reader() {
                     ...sessions,
                   ],
                   `${entry.minutes} min logged`,
+                  "success",
                 );
               }}
             />
@@ -302,6 +306,7 @@ export function Reader() {
           </div>
           <Notice
             className="reader-notice"
+            tone={change?.tone}
             message={change?.message}
             action={
               change && (
@@ -321,9 +326,11 @@ export function Reader() {
             }
           />
           {temporary && (
-            <p className="tact-description">
-              Storage is unavailable. Changes only last until you reload.
-            </p>
+            <Notice
+              className="reader-notice"
+              tone="warning"
+              message="Storage is unavailable. Changes only last until you reload."
+            />
           )}
           {!sessions.length && (
             <EmptyState
@@ -364,6 +371,7 @@ export function Reader() {
                       update(
                         sessions.filter((item) => item.id !== entry.id),
                         "Session removed",
+                        "information",
                       );
                     }}
                   >

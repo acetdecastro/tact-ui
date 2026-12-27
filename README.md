@@ -1,4 +1,4 @@
-# tact-ui 1.0
+# tact-ui 1.1
 
 A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and five product examples.
 
@@ -19,7 +19,7 @@ Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search
 | Typography | [Sunghyun Sans](http://localhost:3000/docs/typography) | Compare the four weights and size scale |
 | Scrollbars | [Layout patterns](http://localhost:3000/docs/layout-patterns#scrollbars) | Scroll through the guide links or drag the thumb |
 | Iconography | [Kubai](http://localhost:3000/docs/iconography) | Change the size and stroke and enable parent-triggered motion |
-| Theme customizer | [Theming](http://localhost:3000/docs/theming#customizer) | Try a brand in controls, Folio and Ledger, then copy scoped CSS |
+| Theme customizer | [Theming](http://localhost:3000/docs/theming#customizer) | Try an accent in controls, Folio, Ledger and Relay, then copy CSS for light, dark and system appearance |
 | Component gallery | [Components](http://localhost:3000/components) | Change the preview, open a guide and copy its source |
 | Folio | [Marketing](http://localhost:3000/examples/marketing) | Drag the ribbon or focus the book and use arrow keys |
 | Folio | [Reader](http://localhost:3000/examples/reader) | Log six minutes, undo, then switch to History |
@@ -33,13 +33,13 @@ See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contribu
 
 ## Install in a separate app
 
-Run `npm run pack:local` here and extract `artifacts/tact-ui-1.0.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
+Run `npm run pack:local` here and extract `artifacts/tact-ui-1.1.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
 
 ```sh
-node "/path/to/tact-ui-1.0.0/install.mjs"
+node "/path/to/tact-ui-1.1.0/install.mjs"
 ```
 
-Keep the two archives under `vendor/tact-ui/1.0.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration from 0.1](MIGRATION.md) and [release notes](CHANGELOG.md).
+Keep the two archives under `vendor/tact-ui/1.1.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -71,6 +71,8 @@ The optional `@tact-ui/react/fonts.css` import registers [Sunghyun Sans](https:/
 
 Set a product override at the boundary. Choose density separately. Dialogs, tooltips, menus and selects portal into the nearest marked scope or fall back to the document. Keep a scoped overlay host free of clipping and transformed positioning contexts.
 
+The [theme customizer](http://localhost:3000/docs/theming#customizer) exports both primary color pairs in one snippet. Paste it after the library styles. Change the theme attribute to `light` or `dark` to override the system setting.
+
 ```tsx
 <section className="journal" data-tact-theme="system" data-tact-density="compact">
   <Example />
@@ -78,11 +80,30 @@ Set a product override at the boundary. Choose density separately. Dialogs, tool
 ```
 
 ```css
-.journal {
-  --tact-color-action-primary-background: #244634;
-  --tact-color-action-primary-foreground: #ffffff;
+.journal[data-tact-theme] {
   color: var(--tact-color-text-primary);
   background: var(--tact-color-canvas);
+}
+
+.journal[data-tact-theme="light"],
+.journal[data-tact-theme="system"] {
+  color-scheme: light;
+  --tact-color-action-primary-background: #244634;
+  --tact-color-action-primary-foreground: #ffffff;
+}
+
+.journal[data-tact-theme="dark"] {
+  color-scheme: dark;
+  --tact-color-action-primary-background: #7c9085;
+  --tact-color-action-primary-foreground: #111111;
+}
+
+@media (prefers-color-scheme: dark) {
+  .journal[data-tact-theme="system"] {
+    color-scheme: dark;
+    --tact-color-action-primary-background: #7c9085;
+    --tact-color-action-primary-foreground: #111111;
+  }
 }
 ```
 
@@ -188,7 +209,7 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 
 [CI](.github/workflows/verify.yml) runs the web checks on Linux, builds the release bundle and checks Swift on macOS. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
 
-### Local 1.0.0
+### Local 1.1.0
 
 Next.js 16.5.3, React and React DOM 19.3.1, TypeScript 7.1.2, Base UI 1.10.0, Tailwind CSS, CLI and PostCSS adapter 4.3.5, PostCSS 8.5.35, Sunghyun Sans Std 1.2.0, Kubai Icons React 0.35.2. Tooling uses Biome 2.6.12, Vitest 5.1.2, Playwright 1.66.1 and the axe Playwright adapter 4.14.1.
 

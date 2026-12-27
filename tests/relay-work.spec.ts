@@ -178,10 +178,15 @@ test("all four filters survive editing, moving, and undoing a task", async ({ pa
   await title.fill("Proofread the final copy");
   const dialog = page.getByRole("dialog", { name: "Edit task" });
   const project = dialog.getByRole("combobox", { name: "Project" });
+  const submittedProject = () =>
+    dialog.locator("form").evaluate((form: HTMLFormElement) => new FormData(form).get("project"));
+  await expect(project).toHaveValue("Website launch");
+  expect(await submittedProject()).toBe("launch");
   await project.fill("Brand");
   await project.press("ArrowDown");
   await project.press("Enter");
   await expect(project).toHaveValue("Brand refresh");
+  expect(await submittedProject()).toBe("brand");
   await choose(page, "Assignee", "Theo Tan");
   await dialog.getByLabel("Due date").fill("2027-05-17");
   await button(page, "Save changes").press("Enter");

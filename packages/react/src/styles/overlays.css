@@ -126,8 +126,18 @@
   min-height: var(--tact-control-height);
   background: var(--tact-color-surface-subtle);
 }
-.tact-notice-message {
+.tact-feedback-message {
+  display: flex;
+  align-items: start;
+  gap: var(--tact-space-2);
   flex: 1 1 7rem;
+  min-width: 0;
+}
+.tact-feedback-message > .tact-status {
+  flex: none;
+  height: 1lh;
+}
+.tact-feedback-message > div {
   min-width: 0;
 }
 .tact-notice-actions {
@@ -217,10 +227,6 @@
 .tact-toast-content[data-behind]:not([data-expanded]) {
   opacity: 0;
   pointer-events: none;
-}
-.tact-toast-content > :first-child {
-  flex: 1 1 7rem;
-  min-width: 0;
 }
 .tact-toast-actions {
   display: flex;

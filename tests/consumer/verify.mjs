@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -10,7 +10,7 @@ import { pack } from "../../scripts/pack.mjs";
 
 // Copy only the fixture, then resolve the compiler, bundler and app from its own npm install.
 const repo = resolve(import.meta.dirname, "../..");
-const root = mkdtempSync(join(tmpdir(), "tact-consumer-"));
+const root = realpathSync(mkdtempSync(join(tmpdir(), "tact-consumer-")));
 const releases = mkdtempSync(join(tmpdir(), "tact release-"));
 const locked = JSON.parse(readFileSync(join(repo, "package-lock.json"), "utf8")).packages;
 const dep = (name) => `${name}@${locked[`node_modules/${name}`].version}`;
@@ -33,8 +33,8 @@ function inspectBundle({ output }) {
   );
   assert.deepEqual(
     icons.map((id) => id.split("/dist/").pop()).sort(),
-    ["line/icons/minus.js", "line/icons/plus.js", "line/icons/x.js"],
-    "Only the stepper icons and dialog close icon belong in this consumer",
+    ["check", "chevron-down", "minus", "plus", "x"].map((name) => `line/icons/${name}.js`),
+    "Only the combobox, stepper and dialog icons belong in this consumer",
   );
 }
 
@@ -54,8 +54,11 @@ function inspectPackage() {
   ]) {
     assert.match(readFileSync(join(dist, `${entry}.js`), "utf8"), directive, entry);
   }
-  for (const name of ["tailwindcss", "next", "lucide-react"]) {
-    assert.throws(() => local.resolve(name), /Cannot find module/);
+  // Node can cache a failed require.resolve even after npm installs Tailwind for the second build.
+  // Check the plain host's whole dependency tree without priming that cache.
+  const installed = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")).packages;
+  for (const path of Object.keys(installed)) {
+    assert.doesNotMatch(path, /(?:^|\/)node_modules\/(?:tailwindcss|next|lucide-react)$/);
   }
 }
 
@@ -66,7 +69,8 @@ function installRelease() {
   execFileSync("unzip", ["-q", archive], { cwd: releases });
   const folder = join(releases, `tact-ui-${version}`);
   const installer = join(folder, "install.mjs");
-  assert.match(readFileSync(join(folder, "README.md"), "utf8"), /install\.mjs/);
+  const guide = readFileSync(join(folder, "README.md"), "utf8");
+  assert(guide.includes(`tact-ui-${version}/install.mjs`), "Installer guide must match the release");
   const react = join(folder, `tact-ui-react-${version}.tgz`);
   const original = readFileSync(react);
   writeFileSync(react, "damaged");
@@ -156,6 +160,7 @@ async function checkPage(page, tailwind, tokens) {
     await expect(dialog).toHaveCSS("--tact-scrollbar-opacity", "0");
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveText("Prices include tax.");
+    await expect(dialog.locator(".tact-notice")).toHaveAttribute("data-tone", "information");
     const customer = dialog.getByRole("combobox", { name: "Customer" });
     await customer.fill("Isla");
     const option = page.getByRole("option", { name: "Isla Coffee" });
@@ -163,6 +168,13 @@ async function checkPage(page, tailwind, tokens) {
     await expect(option).toHaveCSS("min-height", height);
     await option.click();
     await expect(customer).toHaveValue("Isla Coffee");
+    const project = dialog.getByRole("combobox", { name: "Project" });
+    await project.fill("Website");
+    const launch = page.getByRole("option", { name: "Website launch" });
+    await expect(launch).toHaveAccessibleDescription("Design");
+    await launch.click();
+    await expect(project).toHaveValue("Website launch");
+    await expect(dialog.locator('input[name="project"]')).toHaveValue("launch");
     const quantity = dialog.getByRole("textbox", { name: "Quantity" });
     await quantity.press("ArrowUp");
     await expect(quantity).toHaveValue("2");

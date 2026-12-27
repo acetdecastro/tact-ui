@@ -34,3 +34,48 @@ export function accentPair(accent: string, dark: boolean) {
   }
   throw Error("Invalid accent color");
 }
+
+export function themePreset(accent: string, radius: string, density: string) {
+  const light = accentPair(accent, false);
+  const dark = accentPair(accent, true);
+  const corners =
+    radius === "crisp"
+      ? `
+  --tact-radius-sm: .25rem;
+  --tact-radius-md: .375rem;
+  --tact-radius-lg: .5rem;
+  --tact-radius-xl: .75rem;
+  --tact-radius-full: .375rem;`
+      : "";
+  function colors(scheme: "light" | "dark", indent = "  ") {
+    const pair = scheme === "light" ? light : dark;
+    return [
+      `color-scheme: ${scheme};`,
+      `--tact-color-action-primary-background: ${pair.background};`,
+      `--tact-color-action-primary-foreground: ${pair.foreground};`,
+    ]
+      .map((line) => indent + line)
+      .join("\n");
+  }
+  const css = `/* <section class="journal" data-tact-theme="system" data-tact-density="${density}"> */
+.journal[data-tact-theme] {
+  color: var(--tact-color-text-primary);
+  background: var(--tact-color-canvas);${corners}
+}
+
+.journal[data-tact-theme="light"],
+.journal[data-tact-theme="system"] {
+${colors("light")}
+}
+
+.journal[data-tact-theme="dark"] {
+${colors("dark")}
+}
+
+@media (prefers-color-scheme: dark) {
+  .journal[data-tact-theme="system"] {
+${colors("dark", "    ")}
+  }
+}`;
+  return { light, dark, css };
+}

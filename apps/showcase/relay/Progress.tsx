@@ -1,3 +1,5 @@
+import "./progress.css";
+
 // Keep individual steps legible. Larger projects use one continuous bar.
 export function Progress({ done, total }: { done: number; total: number }) {
   if (!total) return null;

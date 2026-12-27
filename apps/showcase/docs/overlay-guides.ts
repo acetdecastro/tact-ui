@@ -1,5 +1,11 @@
 import type { Guide } from "./guides";
 
+const toneProp: Guide["props"][number] = [
+  "tone",
+  "neutral | success | warning | error | information",
+  "Defaults to neutral. Other tones add a decorative Status dot. Describe the outcome in words.",
+];
+
 const openProps: Guide["props"] = [
   ["trigger", "ReactElement", "A focusable opener. Optional when opened from state."],
   ["open / defaultOpen", "boolean", "Use open with onOpenChange or defaultOpen for the initial state."],
@@ -161,6 +167,8 @@ export const overlayGuides = {
     anatomy: "A persistent status region with a message, optional action and optional dismiss button.",
     props: [
       ["message", "ReactNode", "Required. Use null when idle to keep the announcement region mounted."],
+      toneProp,
+      ["role", "status | alert", "Defaults to status. Reserve alert for urgent interruptions."],
       ["action", "ReactNode", "A related button or link, such as Undo or View invoice."],
       ["onDismiss", "() => void", "Shows a dismiss button. Clear the message from the callback."],
       ["dismissLabel", "string", "Name of the dismiss button. Defaults to Dismiss."],
@@ -169,7 +177,7 @@ export const overlayGuides = {
     usage:
       "Place the notice near the affected content. Let the application own changes and undo history. Leave time-sensitive decisions out of a Toast.",
     accessibility:
-      "Updates are announced politely. Keep Undo available until the action is resolved. Move focus to a stable target if the focused action disappears.",
+      "Tone and announcement priority are independent. Updates are polite by default, including errors. Move focus to a stable target if the focused action disappears.",
     states: "Log time, then undo the latest entry or dismiss the notice. Dismiss keeps the added time.",
   },
   Toast: {
@@ -191,9 +199,10 @@ export const overlayGuides = {
       ["limit", "number", "Maximum visible notifications. Defaults to 3."],
       [
         "useToast().add",
-        "({ title, description?, id?, timeout?, actionProps? }) => string",
-        "Returns the message ID. Reuse that ID to refresh the message in place and restart its timer without adding a duplicate.",
+        "({ title, description?, tone?, id?, timeout?, actionProps? }) => string",
+        "Returns the message ID. Reuse it to restart the timer and replace the message in place. Omitting tone resets it to neutral.",
       ],
+      toneProp,
       [
         "useToast().update",
         '(id: string, partialOptions: Partial<Omit<ToastOptions, "id">>) => void',
@@ -215,6 +224,6 @@ export const overlayGuides = {
     accessibility:
       "Messages are announced politely. Hover over the stack or press F6 to focus it. The stack expands and timers pause while the pointer or keyboard focus stays inside. Use the dismiss button or press Escape inside a notification to close it.",
     states:
-      "Choose Preview notification twice to restart the five-second timer. Try Preview stack to see three messages, then choose Details on Library synced.",
+      "Choose Preview notification, then Preview failed sync to change the tone and remove Details. Try Preview stack to see three outcomes together.",
   },
 } satisfies Record<string, Guide>;

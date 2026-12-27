@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Autocomplete,
   Combobox,
@@ -15,6 +14,7 @@ import {
   Textarea,
   TextInput,
 } from "@tact-ui/react";
+import { useState } from "react";
 
 export function TextInputExample() {
   const [query, setQuery] = useState("");
@@ -97,19 +97,31 @@ export function AutocompleteExample() {
 }
 
 export function ComboboxExample() {
-  const [customer, setCustomer] = useState<string | null>(null);
+  const customers = [
+    { value: "c-11", label: "Forma Studio", description: "Manila office" },
+    { value: "c-24", label: "Forma Studio", description: "Cebu office" },
+    { value: "c-35", label: "Isla Coffee" },
+    { value: "c-42", label: "Makati Press", description: "Archived", disabled: true },
+    { value: "c-53", label: "Sinta Design" },
+  ];
+  const [customerId, setCustomerId] = useState<string | null>(null);
+  const customer = customers.find((item) => item.value === customerId);
   return (
     <Field
       label="Customer"
-      hint={customer ? `Invoices for ${customer}` : "Choose an existing customer."}
+      hint={
+        customer
+          ? `Invoices for ${[customer.label, customer.description].filter(Boolean).join(" · ")}`
+          : "Choose an existing customer."
+      }
       style={{ width: "min(100%, 21rem)" }}
     >
       <Combobox
         name="customer"
         placeholder="Search customers"
-        items={["Forma Studio", "Isla Coffee", "Makati Press", "Northline", "Sinta Design"]}
-        value={customer}
-        onValueChange={setCustomer}
+        items={customers}
+        value={customerId}
+        onValueChange={setCustomerId}
       />
     </Field>
   );

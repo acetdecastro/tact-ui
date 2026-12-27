@@ -138,27 +138,33 @@ export const formGuides = {
     group: "Forms",
     description: "Find one existing choice by typing part of its name.",
     anatomy:
-      "A searchable input and a trigger share a filtered list. The selected value is submitted separately from the filter.",
+      "Search and display the label. The form submits the selected value, which can be a stable ID.",
     props: [
-      suggestions,
+      [
+        "items",
+        "readonly (string | SelectOption)[]",
+        "A string serves as both label and value. For separate IDs, use { value, label, description?, disabled? }. Give each item a unique value.",
+      ],
       [
         "value / defaultValue",
         "string | null",
-        "Controlled selection or an initial item. Null clears the selection.",
+        "Controlled or initial value. Pass the option’s value for a structured item. Null clears the selection.",
       ],
       [
         "onValueChange",
         "(value: string | null) => void",
-        "Receives the selected item or null when cleared.",
+        "Receives the selected value or null when cleared.",
       ],
       ["emptyMessage", "string", "Suggest a next step for an unsuccessful search."],
       ["triggerLabel", "string", "Accessible name for the list trigger. Defaults to Show options."],
       ...inputProps,
     ],
-    usage: "Use when scanning all options is slow. Choose Select for a short fixed list.",
+    usage:
+      "Use when scanning all options is slow. Add descriptions to distinguish items with the same label. Choose Select for a short fixed list.",
     accessibility:
       "Use Field to name the input. Arrow keys highlight matches, Enter selects and Escape dismisses. A status message announces an empty result.",
-    states: "Find a customer by name. Try a query with no matches, then select a different customer.",
+    states:
+      "Search for “Forma” and choose an office. Both offices share a name and have separate customer IDs. The archived customer is unavailable.",
   },
   Select: {
     group: "Forms",

@@ -120,6 +120,7 @@ test("notice keeps Undo and dismiss together on a phone and restores focus", asy
   const log = page.getByRole("button", { name: "Log 5 min" });
   await log.click();
   const status = page.getByRole("status").filter({ hasText: "5 min logged" });
+  await expect(status.locator(".tact-notice")).toHaveAttribute("data-tone", "success");
   const undo = status.getByRole("button", { name: "Undo" });
   const dismiss = status.getByRole("button", { name: "Dismiss" });
   await expect(undo).toBeVisible();
@@ -143,14 +144,22 @@ test("notification is polite, dismissible and never steals focus on arrival", as
   await expect(show).toBeFocused();
   const notification = region.getByRole("dialog", { name: "Library synced" });
   await expect(notification).toHaveCount(1);
+  await expect(notification).toHaveAttribute("data-tone", "success");
   await notification.getByText("Library synced").dblclick({ position: { x: 12, y: 10 } });
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
   await notification.getByRole("button", { name: "Details" }).click();
   await expect(notification).toBeHidden();
   await expect(page.getByText("Synced 3 books and 12 reading sessions.", { exact: true })).toBeVisible();
   await show.click();
-  await notification.getByRole("button", { name: "Dismiss notification" }).click();
-  await expect(notification).toBeHidden();
+  await page.getByRole("button", { name: "Preview failed sync" }).click();
+  const failed = region.getByRole("dialog");
+  await expect(failed).toHaveCount(1);
+  await expect(failed).toHaveAccessibleName("Sync failed. Retrying soon.");
+  await expect(failed).toHaveAttribute("data-tone", "error");
+  await expect(region).toHaveAttribute("aria-live", "polite");
+  await expect(failed.getByRole("button", { name: "Details" })).toHaveCount(0);
+  await failed.getByRole("button", { name: "Dismiss notification" }).click();
+  await expect(failed).toBeHidden();
 });
 
 test("toasts overlap at rest and stay open across gaps, keyboard focus and dismissal", async ({
@@ -171,6 +180,8 @@ test("toasts overlap at rest and stay open across gaps, keyboard focus and dismi
   const oldest = messages.last().locator(".tact-toast-content");
   await preview.click();
   await expect(messages).toHaveCount(3);
+  await expect(messages.last()).toHaveAttribute("data-tone", "warning");
+  await expect(messages.nth(1)).toHaveAttribute("data-tone", "information");
   await expect(oldest).toHaveCSS("opacity", "0");
   await expect(messages.first()).toHaveAccessibleName("Library synced");
   await region.evaluate((el) =>

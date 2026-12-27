@@ -1,10 +1,21 @@
-# Moving from 0.1 to 1.0
+# Upgrading tact-ui
+
+## Moving from 1.0 to 1.1
+
+Install both packages together with the [1.1.0 installer](docs/distribution.md). Keep the old vendor folder until the new lockfile passes a clean install and the app's tests.
+
+- Existing Combobox string lists still work. For separate IDs and labels, pass `items={[{ value: "p1", label: "Website launch" }]}`. Set `value` or `defaultValue` to the ID. Form data and `onValueChange` use that ID. Supply descriptions when labels repeat. Autocomplete still accepts free text.
+- Notice and Toast default to `neutral`. Set `tone` to `success`, `information`, `warning` or `error` to add a visual cue. Keep the message clear on its own. Notice uses `role="status"` unless you explicitly request `role="alert"`.
+- Hover or focus expands stacked toasts. Reusing a toast ID restarts its timer. Use `update(id, changes)` to preserve the remaining time unless you supply a new timeout. Add `update` to any test doubles that implement `ToastControls`.
+- Replace a single-mode customizer rule with a fresh [theme export](http://localhost:3000/docs/theming#customizer) to follow system appearance. Keep the theme and density attributes on the same boundary.
+
+## Moving from 0.1 to 1.0
 
 1. Follow [the installation instructions](docs/distribution.md) from the consuming app. Replace both local dependencies together. Commit the vendored files with the updated npm lockfile.
 2. Keep the existing stylesheet imports, font setup and named imports. If your local theme overrides a primary action color, pair it with a foreground. Check hover, keyboard focus, disabled, pending, light and dark states. The [customizer](http://localhost:3000/docs/theming#customizer) exports a scoped rule.
 3. Run the consumer build and its interaction tests. Check overlays inside the boundary that sets appearance and density. Keep that parent free of clipping and transforms. Remove old vendored tarballs only after checking the lockfile.
 
-## Component changes
+### Component changes
 
 The original component names and token roles remain available. All new behavior below is opt-in for consuming apps.
 

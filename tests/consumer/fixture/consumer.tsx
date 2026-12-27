@@ -10,6 +10,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Combobox,
   Dialog,
   DialogClose,
   Field,
@@ -68,10 +69,19 @@ function Consumer() {
               <Field label="Customer">
                 <Autocomplete items={["Isla Coffee", "Sinta Design"]} name="customer" />
               </Field>
+              <Field label="Project">
+                <Combobox
+                  name="project"
+                  items={[
+                    { value: "launch", label: "Website launch", description: "Design" },
+                    { value: "print", label: "Print proofs", disabled: true },
+                  ]}
+                />
+              </Field>
               <Field label="Quantity">
                 <NumberField name="quantity" defaultValue={1} min={1} />
               </Field>
-              <Notice message="Prices include tax." />
+              <Notice tone="information" message="Prices include tax." />
             </Dialog>
           </CardFooter>
         </Card>

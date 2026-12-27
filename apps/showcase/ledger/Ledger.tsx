@@ -1,6 +1,4 @@
 "use client";
-import { useRef, useState } from "react";
-import Link from "next/link";
 import {
   Button,
   CalendarIcon,
@@ -9,16 +7,20 @@ import {
   IconButton,
   InvoiceIcon,
   LayoutDashboardIcon,
+  Notice,
   Select,
   SettingsIcon,
   UsersIcon,
-  Notice,
 } from "@tact-ui/react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { Appearance } from "../components/Appearance";
+import { Customer, InvoiceDetails, Metrics, NewInvoice } from "./components";
+import { Dashboard } from "./Dashboard";
 import {
-  type Invoice,
   currentMonth,
   displayDate,
+  type Invoice,
   monthOptions,
   months,
   pesos,
@@ -26,8 +28,6 @@ import {
   today,
   total,
 } from "./data";
-import { Customer, InvoiceDetails, Metrics, NewInvoice } from "./components";
-import { Dashboard } from "./Dashboard";
 import { InvoiceList } from "./InvoiceList";
 import { ledgerRows, useRecords } from "./records";
 
@@ -190,6 +190,7 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
         </div>
         <Notice
           className="ledger-notice"
+          tone="success"
           message={
             paid
               ? `${paid.id} marked as paid · ${pesos(paid.amount)}`
@@ -211,7 +212,11 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
           onDismiss={() => finishNotice(false)}
         />
         {temporary && (
-          <p className="tact-description">Storage is unavailable. Changes only last until you reload.</p>
+          <Notice
+            className="ledger-notice"
+            tone="warning"
+            message="Storage is unavailable. Changes only last until you reload."
+          />
         )}
         <Metrics rows={rows} month={month} />
         {overview ? (

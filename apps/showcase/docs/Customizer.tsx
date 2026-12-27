@@ -1,7 +1,12 @@
 "use client";
-import { useState, type CSSProperties } from "react";
 import {
   Button,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  CheckIcon,
   Dialog,
   DialogClose,
   Field,
@@ -19,11 +24,14 @@ import {
   Text,
   TextInput,
 } from "@tact-ui/react";
+import { useId, useState } from "react";
 import { Book } from "../folio/Book";
 import { initial } from "../folio/reading";
 import { invoices, pesos, statusOf } from "../ledger/data";
+import { createWorkspace, filterTasks, progress } from "../relay/model";
+import { Progress } from "../relay/Progress";
+import { themePreset } from "./accent";
 import { Code } from "./Shared";
-import { accentPair } from "./accent";
 
 function ProductControls() {
   const [name, setName] = useState("Reading list");
@@ -91,6 +99,55 @@ function LedgerSample() {
     </Stack>
   );
 }
+const workspace = createWorkspace({ name: "Alex Reyes", workspace: "Forma Studio" });
+const project = workspace.projects[0];
+const task = filterTasks(workspace, { project: project.id, status: "open" })[0];
+const counts = progress(workspace, project.id);
+
+function RelaySample() {
+  const [complete, setComplete] = useState(false);
+  const titleId = useId();
+  const done = counts.done + Number(complete);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h3>{project.name}</h3>
+        </CardTitle>
+        <Text size="label" tone="secondary">
+          {done} of {counts.total}
+        </Text>
+      </CardHeader>
+      <CardContent>
+        <Stack gap="sm">
+          <Progress done={done} total={counts.total} />
+          <Text as="p" id={titleId}>
+            {task.title}
+          </Text>
+        </Stack>
+      </CardContent>
+      <CardFooter>
+        <Button
+          aria-label="Complete task"
+          aria-describedby={titleId}
+          aria-pressed={complete}
+          onClick={() => setComplete(!complete)}
+          alternate={{
+            when: complete,
+            content: (
+              <>
+                <CheckIcon /> Complete
+              </>
+            ),
+          }}
+        >
+          Complete task
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
 const defaultAccent = "#244634";
 const options = (...values: string[]) =>
   values.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
@@ -100,31 +157,7 @@ export function Customizer() {
   const [radius, setRadius] = useState("round");
   const [density, setDensity] = useState("comfortable");
   const [theme, setTheme] = useState("light");
-  const { background, foreground, contrast } = accentPair(accent, theme === "dark");
-  const corners =
-    radius === "crisp"
-      ? {
-          "--tact-radius-sm": ".25rem",
-          "--tact-radius-md": ".375rem",
-          "--tact-radius-lg": ".5rem",
-          "--tact-radius-xl": ".75rem",
-          "--tact-radius-full": ".375rem",
-        }
-      : {};
-  const style = {
-    color: "var(--tact-color-text-primary)",
-    background: "var(--tact-color-canvas)",
-    "--tact-color-action-primary-background": background,
-    "--tact-color-action-primary-foreground": foreground,
-    ...corners,
-  };
-  const css = `/* <section class="journal" data-tact-theme="${theme}" data-tact-density="${density}"> */
-.journal[data-tact-theme="${theme}"] {
-  color-scheme: ${theme};
-${Object.entries(style)
-  .map(([key, value]) => `  ${key}: ${value};`)
-  .join("\n")}
-}`;
+  const { light, dark, css } = themePreset(accent, radius, density);
   return (
     <>
       <div className="guide-preview-tools" id="customizer" tabIndex={-1}>
@@ -182,16 +215,16 @@ ${Object.entries(style)
             aria-label="Preview theme"
             size="sm"
             value={theme}
-            options={options("light", "dark")}
+            options={options("light", "dark", "system")}
             onValueChange={setTheme}
           />
         </fieldset>
       </div>
+      <style>{css}</style>
       <div
-        className="guide-preview theme-sample"
+        className="guide-preview theme-sample journal"
         data-tact-theme={theme}
         data-tact-density={density}
-        style={{ ...style, colorScheme: theme } as CSSProperties}
       >
         <Tabs
           aria-label="Preview product"
@@ -200,16 +233,19 @@ ${Object.entries(style)
             { value: "controls", label: "Controls", content: <ProductControls /> },
             { value: "folio", label: "Folio", content: <FolioSample /> },
             { value: "ledger", label: "Ledger", content: <LedgerSample /> },
+            { value: "relay", label: "Relay", content: <RelaySample /> },
           ]}
         />
       </div>
       <Text as="p" tone="secondary" size="label">
-        {background === accent ? "Primary action" : "Adjusted accent"} <strong>{background}</strong> ·{" "}
-        {contrast.toFixed(1)}:1 minimum text contrast across rest and hover.
+        Light <strong>{light.background}</strong> ({light.contrast.toFixed(1)}:1) · Dark{" "}
+        <strong>{dark.background}</strong> ({dark.contrast.toFixed(1)}:1). Each accent is adjusted as
+        needed to keep button text legible at rest and on hover.
       </Text>
       <p>
-        Copy the rule after the library styles and use the attributes in the comment on your container.
-        The samples keep their own data.
+        Paste the CSS after the library styles and use the sample markup on your container. The export
+        includes both appearances. Set <code>data-tact-theme</code> to <code>system</code> to follow the
+        device, or choose <code>light</code> or <code>dark</code>.
       </p>
       <Code label="Copy theme CSS">{css}</Code>
       <h2>Scope a theme</h2>

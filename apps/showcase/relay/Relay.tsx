@@ -1,6 +1,6 @@
 "use client";
 
-import { ToastProvider, UndoIcon, useToast } from "@tact-ui/react";
+import { Notice, ToastProvider, UndoIcon, useToast } from "@tact-ui/react";
 import { useSearchParams } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Auth } from "./Auth";
@@ -48,7 +48,12 @@ function Workspace({
     if (target) focusAfterChange(target);
   }
 
-  function save(change: Change, message: string, target: string) {
+  function save(
+    change: Change,
+    message: string,
+    target: string,
+    tone: "success" | "information" = "success",
+  ) {
     actions.change(change, message, target);
     const record = change.kind === "project" ? change.project : change.task;
     const item = `${change.kind}-${record.id}`;
@@ -59,6 +64,7 @@ function Workspace({
     }
     const id = toast.add({
       id: previous?.item === item ? previous.id : undefined,
+      tone,
       title: message,
       description: "name" in record ? record.name : record.title,
       actionProps: {
@@ -80,6 +86,7 @@ function Workspace({
       { kind: "task", task: { ...task, status: reopen ? "todo" : "done" } },
       reopen ? "Task reopened." : "Task completed.",
       target,
+      reopen ? "information" : "success",
     );
     requestAnimationFrame(() => {
       if (!document.getElementById(target)) document.getElementById("relay-heading")?.focus();
@@ -112,9 +119,12 @@ function Workspace({
           </span>
         </div>
         {actions.temporary && (
-          <p role="alert" className="relay-warning">
-            Storage is unavailable. Changes will be lost on reload.
-          </p>
+          <Notice
+            className="relay-warning"
+            role="alert"
+            tone="warning"
+            message="Storage is unavailable. Changes will be lost on reload."
+          />
         )}
         {route.view === "tasks" ? (
           <Tasks {...work} filters={route.filters} />

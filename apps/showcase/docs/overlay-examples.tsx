@@ -194,6 +194,7 @@ export function NoticeExample() {
         </Button>
       </Inline>
       <Notice
+        tone="success"
         message={show ? `5 min logged · ${minutes} min total` : null}
         onDismiss={dismiss}
         action={
@@ -222,6 +223,7 @@ export function ToastExample() {
           setDetails(false);
           toast.add({
             id: "sync",
+            tone: "success",
             title: "Library synced",
             actionProps: {
               children: "Details",
@@ -238,11 +240,14 @@ export function ToastExample() {
           toast.close();
           toast.add({
             id: "import",
+            tone: "warning",
             title: "Reading list imported",
-            description: "All 3 books are ready to read offline, including your notes and highlights.",
+            description:
+              "One book is still downloading. Keep this tab open to finish saving it offline.",
           });
           toast.add({
             id: "bookmark",
+            tone: "information",
             title: "Bookmark saved",
             description: "The Creative Act · Page 84",
           });
@@ -255,6 +260,15 @@ export function ToastExample() {
               <Button onClick={showSync}>Preview notification</Button>
               <Button variant="secondary" onClick={showStack}>
                 Preview stack
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setDetails(false);
+                  toast.add({ id: "sync", tone: "error", title: "Sync failed. Retrying soon." });
+                }}
+              >
+                Preview failed sync
               </Button>
             </Inline>
             {details && <output>Synced 3 books and 12 reading sessions.</output>}

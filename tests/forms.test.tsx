@@ -100,6 +100,38 @@ test("an autocomplete accepts free text while a combobox submits only its select
   expect(values()).toEqual({ title: "New", author: "Patti Smith" });
 });
 
+test("Combobox keeps matching labels distinct by value and submits the chosen ID", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  render(
+    <form aria-label="Invoice">
+      <Combobox
+        name="customer"
+        aria-label="Customer"
+        items={[
+          "Guest",
+          { value: "c-11", label: "Forma", description: "Manila" },
+          { value: "c-24", label: "Forma", description: "Cebu" },
+        ]}
+        defaultValue="c-11"
+        onValueChange={change}
+      />
+    </form>,
+  );
+  const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Customer" });
+  expect(input.value).toBe("Forma");
+  expect(values()).toEqual({ customer: "c-11" });
+  await user.tab();
+  await user.keyboard("{ArrowDown}");
+  await user.click(await screen.findByRole("option", { name: "Forma", description: "Cebu" }));
+  expect(input.value).toBe("Forma");
+  expect(change.mock.calls[0][0]).toBe("c-24");
+  expect(values()).toEqual({ customer: "c-24" });
+  await user.keyboard("{ArrowDown}");
+  await user.click(await screen.findByRole("option", { name: "Guest" }));
+  expect(values()).toEqual({ customer: "Guest" });
+});
+
 test("segments act as a single radio group and skip unavailable options", async () => {
   const user = userEvent.setup();
   render(

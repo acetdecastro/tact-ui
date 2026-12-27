@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { accentPair } from "../apps/showcase/docs/accent";
+import { accentPair, themePreset } from "../apps/showcase/docs/accent";
 
 test("primary colors allow normal text on both resting and hovered surfaces", () => {
   for (const dark of [false, true]) {
@@ -22,4 +22,19 @@ test("primary colors allow normal text on both resting and hovered surfaces", ()
   }
   expect(accentPair("#244634", false).background).toBe("#244634");
   expect(accentPair("#c3e2ad", true).background).toBe("#c3e2ad");
+});
+
+test("one theme export includes independent accent pairs and shared corner and density choices", () => {
+  const { light, dark, css } = themePreset("#888888", "crisp", "compact");
+  expect(light.background).not.toEqual(dark.background);
+  for (const { background, foreground, contrast } of [light, dark]) {
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    expect(css).toContain(`--tact-color-action-primary-background: ${background};`);
+    expect(css).toContain(`--tact-color-action-primary-foreground: ${foreground};`);
+  }
+  expect(css).toContain('data-tact-theme="system" data-tact-density="compact"');
+  expect(css).toContain("--tact-radius-lg: .5rem;");
+  const defaults = themePreset("#888888", "round", "comfortable");
+  expect(defaults.css).not.toContain("--tact-radius");
+  expect(defaults.css).toContain('data-tact-density="comfortable"');
 });

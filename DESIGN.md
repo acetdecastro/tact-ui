@@ -59,9 +59,11 @@ Prefer native elements for content, tables, links and simple inputs. Base UI man
 
 Use a persistent Notice for a recovery action that needs to stay on screen. Reserve a Toast for a brief confirmation. An optional shortcut such as Undo may appear in the Toast when it remains available elsewhere after dismissal. Relay keeps Undo last change in the account menu. Keep the status region mounted and move focus to a useful control if an action removes its own trigger.
 
+Write the outcome in the message so it is clear without color. Use the same tone as Status to reinforce success, information, warning or error. Keep routine feedback polite. Reserve a Notice with `role="alert"` for a message that needs immediate attention.
+
 Keep the newest Toast anchored at the bottom edge of the content area, including while a dialog locks scrolling. Show a sliver of each earlier message behind it. On hover or keyboard focus, pause the timers and expand upward with an 8px gap. Keep the stack open as the pointer crosses the gaps. Use **Preview stack** in the [Toast guide](http://localhost:3000/components/toast) to try it.
 
-Use SegmentedControl for one choice and Tabs when each choice reveals a panel. Provide a group name and arrow-key navigation. Offer Autocomplete for free entry and Combobox for a fixed list. Label every field and preserve a typed value after an error.
+Use SegmentedControl for one choice and Tabs when each choice reveals a panel. Provide a group name and arrow-key navigation. Offer Autocomplete for free entry and Combobox for a fixed list. For records, give each option a stable value and a searchable label. Add a description when two labels are alike. Label every field and preserve a typed value after an error.
 
 Use Drawer for navigation or contextual detail on narrow screens. Include a visible close control. For an irreversible reset, use AlertDialog, name the outcome and focus Cancel first. Follow the same backdrop and exit rules as Dialog.
 

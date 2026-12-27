@@ -2,12 +2,14 @@
 
 import { Autocomplete as Suggestion } from "@base-ui/react/autocomplete";
 import { Combobox as Picker } from "@base-ui/react/combobox";
+import { useId, useMemo } from "react";
 import { CheckIcon, ChevronDownIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
 import { scrollbarRef } from "../lib/scrollbar.js";
 import { cn } from "../lib/utils.js";
+import type { SelectOption } from "./select.js";
 
-type SearchProps = Pick<
+type SearchProps<Item> = Pick<
   Picker.Input.Props,
   | "aria-label"
   | "aria-labelledby"
@@ -22,7 +24,7 @@ type SearchProps = Pick<
   | "autoComplete"
   | "autoFocus"
 > & {
-  items: readonly string[];
+  items: readonly Item[];
   id?: string;
   name?: string;
   form?: string;
@@ -32,14 +34,14 @@ type SearchProps = Pick<
   className?: string;
 };
 
-export interface AutocompleteProps extends SearchProps {
+export interface AutocompleteProps extends SearchProps<string> {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   openOnInputClick?: boolean;
 }
 
-export interface ComboboxProps extends SearchProps {
+export interface ComboboxProps extends SearchProps<string | SelectOption> {
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
@@ -47,14 +49,33 @@ export interface ComboboxProps extends SearchProps {
   triggerLabel?: string;
 }
 
+function Option({ option }: { option: SelectOption }) {
+  const descriptionId = useId();
+  return (
+    <Picker.Item
+      value={option.value}
+      disabled={option.disabled}
+      aria-label={option.description ? option.label : undefined}
+      aria-describedby={option.description ? descriptionId : undefined}
+      className="tact-option"
+    >
+      <div>
+        {option.label}
+        {option.description && (
+          <div className="tact-option-description" id={descriptionId}>
+            {option.description}
+          </div>
+        )}
+      </div>
+      <Picker.ItemIndicator>
+        <CheckIcon size={16} />
+      </Picker.ItemIndicator>
+    </Picker.Item>
+  );
+}
+
 // Base UI uses the same list and positioning primitives for both kinds of entry.
-function Suggestions({
-  emptyMessage,
-  indicator,
-}: {
-  emptyMessage?: string;
-  indicator?: React.ReactNode;
-}) {
+function Suggestions({ emptyMessage }: { emptyMessage?: string }) {
   const { marker, container } = usePortalScope();
   return (
     <>
@@ -70,12 +91,15 @@ function Suggestions({
           >
             {emptyMessage && <Picker.Empty className="tact-no-matches">{emptyMessage}</Picker.Empty>}
             <Picker.List>
-              {(item: string) => (
-                <Picker.Item key={item} value={item} className="tact-option">
-                  {item}
-                  {indicator && <Picker.ItemIndicator>{indicator}</Picker.ItemIndicator>}
-                </Picker.Item>
-              )}
+              {(item: string | SelectOption) =>
+                typeof item === "string" ? (
+                  <Picker.Item key={item} value={item} className="tact-option">
+                    {item}
+                  </Picker.Item>
+                ) : (
+                  <Option key={item.value} option={item} />
+                )
+              }
             </Picker.List>
           </Picker.Popup>
         </Picker.Positioner>
@@ -135,9 +159,17 @@ export function Combobox({
   emptyMessage = "No matches. Try another search.",
   ...input
 }: ComboboxProps) {
+  const choices = useMemo(
+    () =>
+      Picker.createItems(
+        items.map((item) => (typeof item === "string" ? { value: item, label: item } : item)),
+        { getValue: (item) => item.value, getLabel: (item) => item.label },
+      ),
+    [items],
+  );
   return (
-    <Picker.Root<string>
-      items={items}
+    <Picker.Root<string, false, SelectOption>
+      items={choices}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange}
@@ -154,7 +186,7 @@ export function Combobox({
           <ChevronDownIcon size={16} />
         </Picker.Trigger>
       </Picker.InputGroup>
-      <Suggestions emptyMessage={emptyMessage} indicator={<CheckIcon size={16} />} />
+      <Suggestions emptyMessage={emptyMessage} />
     </Picker.Root>
   );
 }

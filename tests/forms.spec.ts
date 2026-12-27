@@ -29,6 +29,34 @@ test("a searchable selection keeps the last choice after an unmatched query", as
   await expect(input).toHaveValue("Isla Coffee");
 });
 
+test("Combobox filters labels, describes duplicate choices and disables archived items", async ({
+  page,
+}) => {
+  await page.goto("/components/combobox");
+  const input = page.getByRole("combobox", { name: "Customer" });
+  await input.fill("c-24");
+  await expect(page.getByText("No matches. Try another search.", { exact: true })).toBeVisible();
+  await input.fill("Makati");
+  const archived = page.getByRole("option", { name: "Makati Press", exact: true });
+  await expect(archived).toHaveAccessibleDescription("Archived");
+  await expect(archived).toBeDisabled();
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(input).toHaveAccessibleDescription("Choose an existing customer.");
+  await input.fill("forma");
+  const offices = page.getByRole("option", { name: "Forma Studio", exact: true });
+  await expect(offices).toHaveCount(2);
+  await expect(offices.last()).toHaveAccessibleDescription("Cebu office");
+  await input.press("ArrowDown");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(input).toHaveValue("Forma Studio");
+  await expect(input).toHaveAccessibleDescription("Invoices for Forma Studio · Cebu office");
+  await page.getByRole("button", { name: "Show options" }).click();
+  await expect(offices.last()).toHaveAttribute("aria-selected", "true");
+  await expect(offices.first()).toHaveAttribute("aria-selected", "false");
+});
+
 test("grouped options have distinct labels and descriptions", async ({ page }) => {
   await page.goto("/components/select");
   const trigger = page.getByRole("combobox", { name: "Daily goal" });

@@ -1,7 +1,11 @@
 # tact-ui changes
 
-## Unreleased
+## 1.1.0
 
+- Combobox accepts strings and structured options with a value, label, optional description and disabled state. Relay searches project names and saves project IDs.
+- Notice and Toast support the five Status tones. Notice also accepts an explicit alert role for urgent messages. Folio, Ledger and Relay use the new feedback styles.
+- The theme customizer previews Relay alongside Folio and Ledger. Copying CSS includes both color pairs and respects explicit appearance choices when the system theme changes.
+- Fixed Tailwind discovery in the isolated consumer check on GitHub Actions. The plain host check now inspects the dependency tree without caching a missing Tailwind module.
 - Fixed the sideways jump when a dialog releases the page scrollbar. Notifications now overlap and expand on hover or keyboard focus. Relay keeps Undo on the latest change and uses `useToast().update` to remove earlier shortcuts without resetting their timers.
 - Added an outlined Card with optional header, title, description, action, content and footer. Relay uses it for the featured task and project summary.
 - Added Relay, a project management example with simulated access, a collapsible sidebar and a shared workspace for projects and tasks.

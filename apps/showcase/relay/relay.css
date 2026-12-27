@@ -267,8 +267,6 @@
   letter-spacing: -0.04em;
 }
 .relay-warning {
-  color: var(--tact-color-warning);
-  font-size: var(--tact-type-label);
   margin-bottom: var(--tact-space-4);
 }
 /* Keep long record names and the peeking stack clear of keyboard navigation. */
@@ -319,24 +317,6 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
 .relay-queue small {
   font-size: var(--tact-type-label);
   color: var(--tact-color-text-secondary);
-}
-.relay-progress {
-  display: flex;
-  gap: var(--tact-space-1);
-  height: var(--tact-space-2);
-}
-.relay-progress > span {
-  flex: 1;
-  background: var(--tact-color-border-subtle);
-  border-radius: var(--tact-radius-full);
-}
-.relay-progress > span > span {
-  display: block;
-  height: 100%;
-  background: var(--tact-color-text-primary);
-  border-radius: inherit;
-  transform-origin: left;
-  transition: transform var(--tact-duration-transition) var(--tact-ease-standard);
 }
 .relay-next {
   margin-top: var(--tact-space-6);
@@ -466,19 +446,11 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .relay-shell,
-  .relay-progress > span > span {
+  .relay-shell {
     transition: none;
   }
 }
 @media (forced-colors: active) {
-  .relay-progress > span {
-    outline: 1px solid CanvasText;
-  }
-  .relay-progress > span > span {
-    background: CanvasText;
-    forced-color-adjust: none;
-  }
   .relay-nav [aria-current] {
     border-color: CanvasText;
   }

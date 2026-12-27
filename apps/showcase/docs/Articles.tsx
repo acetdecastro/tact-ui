@@ -345,7 +345,7 @@ const pages: Record<string, [string, React.ReactNode]> = {
     </>,
   ],
   Theming: [
-    "Set the appearance for the whole document or a single subtree. Density is independent.",
+    "Try one accent across Controls, Folio, Ledger and Relay. Changes in these samples stay local to the preview.",
     <>
       <Customizer />
       <Code>{`<section data-tact-theme="dark" data-tact-density="compact">
@@ -357,13 +357,10 @@ const pages: Record<string, [string, React.ReactNode]> = {
       </p>
       <h2>Product colors</h2>
       <p>
-        Override a foreground and background together on the themed element. Confirm both appearances and
-        every interactive state.
+        Set the primary action foreground and background together. The customizer checks the pair for
+        each appearance and uses the lower contrast ratio between the resting and hovered button. Check
+        focus, pressed and disabled states in your product too.
       </p>
-      <Code>{`.journal {
-  --tact-color-action-primary-background: #244634;
-  --tact-color-action-primary-foreground: #ffffff;
-}`}</Code>
     </>,
   ],
   Accessibility: [
