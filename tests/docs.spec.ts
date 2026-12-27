@@ -120,19 +120,45 @@ test("Ledger export animates only when enabled and motion is allowed", async ({ 
   await page.goto("/examples/invoices");
   await expect(page.locator('nav [aria-current="page"] .kubai-duotone')).toBeVisible();
   const action = page.getByRole("button", { name: "Export invoices", exact: true });
-  const drawn = action.locator("[stroke-dasharray]");
-  await action.hover();
-  await expect(drawn.first()).toBeAttached();
-  await page.mouse.move(1, 1);
+  await expect(action).toBeEnabled();
+
+  // Kubai removes the dash attributes when the drawing finishes, even during hover.
+  // Record the whole hover so a short animation cannot fall between assertions.
+  async function checkHover(shouldAnimate: boolean) {
+    const drawing = await action.evaluateHandle((button) => {
+      const state = { seen: false };
+      const observer = new MutationObserver(() => {
+        state.seen = true;
+      });
+      observer.observe(button, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["stroke-dasharray"],
+      });
+      return { state, observer };
+    });
+    try {
+      await action.hover({ force: await action.isDisabled() });
+      const seen = () => drawing.evaluate(({ state }) => state.seen);
+      if (shouldAnimate) {
+        await expect.poll(seen).toBe(true);
+      } else {
+        await page.waitForTimeout(150);
+        expect(await seen()).toBe(false);
+      }
+    } finally {
+      await drawing.evaluate(({ observer }) => observer.disconnect());
+      await drawing.dispose();
+      await page.mouse.move(1, 1);
+    }
+  }
+
+  await checkHover(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(drawn).toHaveCount(0);
-  await action.hover();
-  await page.waitForTimeout(150);
-  await expect(drawn).toHaveCount(0);
+  await expect(action.locator("[stroke-dasharray]")).toHaveCount(0);
+  await checkHover(false);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.getByLabel("Search invoices").fill("not-an-invoice");
   await expect(action).toBeDisabled();
-  await action.hover({ force: true });
-  await page.waitForTimeout(150);
-  await expect(drawn).toHaveCount(0);
+  await checkHover(false);
 });

@@ -1,5 +1,5 @@
 import { useSearchShortcut } from "../components/useSearchShortcut";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActionBar,
   ArrowDownIcon,
@@ -91,6 +91,9 @@ export function InvoiceList({
   onMarkPaid: (row: Invoice) => void;
   onMonthChange: (month: string) => void;
 }) {
+  // The server renders the invoice list before export and detail handlers are attached.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const searchInput = useSearchShortcut();
   const [filters, setFilters] = useState<Filters>(
     paidIn ? { ...defaults, status: "Paid", month: paidIn } : defaults,
@@ -207,7 +210,7 @@ export function InvoiceList({
             data-kubai-trigger
             aria-label="Export invoices"
             variant="secondary"
-            disabled={!filtered.length}
+            disabled={!ready || !filtered.length}
             onClick={() => download(filtered)}
           >
             <DownloadIcon motion={filtered.length > 0} />
@@ -354,7 +357,7 @@ export function InvoiceList({
                     <ContextMenu
                       items={commands(i)}
                       trigger={
-                        <button type="button" onClick={() => show(i)}>
+                        <button type="button" disabled={!ready} onClick={() => show(i)}>
                           {i.id}
                         </button>
                       }
