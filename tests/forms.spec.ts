@@ -102,15 +102,21 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
       await page.goto("/components/date-field");
       const field = page.getByLabel("Due date");
       const trigger = page.locator(".guide-preview").getByRole("button", { name: "Choose date" });
-      await field.fill("2028-02-28");
-      await trigger.press("Enter");
       const picker = page.getByRole("dialog", { name: "Choose date" });
+      const output = page.locator(".guide-preview output");
+      // Open the interactive guide before filling its server-rendered controlled input.
+      await trigger.press("Enter");
+      await expect(picker.locator("td button:focus")).toHaveText("20");
+      await page.keyboard.press("Escape");
+      await expect(picker).toBeHidden();
+      await field.fill("2028-02-28");
+      await expect(output).toHaveText("2028-02-28");
+      await trigger.press("Enter");
       await expect(picker.locator("td button:focus")).toHaveText("28");
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue("2028-02-29");
       await expect(picker).toBeHidden();
-      const output = page.locator(".guide-preview output");
       await expect(output).toHaveText("2028-02-29");
       await expect(trigger).toBeFocused();
       await trigger.click();
