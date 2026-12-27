@@ -123,8 +123,9 @@ test("settings recalculate progress and respect reduced motion and persisted app
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto(reader);
   await button(page, "Settings").click();
-  await button(page, "Dark").click();
-  await expect(button(page, "Dark")).toHaveAttribute("aria-pressed", "true");
+  const dark = page.getByRole("radio", { name: "Dark" });
+  await dark.click();
+  await expect(dark).toBeChecked();
   const goal = page.getByLabel("Daily goal in minutes");
   await goal.fill("1441");
   await button(page, "Save goal").click();
@@ -205,4 +206,97 @@ test("marketing explains the product, previews progress and opens the reader", a
     await page.getByRole("link", { name: "Folio home" }).click();
     await expect(page).toHaveURL(/\/examples\/marketing$/);
   }
+});
+
+test("sessions and goals persist locally until the reader confirms a reset", async ({ page }) => {
+  await page.goto(reader);
+  const settings = button(page, "Settings");
+  await settings.click();
+  await page.getByLabel("Daily goal in minutes").fill("42");
+  await button(page, "Save goal").click();
+  await button(page, "Log reading").click();
+  await page.getByLabel("Book title").fill("Norweg");
+  await page.getByRole("option", { name: "Norwegian Wood" }).click();
+  await page.getByLabel("Minutes").fill("7");
+  await button(page, "Save session").click();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "31 of 42 minutes");
+  await page.reload();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "31 of 42 minutes");
+  await expect(page.getByRole("listitem").first()).toContainText("Norwegian Wood");
+  await settings.click();
+  const reset = button(page, "Reset reading data");
+  await reset.click();
+  const alert = page.getByRole("alertdialog");
+  const cancel = alert.getByRole("button", { name: "Cancel" });
+  await expect(cancel).toBeFocused();
+  await cancel.click();
+  await expect(reset).toBeFocused();
+  await expect(page.getByLabel("Daily goal in minutes")).toHaveValue("42");
+  await reset.click();
+  await alert.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(settings).toBeFocused();
+  await expect(page.locator(".tact-dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "24 of 30 minutes");
+  await expect(page.getByRole("listitem").first()).toContainText("The Creative Act");
+  await expect(button(page, "Undo")).toHaveCount(0);
+});
+
+test("history deletion and undo persist, including the last session", async ({ page }) => {
+  await page.goto(reader);
+  await button(page, "History").click();
+  const remove = page.getByRole("button", { name: /^Remove .+ session$/ });
+  await remove.first().press("Enter");
+  await expect(button(page, "Undo")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "History" })).toBeFocused();
+  await page.reload();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "24 of 30 minutes");
+  await button(page, "History").click();
+  for (let i = 0; i < 3; i++) await remove.first().click();
+  await page.reload();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "0 of 30 minutes");
+  await expect(page.getByRole("heading", { name: "No reading sessions" })).toBeVisible();
+});
+
+test("corrupt or read-only storage cannot block logging or Undo", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("tact-folio-reading-v1", JSON.stringify({ goal: -10, sessions: [null] }));
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage unavailable", "QuotaExceededError");
+    };
+  });
+  await page.goto(reader);
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "24 of 30 minutes");
+  await button(page, "Log reading").click();
+  await page.getByLabel("Minutes").fill("1");
+  await button(page, "Save session").click();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "25 of 30 minutes");
+  await expect(page.getByText(/Storage is unavailable/)).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "24 of 30 minutes");
+});
+
+test("updates from a second tab replace stale Undo without losing new sessions", async ({
+  page,
+  context,
+}) => {
+  await page.goto(reader);
+  await button(page, "Log reading").click();
+  await page.getByLabel("Book title").fill("Into the woods");
+  await page.getByLabel("Author (optional)").fill("John Yorke");
+  await page.getByLabel("Minutes").fill("5");
+  await button(page, "Save session").click();
+  await expect(button(page, "Undo")).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(reader);
+  await expect(progress(other)).toHaveAttribute("aria-valuetext", "29 of 30 minutes");
+  await button(other, "Log reading").click();
+  await expect(other.getByLabel("Book title")).toHaveValue("Into the woods");
+  await expect(other.getByLabel("Author (optional)")).toHaveValue("John Yorke");
+  await other.getByLabel("Minutes").fill("8");
+  await button(other, "Save session").click();
+  await expect(progress(page)).toHaveAttribute("aria-valuetext", "37 of 30 minutes");
+  await expect(button(page, "Undo")).toHaveCount(0);
+  await other.close();
 });

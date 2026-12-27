@@ -2,15 +2,21 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ArrowUpIcon,
-  ArrowDownIcon,
+  TableSortHead,
+  TableContainer,
   ArrowUpRightIcon,
   BookOpenIcon,
   Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   CheckIcon,
   Checkbox,
   Container,
-  Dialog,
   Divider,
   EmptyState,
   Field,
@@ -21,13 +27,10 @@ import {
   LayeredBookIcon,
   Link,
   ListRow,
-  Menu,
   Metric,
-  MoreHorizontalIcon,
   Pagination,
   PlusIcon,
   RotateCcwIcon,
-  Select,
   Skeleton,
   Stack,
   Status,
@@ -38,9 +41,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tabs,
   Text,
   TextInput,
-  Tooltip,
 } from "@tact-ui/react";
 
 // Each exported function is both the rendered demo and the copyable source.
@@ -129,6 +132,70 @@ export function DividerExample() {
         </>
       )}
     </Stack>
+  );
+}
+
+export function CardExample() {
+  const [done, setDone] = useState(false);
+  const task = (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <Heading level={3}>Website launch</Heading>
+        </CardTitle>
+        <CardDescription role="status">{done ? 6 : 5} of 6 tasks complete</CardDescription>
+        <CardAction>
+          <IconButton
+            aria-label="Open Relay"
+            role="link"
+            size="sm"
+            nativeButton={false}
+            render={<a href="/examples/relay" />}
+          >
+            <ArrowUpRightIcon size={16} />
+          </IconButton>
+        </CardAction>
+      </CardHeader>
+      <CardContent>Approve final copy</CardContent>
+      <CardFooter>
+        <Button
+          aria-label="Complete task"
+          aria-pressed={done}
+          onClick={() => setDone(!done)}
+          alternate={{
+            when: done,
+            content: (
+              <>
+                <CheckIcon /> Complete
+              </>
+            ),
+          }}
+        >
+          Complete task
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+  const summary = (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle>
+          <Heading level={3}>Website launch</Heading>
+        </CardTitle>
+        <CardDescription>Publish the studio site and portfolio.</CardDescription>
+      </CardHeader>
+    </Card>
+  );
+  return (
+    <div style={{ width: "100%", maxWidth: "24rem" }}>
+      <Tabs
+        aria-label="Card examples"
+        items={[
+          { value: "task", label: "With actions", content: task },
+          { value: "summary", label: "Minimal", content: summary },
+        ]}
+      />
+    </div>
   );
 }
 
@@ -364,20 +431,6 @@ export function LabelExample() {
   );
 }
 
-export function TextInputExample() {
-  const [query, setQuery] = useState("");
-  const books = ["Norwegian Wood", "The Creative Act"];
-  const matches = books.filter((book) => book.toLowerCase().includes(query.toLowerCase()));
-  return (
-    <Stack>
-      <Field label="Search books">
-        <TextInput type="search" value={query} onValueChange={setQuery} placeholder="Book title" />
-      </Field>
-      <output>{matches.join(" · ") || "No books found"}</output>
-    </Stack>
-  );
-}
-
 export function CheckboxExample() {
   const [history, setHistory] = useState(true);
   const [notes, setNotes] = useState(false);
@@ -433,94 +486,6 @@ export function SwitchExample() {
   );
 }
 
-export function SelectExample() {
-  const [goal, setGoal] = useState("30");
-  return (
-    <Stack gap="sm">
-      <Select
-        aria-label="Daily goal"
-        value={goal}
-        onValueChange={setGoal}
-        options={[
-          { label: "15 minutes", value: "15" },
-          { label: "30 minutes", value: "30" },
-          { label: "60 minutes", value: "60" },
-          { label: "Custom goal", value: "custom", disabled: true },
-        ]}
-      />
-      <output>Weekly goal · {Number(goal) * 7} min</output>
-    </Stack>
-  );
-}
-
-export function DialogExample() {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("Reading list");
-  const [draft, setDraft] = useState(name);
-  return (
-    <Inline>
-      <output>{name}</output>
-      <Dialog
-        title="Rename list"
-        description="Only this list will change."
-        trigger={<Button>Rename</Button>}
-        open={open}
-        onOpenChange={(next) => {
-          if (next) setDraft(name);
-          setOpen(next);
-        }}
-      >
-        <Field label="List name">
-          <TextInput value={draft} onValueChange={setDraft} maxLength={60} />
-        </Field>
-        <Button
-          disabled={!draft.trim()}
-          onClick={() => {
-            setName(draft.trim());
-            setOpen(false);
-          }}
-        >
-          Save name
-        </Button>
-      </Dialog>
-    </Inline>
-  );
-}
-
-export function MenuExample() {
-  const [archived, setArchived] = useState(false);
-  return (
-    <Inline>
-      <output>{archived ? "Archived" : "In library"}</output>
-      <Menu
-        trigger={
-          <IconButton aria-label="Book actions">
-            <MoreHorizontalIcon />
-          </IconButton>
-        }
-        items={[
-          { label: "Archive", disabled: archived, onClick: () => setArchived(true) },
-          { label: "Restore", disabled: !archived, onClick: () => setArchived(false) },
-        ]}
-      />
-    </Inline>
-  );
-}
-
-export function TooltipExample() {
-  const [count, setCount] = useState(0);
-  return (
-    <Inline gap="sm">
-      <output>{count} min</output>
-      <Tooltip content="Log time for today">
-        <IconButton aria-label="Add 5 minutes" onClick={() => setCount(count + 5)}>
-          <PlusIcon />
-        </IconButton>
-      </Tooltip>
-    </Inline>
-  );
-}
-
 export function TableExample() {
   const [ascending, setAscending] = useState(false);
   const rows = [
@@ -528,30 +493,30 @@ export function TableExample() {
     { name: "Northline", paid: 36000 },
   ];
   return (
-    <Table aria-label="Recent payments in pesos">
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">Customer</TableHead>
-          <TableHead
-            scope="col"
-            style={{ textAlign: "end" }}
-            aria-sort={ascending ? "ascending" : "descending"}
-          >
-            <Button size="sm" variant="ghost" onClick={() => setAscending(!ascending)}>
-              Paid {ascending ? <ArrowUpIcon size={16} /> : <ArrowDownIcon size={16} />}
-            </Button>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {(ascending ? rows.reverse() : rows).map((row) => (
-          <TableRow key={row.name}>
-            <TableCell>{row.name}</TableCell>
-            <TableCell style={{ textAlign: "end" }}>₱{row.paid.toLocaleString("en-PH")}</TableCell>
+    <TableContainer aria-label="Payment history">
+      <Table aria-label="Recent payments in pesos">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Customer</TableHead>
+            <TableSortHead
+              style={{ textAlign: "end" }}
+              direction={ascending ? "ascending" : "descending"}
+              onSort={() => setAscending(!ascending)}
+            >
+              Paid
+            </TableSortHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {(ascending ? rows.reverse() : rows).map((row) => (
+            <TableRow key={row.name}>
+              <TableCell>{row.name}</TableCell>
+              <TableCell style={{ textAlign: "end" }}>₱{row.paid.toLocaleString("en-PH")}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
 

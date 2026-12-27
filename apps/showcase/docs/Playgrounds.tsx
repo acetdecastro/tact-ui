@@ -1,4 +1,5 @@
 "use client";
+import { lockCode, downloadCode, copyCode } from "./snippets";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -13,17 +14,19 @@ import {
   Inline,
   Label,
   LayeredLockIcon,
-  ListRow,
+  Dialog,
+  DialogClose,
+  Text,
   LockIcon,
   Select,
   Stack,
-  Status,
   Switch,
   scrollbarRef,
 } from "@tact-ui/react";
 import { tokens } from "@tact-ui/tokens";
 import { Code, useCopy } from "./Shared";
-import { Appearance } from "../components/Appearance";
+import { Book } from "../folio/Book";
+import { SaveBook } from "./SaveBook";
 import { sections, slug } from "./routes";
 
 export function ScrollbarSample() {
@@ -50,17 +53,7 @@ export function Icons() {
   const [stroke, setStroke] = useState<number>(tokens.light["icon.stroke"]);
   const [motion, setMotion] = useState(false);
   const { copy, copied, failed } = useCopy('import { CopyIcon } from "@tact-ui/react";');
-  const code = `import { LockIcon, DuotoneLockIcon, LayeredLockIcon } from "@tact-ui/react";
-
-export function Locks() {
-  return (
-    <>
-      <LockIcon size={${size}} strokeWidth={${stroke}} title="Locked" />
-      <DuotoneLockIcon size={${size}} title="Locked" />
-      <LayeredLockIcon size={${size}} title="Locked" />
-    </>
-  );
-}`;
+  const code = lockCode(size, stroke);
   return (
     <>
       <Inline>
@@ -128,15 +121,7 @@ export function Locks() {
           </Button>
         </Stack>
       </div>
-      <Code>{`import { Button, DownloadIcon } from "@tact-ui/react";
-
-export function Download({ save }: { save: () => void }) {
-  return (
-    <Button data-kubai-trigger onClick={save}>
-      <DownloadIcon${motion ? " motion" : ""} /> Download example
-    </Button>
-  );
-}`}</Code>
+      <Code>{downloadCode(motion)}</Code>
       <h2>Accessible names</h2>
       <p>
         Keep the button name stable while the checkmark confirms a successful copy. A status message
@@ -159,23 +144,7 @@ export function Download({ save }: { save: () => void }) {
               : "Copy icon import"}
         </span>
       </Inline>
-      <Code>{`import { CheckIcon, CopyIcon, IconButton, Inline } from "@tact-ui/react";
-
-export function CopyImport({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
-  return (
-    <Inline>
-      <IconButton
-        variant="secondary"
-        aria-label="Copy icon import"
-        onClick={onCopy}
-        alternate={{ when: copied, content: <CheckIcon /> }}
-      >
-        <CopyIcon />
-      </IconButton>
-      <span role="status">{copied ? "Import copied" : "Copy icon import"}</span>
-    </Inline>
-  );
-}`}</Code>
+      <Code>{copyCode}</Code>
       <h2>Registry updates</h2>
       <p>
         Inspect generated imports, including dismiss and disclosure icons. Match the action to an
@@ -186,40 +155,34 @@ export function CopyImport({ copied, onCopy }: { copied: boolean; onCopy: () => 
     </>
   );
 }
-export function Themes() {
-  const [compact, setCompact] = useState(false);
-  return (
-    <>
-      <Appearance />
-      <div className="my-6">
-        <Inline>
-          <Switch id="density" checked={compact} onCheckedChange={setCompact} />
-          <Label htmlFor="density">Compact rows</Label>
-        </Inline>
-      </div>
-      <div data-tact-density={compact ? "compact" : "comfortable"}>
-        <ListRow
-          title="Forma Studio"
-          description="INV-1048"
-          trailing={<Status tone="success">Paid</Status>}
-        />
-        <ListRow
-          title="Isla Coffee"
-          description="INV-1047"
-          trailing={<Status tone="warning">Pending</Status>}
-        />
-      </div>
-    </>
-  );
-}
 export function Motion() {
   const [moved, setMoved] = useState(false);
   return (
     <div className="guide-preview">
       <Stack className="w-full">
+        <Inline>
+          <SaveBook />
+          <Text tone="secondary" size="label">
+            Press and selection
+          </Text>
+        </Inline>
+        <Inline>
+          <Dialog
+            title="Reading session"
+            size="sm"
+            trigger={<Button variant="secondary">Open dialog</Button>}
+            footer={<DialogClose>Done</DialogClose>}
+          >
+            <Text>Watch the backdrop clear as you close this dialog.</Text>
+          </Dialog>
+          <Text tone="secondary" size="label">
+            Selection in, press out
+          </Text>
+        </Inline>
         <div className="sample-track">
           <span aria-hidden="true" style={{ left: moved ? "calc(100% - 1.5rem)" : "0" }} />
         </div>
+        <Book progress={moved ? 0.9 : 0.1} />
         <Button
           size="sm"
           variant="secondary"

@@ -1,6 +1,6 @@
-# tact-ui
+# tact-ui 1.0
 
-A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and four product examples.
+A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and five product examples.
 
 ## Start here
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search. Use the monitor button for system, light or dark appearance. Libraries compile before startup. TypeScript and the shared CSS watch for changes alongside Next.js. Regenerate tokens when editing the JSON.
+Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search guides, props, icons, tokens and appearance actions. Use ↑ and ↓ to choose a result, Enter to open it and Escape to return. Use the monitor button for system, light or dark appearance. Libraries compile before startup. TypeScript and the shared CSS watch for changes alongside Next.js. Regenerate tokens when editing the JSON.
 
 | Surface | Local route | Try it |
 | --- | --- | --- |
@@ -19,21 +19,27 @@ Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search
 | Typography | [Sunghyun Sans](http://localhost:3000/docs/typography) | Compare the four weights and size scale |
 | Scrollbars | [Layout patterns](http://localhost:3000/docs/layout-patterns#scrollbars) | Scroll through the guide links or drag the thumb |
 | Iconography | [Kubai](http://localhost:3000/docs/iconography) | Change the size and stroke and enable parent-triggered motion |
+| Theme customizer | [Theming](http://localhost:3000/docs/theming#customizer) | Try a brand in controls, Folio and Ledger, then copy scoped CSS |
 | Component gallery | [Components](http://localhost:3000/components) | Change the preview, open a guide and copy its source |
 | Folio | [Marketing](http://localhost:3000/examples/marketing) | Drag the ribbon or focus the book and use arrow keys |
 | Folio | [Reader](http://localhost:3000/examples/reader) | Log six minutes, undo, then switch to History |
 | Ledger | [Overview](http://localhost:3000/examples/dashboard) | Select another month and open a payment |
-| Ledger | [Invoices](http://localhost:3000/examples/invoices) | Create, search, filter, sort, paginate, inspect and export |
+| Ledger | [Invoices](http://localhost:3000/examples/invoices) | Create, filter, mark as paid, undo and export |
+| Relay | [Project management](http://localhost:3000/examples/relay) | Sign in, finish the last Website launch task and undo it from Projects |
+
+For tooling, [llms.txt](http://localhost:3000/llms.txt) lists the guides. [tact-ui.json](http://localhost:3000/tact-ui.json) includes the version, import names, props, examples, token values, icon names and design rules. The Toast guide uses `ToastProvider` and `useToast`.
 
 See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contributor instructions](AGENTS.md).
 
 ## Install in a separate app
 
-These packages are local and unpublished. Produce the two tarballs in `artifacts/` with `npm run pack:local`. In another React 19 project use both paths in one install so npm resolves the token dependency locally.
+Run `npm run pack:local` here and extract `artifacts/tact-ui-1.0.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
 
 ```sh
-npm install /path/to/tact-ui/artifacts/tact-ui-tokens-0.1.0.tgz /path/to/tact-ui/artifacts/tact-ui-react-0.1.0.tgz
+node "/path/to/tact-ui-1.0.0/install.mjs"
 ```
+
+Keep the two archives under `vendor/tact-ui/1.0.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration from 0.1](MIGRATION.md) and [release notes](CHANGELOG.md).
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -95,7 +101,7 @@ import { scrollbarRef } from "@tact-ui/react"
 </nav>
 ```
 
-The host page keeps its own scrollbar by default. For the same behavior across the viewport add `tact-scrollbar` to `html` and bind the ref in an [effect](apps/showcase/components/PageScrollbar.tsx). The page uses the actual scrollbar area for hover detection. Keyboard navigation reveals the thumb when it scrolls the content. Each region tracks its own activity. Reduced motion removes the animation.
+The [showcase layout](apps/showcase/app/layout.tsx) uses `tact-scrollbar` on `html` without the ref so the desktop page thumb stays visible while idle. Short pages reserve the same space. Nested regions track their own activity, and reduced motion removes the fade.
 
 The [stylesheet](packages/react/src/styles/scrollbar.css) uses the current theme’s `--tact-color-scrollbar-thumb`, `--tact-color-scrollbar-hover` and `--tact-color-scrollbar-pressed`. Firefox uses a thin native scrollbar with a themed thumb. Touch and forced-color modes retain system styling.
 
@@ -106,6 +112,7 @@ The [stylesheet](packages/react/src/styles/scrollbar.css) uses the current theme
 | [packages/tokens](packages/tokens/README.md) | Typed DTCG subset, alias resolution, validation, theme parity, deterministic web and Swift outputs |
 | [packages/react](packages/react/src/index.ts) | Shared React source, Base UI components, Kubai boundary and scoped Tailwind compilation |
 | [apps/showcase](apps/showcase/app/) | App Router routes, host theme, local Sunghyun Sans, sample data, product art and behavior |
+| [apps/showcase/relay](apps/showcase/relay/) | Project and task records, simulated access, routing and the tab-scoped workspace |
 | [apps/showcase/docs](apps/showcase/docs/) | Guides, live examples and source extraction from the same TSX functions |
 | [tests](tests/) | Component and financial tests, browser flows, axe, screen captures and the independent package consumer |
 | [references](references/) | Four original PNGs and the icon mapping, extracted from the supplied ZIP |
@@ -120,12 +127,12 @@ Start from the public [component exports](packages/react/src/index.ts). Add shar
 
 | Group | Public components |
 | --- | --- |
-| Layout | Container, Stack, Inline, Divider |
-| Information | Text, Heading, Metric, ListRow, Status |
+| Layout | Container, Stack, Inline, Divider, [Card](http://localhost:3000/components/card), CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, Tabs |
+| Information | Text, Heading, Metric, ListRow, Status, Notice |
 | Actions | Button, IconButton, Link |
-| Forms | Field, Label, TextInput, Checkbox, Select, Switch |
-| Overlays | Dialog, Menu, Tooltip |
-| Data | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, EmptyState, Skeleton, Pagination |
+| Forms | Field, Label, TextInput, Textarea, NumberField, Checkbox, Select, Autocomplete, Combobox, SegmentedControl, Switch |
+| Overlays | Dialog, DialogClose, Drawer, AlertDialog, Menu, Tooltip, TooltipProvider, ToastProvider, useToast |
+| Data | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableContainer, TableSortHead, EmptyState, Skeleton, Pagination |
 
 ### Stateful actions
 
@@ -171,17 +178,30 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 | `npm run lib` | Build the shared ESM, types and compiled CSS |
 | `npm run lint` | Lint sources with Biome |
 | `npm run typecheck` | Check the library, generated Next route types, app and tests |
+| `npm run docs:check` | Type-check every copyable component and the v1 entry points after building the library |
 | `npm test` | Token, contrast, parity, financial and React interaction checks |
 | `npm run build` | Validate tokens and build packages and the production Next app |
 | `npm start` | Serve the production build |
 | `npm run test:browser` | After building, start an isolated production server and run Playwright, axe and screenshots |
 | `npm run test:consumer` | Pack both packages and verify plain React and Tailwind production builds outside the monorepo |
-| `npm run pack:local` | Write installable tarballs into the ignored artifacts directory |
+| `npm run pack:local` | Write both versioned tarballs and an installable ZIP to the ignored artifacts directory |
 
-### Local 0.1.0
+[CI](.github/workflows/verify.yml) runs the web checks on Linux, builds the release bundle and checks Swift on macOS. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
+
+### Local 1.0.0
 
 Next.js 16.5.3, React and React DOM 19.3.1, TypeScript 7.1.2, Base UI 1.10.0, Tailwind CSS, CLI and PostCSS adapter 4.3.5, PostCSS 8.5.35, Sunghyun Sans Std 1.2.0, Kubai Icons React 0.35.2. Tooling uses Biome 2.6.12, Vitest 5.1.2, Playwright 1.66.1 and the axe Playwright adapter 4.14.1.
 
-All data is local. The Folio fixture uses Monday, January 4, 2027. Reloading resets reading entries and goals. Ledger uses January 30, 2027 and stores created invoices in the current browser tab. No payments are processed. Metrics use actual payment dates and balances for the selected issue month. Outstanding includes overdue. The table count reflects the active filters and its headline metrics stay scoped to January. Sample payments settle on their issue dates.
+All data is local. The Folio fixture uses Monday, January 4, 2027. Folio stores sessions and the goal in local storage. Use Settings to restore the sample data. Ledger uses January 30, 2027 and stores created invoices and simulated payment changes in the current browser tab. If storage fails, changes stay in memory for this visit. No payments are processed. Metrics use actual payment dates and balances for the selected issue month. Outstanding includes overdue. The table count reflects the active filters and its headline metrics stay scoped to January. Sample payments settle on their issue dates.
 
-See [SwiftUI portability](docs/swiftui.md) for the verified Swift fixture, native icon mapping and remaining work. A small native action with Dynamic Type and VoiceOver checks is the next experiment.
+[Relay](http://localhost:3000/examples/relay) uses 16 May 2027. Choose **Sign in** with the prefilled demo credentials or **Register** with a display name and workspace name. Both paths open a populated workspace. No account is created and no password is stored or transmitted. Projects, tasks, the sidebar preference and the latest Undo survive reloads in this tab. Signing out from the account menu clears Relay's session. If browser storage is blocked, the workspace stays in memory until reload.
+
+In [Projects](http://localhost:3000/examples/relay?view=projects), switch between **List** and **Cards** without losing the status filter. Relay starts in List view and remembers your choice in this tab until you sign out.
+
+Try [open tasks due today](http://localhost:3000/examples/relay?view=tasks&status=open&due=today). Completing **Approve final copy** finishes Website launch. Overview now shows two tasks due, three active projects and twelve completed tasks. Select **Undo** in the five-second [Toast](http://localhost:3000/components/toast) or choose **Undo last change** from the account menu after the message disappears.
+
+Relay shows up to three recent confirmations. Hover over them or press F6 to expand the stack and pause their timers. Consecutive changes to the same project or task refresh its confirmation. Only the latest change offers Undo.
+
+Expand **Reports** in the sidebar or phone drawer. [Project health](http://localhost:3000/examples/relay?view=reports&report=health) links each progress bar to its project. [Team workload](http://localhost:3000/examples/relay?view=reports&report=workload) opens each person’s outstanding tasks. In [Deadlines](http://localhost:3000/examples/relay?view=reports&report=deadlines), complete or reschedule a task and check the other two reports. With the sidebar collapsed, select the chart icon to open the report menu on the right.
+
+See [SwiftUI portability](docs/swiftui.md) for the generated SwiftUI values, appearance and animation helpers, native icon mapping and remaining device checks.

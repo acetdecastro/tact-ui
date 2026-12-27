@@ -124,22 +124,142 @@ function tailwindCSS() {
   return `/* ${notice} */\n@theme inline {\n${rules.join("\n")}\n}\n`;
 }
 
+function swiftName(key) {
+  return key.replace(/[.-]([a-z0-9])/g, (_, char) => char.toUpperCase());
+}
+
+function swiftShadow({ color, alpha, offsetX, offsetY, blur, spread }) {
+  return `Shadow(color: 0x${color.slice(1)}, alpha: ${alpha}, offsetX: ${offsetX}, offsetY: ${offsetY}, blur: ${blur}, spread: ${spread})`;
+}
+
 function swift() {
+  const constants = [];
+  const animations = [];
+  const identifiers = new Set(["inkLight", "inkDark", "radiusMedium", "bodySize", "bodyWeight"]);
+  function register(name) {
+    if (identifiers.has(name)) throw new Error(`Duplicate Swift name: ${name}`);
+    identifiers.add(name);
+  }
+  function emit(name, type, value) {
+    register(name);
+    constants.push(`    public static let ${name}: ${type} = ${value}`);
+  }
+
+  for (const [key, { type, light, dark }] of entries) {
+    // Native consumers select semantic roles. Palette literals remain an authoring detail.
+    if (key.startsWith("palette.")) continue;
+    const name = swiftName(key);
+    switch (type) {
+      case "color":
+        emit(name, "Appearance<UInt32>", `.init(light: 0x${light.slice(1)}, dark: 0x${dark.slice(1)})`);
+        break;
+      case "shadow":
+        emit(
+          name,
+          "Appearance<Shadow>",
+          `.init(
+        light: ${swiftShadow(light)},
+        dark: ${swiftShadow(dark)}
+    )`,
+        );
+        break;
+      case "dimension":
+        emit(name, "CGFloat", light);
+        break;
+      case "number":
+        emit(name, "Double", light);
+        break;
+      case "fontFamily":
+        emit(name, "String", JSON.stringify(light));
+        break;
+      case "fontWeight":
+        emit(name, "Int", light);
+        break;
+      case "duration": {
+        emit(name, "Double", light / 1000);
+        const animation = name.replace(/^duration/, "animation");
+        register(animation);
+        animations.push(`    static let ${animation} = easeStandard.animation(duration: ${name})`);
+        break;
+      }
+      case "cubicBezier": {
+        const [x1, y1, x2, y2] = light;
+        emit(name, "TimingCurve", `.init(x1: ${x1}, y1: ${y1}, x2: ${x2}, y2: ${y2})`);
+        break;
+      }
+      default:
+        throw new Error(`Unsupported Swift token type: ${type} at ${key}`);
+    }
+  }
+
   const ink = manifest["color.text.primary"];
   return `// ${notice}
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
-enum TactTokens {
-    // Opaque sRGB packed as 0xRRGGBB.
-    static let inkLight: UInt32 = 0x${ink.light.slice(1)}
-    static let inkDark: UInt32 = 0x${ink.dark.slice(1)}
-    static let space4: CGFloat = ${manifest["space.4"].light}
-    static let radiusMedium: CGFloat = ${manifest["radius.md"].light}
-    static let bodySize: CGFloat = ${manifest["type.body"].light}
-    static let bodyWeight: Int = ${manifest["weight.regular"].light}
-    static let iconControl: CGFloat = ${manifest["icon.control"].light}
-    static let iconStroke: Double = ${manifest["icon.stroke"].light}
+public enum TactTokens {
+    public struct Appearance<Value: Sendable>: Sendable {
+        public let light: Value
+        public let dark: Value
+    }
+
+    public struct Shadow: Sendable {
+        public let color: UInt32
+        public let alpha: Double
+        public let offsetX, offsetY, blur, spread: CGFloat
+    }
+
+    public struct TimingCurve: Sendable {
+        public let x1, y1, x2, y2: Double
+    }
+
+    // Dimensions are points, durations are seconds, colors are opaque 0xRRGGBB sRGB.
+${constants.join("\n")}
+
+    // Original fixture names.
+    public static let inkLight: UInt32 = 0x${ink.light.slice(1)}
+    public static let inkDark: UInt32 = 0x${ink.dark.slice(1)}
+    public static let radiusMedium: CGFloat = ${manifest["radius.md"].light}
+    public static let bodySize: CGFloat = ${manifest["type.body"].light}
+    public static let bodyWeight: Int = ${manifest["weight.regular"].light}
 }
+
+#if canImport(SwiftUI)
+import SwiftUI
+
+@available(iOS 13, macOS 10.15, tvOS 13, watchOS 6, *)
+public extension TactTokens.Appearance {
+    func value(for scheme: ColorScheme) -> Value {
+        scheme == .dark ? dark : light
+    }
+}
+
+@available(iOS 13, macOS 10.15, tvOS 13, watchOS 6, *)
+public extension TactTokens.Appearance where Value == UInt32 {
+    func color(for scheme: ColorScheme) -> Color {
+        let rgb = value(for: scheme)
+        return Color(.sRGB,
+                     red: Double((rgb >> 16) & 0xff) / 255,
+                     green: Double((rgb >> 8) & 0xff) / 255,
+                     blue: Double(rgb & 0xff) / 255)
+    }
+}
+
+@available(iOS 13, macOS 10.15, tvOS 13, watchOS 6, *)
+public extension TactTokens.TimingCurve {
+    func animation(duration: Double) -> Animation {
+        Animation.timingCurve(x1, y1, x2, y2, duration: duration)
+    }
+}
+
+@available(iOS 13, macOS 10.15, tvOS 13, watchOS 6, *)
+public extension TactTokens {
+${animations.join("\n")}
+}
+#endif
 `;
 }
 

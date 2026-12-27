@@ -11,13 +11,14 @@ Start by naming the one question the screen should answer. Put the answer first,
 - **Marketing** uses one two-line promise, a brief benefit, one primary route into the product and a working preview. In Folio the book itself is a range control. Its value appears on focus or hover.
 - **Consumer utilities** keep a metric, its context and the action together. In the reader, progress takes the form of a moving bookmark. Recent sessions share a baseline, a dividing line and a right-aligned duration. At phone widths the timestamp moves below the author.
 - **Financial interfaces** lead with the same unboxed metrics across views. Match navigation, status words and row actions. Use a fixed reference date, integer centavos and tabular figures. Sorting and filtering operate on the full collection before pagination. Keep dates and actions available in narrow layouts.
+- **Project management** connects a daily queue to the work behind each total. In Relay, a task changes its project’s progress and the Overview counts together. A segmented bar shows individual tasks up to sixteen steps. Larger projects use a continuous bar. Pair both with the completed and total counts.
 - **Documentation** puts a working example before implementation details. On the introduction, the shortcut keys open search. Elsewhere a quiet side index and labeled controls keep the content central.
 
 Give depth a physical reason. A book sits on its shadow. A dialog sits above a scrim that softly blurs the page behind it. Use `blur.backdrop` (2px at the default size) with the existing fade. Skip the blur for reduced transparency and forced colors. A row needs neither shadow nor blur. Limit each view to one tactile focus. Use genuine product content, selection and status for color. Keep illustration, domain data and logos in the application.
 
 ## Foundations
 
-Edit [tokens.json](packages/tokens/tokens.json) and run `npm run tokens`. The [token guide](packages/tokens/README.md) describes the DTCG subset, aliases, units and output policy. The same inputs produce CSS variables, an optional Tailwind theme, typed ESM, resolved JSON and a Swift fixture.
+Edit [tokens.json](packages/tokens/tokens.json) and run `npm run tokens`. The [token guide](packages/tokens/README.md) describes the DTCG subset, aliases, units and output policy. The same inputs produce CSS variables, an optional Tailwind theme, typed ESM, resolved JSON and a SwiftUI adapter.
 
 1. **Primitives** describe quantities and palette entries. A unit of spacing is four logical points at the reference size.
 2. **Semantic roles** express the reason for a value. For example use `--tact-color-text-secondary` on a metric label and `--tact-color-border-control` around a text field. Use subtle separators only where the boundary is optional.
@@ -48,11 +49,21 @@ Use the small and medium radii for fields and list selections, large for contain
 
 ## Scrollbars
 
-Apply [`tact-scrollbar` and `scrollbarRef`](http://localhost:3000/docs/layout-patterns#scrollbars) to the scrolling element. Keep its track transparent and leave room at rounded corners. The thumb fades in over 120ms while scrolling or hovering directly over the scrollbar. Keep it visible during a drag or while the pointer remains on the track. After the last scroll, allow 700ms before fading out over 280ms. A pointer over content and focus changes alone leave the thumb hidden. Skip both fades with reduced motion. On desktop browsers that expose scrollbar parts, the rounded thumb has a 12px hit area. Its visible width grows from 4px to 6px when hovered directly and 8px during a drag without moving content. Use the `color.scrollbar` roles for contrast on each surface. Retain native scrolling, focus behavior and system controls for touch and forced colors.
+Keep the desktop page scrollbar visible with `tact-scrollbar` on `html`. For nested regions, apply [`tact-scrollbar` and `scrollbarRef`](http://localhost:3000/docs/layout-patterns#scrollbars) to the scrolling element. Keep its track transparent and leave room at rounded corners. The thumb fades in over 120ms while scrolling or hovering directly over the scrollbar. Keep it visible during a drag or while the pointer remains on the track. After the last scroll, allow 700ms before fading out over 280ms. A pointer over content and focus changes alone leave the thumb hidden. Skip both fades with reduced motion. On desktop browsers that expose scrollbar parts, the rounded thumb has a 12px hit area. Its visible width grows from 4px to 6px when hovered directly and 8px during a drag without moving content. Use the `color.scrollbar` roles for contrast on each surface. Retain native scrolling, focus behavior and system controls for touch and forced colors.
 
 ## Components and behavior
 
+Use an outlined [Card](http://localhost:3000/components/card) to group one subject with its details and actions. Relay uses one for the featured task on Overview and one for the project summary on Project detail. Keep totals, queues and tables outside the outline so people can compare them. Put a real heading inside CardTitle. Only the links and controls receive focus. Use the surface, subtle border and large radius tokens without a shadow or hover lift.
+
 Prefer native elements for content, tables, links and simple inputs. Base UI manages composite interactions. Supply a real name, preserve the ref and compose triggers using `render`. Use the primary action once per task. Keep secondary controls quiet. Loading retains the action name and prevents duplicate activation. Keep unavailable, empty and filtered-out states distinct. Explain a recovery action when one is available. Use undo for reversible changes.
+
+Use a persistent Notice for a recovery action that needs to stay on screen. Reserve a Toast for a brief confirmation. An optional shortcut such as Undo may appear in the Toast when it remains available elsewhere after dismissal. Relay keeps Undo last change in the account menu. Keep the status region mounted and move focus to a useful control if an action removes its own trigger.
+
+Keep the newest Toast anchored at the bottom edge of the content area, including while a dialog locks scrolling. Show a sliver of each earlier message behind it. On hover or keyboard focus, pause the timers and expand upward with an 8px gap. Keep the stack open as the pointer crosses the gaps. Use **Preview stack** in the [Toast guide](http://localhost:3000/components/toast) to try it.
+
+Use SegmentedControl for one choice and Tabs when each choice reveals a panel. Provide a group name and arrow-key navigation. Offer Autocomplete for free entry and Combobox for a fixed list. Label every field and preserve a typed value after an error.
+
+Use Drawer for navigation or contextual detail on narrow screens. Include a visible close control. For an irreversible reset, use AlertDialog, name the outcome and focus Cancel first. Follow the same backdrop and exit rules as Dialog.
 
 Use the [Kubai adapter](packages/react/src/icons.tsx) with [the supplied mapping](references/KUBAI-ICONS.md). Line uses currentColor, 20 units and stroke 1.75 by default. Use 16 for dense actions and 24 for prominent navigation. Reserve 32, 48 and 64 for deliberate emphasis. Use two-tone sparingly and a layered mark for an empty state or introduction. Never depend on color alone. Hide decorative glyphs, label icon buttons and title meaningful standalone images.
 
@@ -65,7 +76,7 @@ Keep stateful actions in place. Use the [Save book pattern](http://localhost:300
 ## Review before shipping
 
 - [ ] A first glance reveals the purpose and the main action. Look for competing chrome, stacked cards, idle motion or unexplained decoration.
-- [ ] Compare all four examples side by side with the reference PNGs. Examine line length, hierarchy, optical alignment, stroke weight, separators, shadows, density and numerical alignment.
+- [ ] Compare Folio and Ledger with the four reference PNGs. Check Relay against the same type, spacing and motion rules. Examine line length, hierarchy, optical alignment, stroke weight, separators, shadows, density and numerical alignment.
 - [ ] Review light and dark at 320, 390, 768, 1024 and 1440 CSS pixels. Check touch and browser zoom at 200%. Test long and empty content.
 - [ ] Check normal text at 4.5 to 1 and large text and necessary control boundaries at 3 to 1. Prefer 44px touch targets. Keep focus visible without clipping.
 - [ ] Test Tab, Shift+Tab, arrows, Escape, focus return, names, announcements, dialog containment and errors. Check disabled, loading, selected, pressed and hover behavior.

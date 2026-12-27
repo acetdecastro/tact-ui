@@ -1,0 +1,43 @@
+name: Verify tact-ui
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+      - run: npm run pack:local
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tact-ui
+          path: artifacts/*.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-review
+          path: |
+            test-results/
+            docs/screenshots/
+          retention-days: 7
+  swift:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: swiftc -swift-version 6 -typecheck packages/tokens/generated/TactTokens.swift

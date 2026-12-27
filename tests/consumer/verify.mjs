@@ -1,46 +1,91 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, expect } from "@playwright/test";
+import { pack } from "../../scripts/pack.mjs";
 
 // Copy only the fixture, then resolve the compiler, bundler and app from its own npm install.
 const repo = resolve(import.meta.dirname, "../..");
 const root = mkdtempSync(join(tmpdir(), "tact-consumer-"));
+const releases = mkdtempSync(join(tmpdir(), "tact release-"));
 const locked = JSON.parse(readFileSync(join(repo, "package-lock.json"), "utf8")).packages;
 const dep = (name) => `${name}@${locked[`node_modules/${name}`].version}`;
 const run = (...args) => execFileSync("npm", args, { cwd: root, stdio: "inherit" });
-const install = (...deps) =>
-  run("install", "--prefer-offline", "--no-audit", "--no-fund", "--no-package-lock", ...deps);
+const install = (...deps) => run("install", "--prefer-offline", "--no-audit", "--no-fund", ...deps);
 const local = createRequire(join(root, "package.json"));
 const load = (name) => import(pathToFileURL(local.resolve(name)).href);
 
 function inspectBundle({ output }) {
   const modules = output.flatMap((asset) => (asset.type === "chunk" ? Object.keys(asset.modules) : []));
   assert(!modules.some((id) => id.includes("lucide-react") || id.includes("@radix-ui/")));
+  assert(
+    !modules.some((id) => id.endsWith("@tact-ui/react/dist/components/menu.js")),
+    "Unused Menu reached the consumer bundle",
+  );
   const icons = modules.filter((id) => id.includes("kubai-icons-react/dist/") && id.includes("/icons/"));
   console.log(
     "Bundled Kubai modules:",
     icons.map((id) => id.split("/dist/").pop()),
   );
-  assert(icons.some((id) => id.endsWith("/line/icons/plus.js")));
-  assert(!icons.some((id) => id.endsWith("/calendar.js")), "An unused glyph survived tree shaking");
-  assert(icons.length < 10, "Unused icon catalogue reached the consumer bundle");
+  assert.deepEqual(
+    icons.map((id) => id.split("/dist/").pop()).sort(),
+    ["line/icons/minus.js", "line/icons/plus.js", "line/icons/x.js"],
+    "Only the stepper icons and dialog close icon belong in this consumer",
+  );
 }
 
 function inspectPackage() {
   const dist = join(root, "node_modules/@tact-ui/react/dist");
   const directive = /^["']use client["']/;
   assert.doesNotMatch(readFileSync(join(dist, "index.js"), "utf8"), directive);
-  for (const entry of ["icons", "components/button", "components/dialog"]) {
+  assert.doesNotMatch(readFileSync(join(dist, "components/card.js"), "utf8"), directive);
+  for (const entry of [
+    "icons",
+    "components/button",
+    "components/dialog",
+    "components/choices",
+    "components/number-field",
+    "components/autocomplete",
+    "components/feedback",
+  ]) {
     assert.match(readFileSync(join(dist, `${entry}.js`), "utf8"), directive, entry);
   }
   for (const name of ["tailwindcss", "next", "lucide-react"]) {
     assert.throws(() => local.resolve(name), /Cannot find module/);
   }
+}
+
+function installRelease() {
+  const archive = pack(releases);
+  const { version } = locked[""];
+  assert.equal(archive, join(releases, `tact-ui-${version}.zip`));
+  execFileSync("unzip", ["-q", archive], { cwd: releases });
+  const folder = join(releases, `tact-ui-${version}`);
+  const installer = join(folder, "install.mjs");
+  assert.match(readFileSync(join(folder, "README.md"), "utf8"), /install\.mjs/);
+  const react = join(folder, `tact-ui-react-${version}.tgz`);
+  const original = readFileSync(react);
+  writeFileSync(react, "damaged");
+  assert.throws(
+    () => execFileSync(process.execPath, [installer], { cwd: root, stdio: "pipe" }),
+    /Damaged archive/,
+  );
+  writeFileSync(react, original);
+  execFileSync(process.execPath, [installer], { cwd: root, stdio: "inherit" });
+  const app = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  for (const name of ["tokens", "react"]) {
+    const file = `tact-ui-${name}-${version}.tgz`;
+    const path = `vendor/tact-ui/${version}/${file}`;
+    assert.equal(app.dependencies[`@tact-ui/${name}`], `file:${path}`);
+    assert.deepEqual(readFileSync(join(root, path)), readFileSync(join(releases, file)));
+  }
+  // Only the app and its local vendor files should be needed for a clean install.
+  rmSync(releases, { force: true, recursive: true });
+  run("ci", "--offline", "--no-audit", "--no-fund");
 }
 
 async function checkPage(page, tailwind, tokens) {
@@ -69,6 +114,14 @@ async function checkPage(page, tailwind, tokens) {
       .join(", ")})`;
   for (const theme of ["light", "dark"]) {
     const section = page.getByRole("region", { name: theme });
+    const card = section.locator('[data-slot="card"]');
+    await expect(card.getByRole("heading", { level: 2, name: "Invoices" })).toBeVisible();
+    await expect(card).toHaveAttribute("data-size", theme === "light" ? "default" : "sm");
+    await expect(card).toHaveCSS("background-color", rgb(tokens["color.surface"][theme]));
+    await expect(card).toHaveCSS("border-top-color", rgb(tokens["color.border.subtle"][theme]));
+    await expect(card).toHaveCSS("border-top-width", "1px");
+    await expect(card).toHaveCSS("border-top-left-radius", `${tokens["radius.lg"][theme]}px`);
+    await expect(card).toHaveCSS("box-shadow", "none");
     const stack = section.locator(".tact-scrollbar");
     await expect(stack).toHaveCSS("--tact-scrollbar-opacity", "0");
     await stack.evaluate((el) => {
@@ -90,6 +143,8 @@ async function checkPage(page, tailwind, tokens) {
     await expect(action).toHaveCSS("min-height", height);
     await expect(action).toHaveCSS("font-family", family);
     await expect(action.locator('svg[aria-hidden="true"]')).toBeVisible();
+    await section.getByRole("radio", { name: "Month" }).press("ArrowRight");
+    await expect(section.getByRole("radio", { name: "Year" })).toBeChecked();
     await action.focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "New invoice" });
@@ -100,6 +155,17 @@ async function checkPage(page, tailwind, tokens) {
     assert.equal(await scrollbar(dialog), "12px");
     await expect(dialog).toHaveCSS("--tact-scrollbar-opacity", "0");
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(dialog.getByRole("status")).toHaveText("Prices include tax.");
+    const customer = dialog.getByRole("combobox", { name: "Customer" });
+    await customer.fill("Isla");
+    const option = page.getByRole("option", { name: "Isla Coffee" });
+    await expect(option).toHaveCSS("font-family", family);
+    await expect(option).toHaveCSS("min-height", height);
+    await option.click();
+    await expect(customer).toHaveValue("Isla Coffee");
+    const quantity = dialog.getByRole("textbox", { name: "Quantity" });
+    await quantity.press("ArrowUp");
+    await expect(quantity).toHaveValue("2");
     await page.keyboard.press("Tab");
     await expect(dialog.locator(":focus-visible")).toHaveCount(1);
     await page.keyboard.press("Escape");
@@ -152,13 +218,8 @@ try {
     join(root, "package.json"),
     JSON.stringify({ name: "consumer", private: true, type: "module" }),
   );
-  run("pack", "--silent", join(repo, "packages/tokens"), join(repo, "packages/react"));
-  const tarballs = readdirSync(root).filter((file) => file.endsWith(".tgz"));
-  assert.equal(tarballs.length, 2);
-  install(
-    ...tarballs,
-    ...["react", "react-dom", "@types/react", "@types/react-dom", "typescript", "vite"].map(dep),
-  );
+  install(...["react", "react-dom", "@types/react", "@types/react-dom", "typescript", "vite"].map(dep));
+  installRelease();
   inspectPackage();
   run("exec", "--offline", "--", "tsc");
   browser = await chromium.launch();
@@ -168,5 +229,6 @@ try {
   console.log("Both packed-package consumers passed.");
 } finally {
   await browser?.close();
+  rmSync(releases, { recursive: true, force: true });
   rmSync(root, { recursive: true, force: true });
 }

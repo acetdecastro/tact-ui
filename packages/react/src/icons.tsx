@@ -10,6 +10,22 @@ import {
 import { Lock as DuotoneLock, Settings as DuotoneSettings } from "kubai-icons-react/duotone";
 import {
   type KubaiIconComponent,
+  TriangleAlert,
+  Bell,
+  CircleCheck,
+  Pencil,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Filter,
+  Folder,
+  Sidebar,
+  Info,
+  Mail,
+  Minus,
+  Palette,
+  Undo,
+  Upload,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -28,6 +44,8 @@ import {
   History,
   Invoice,
   LayoutDashboard,
+  LayoutGrid,
+  LayoutList,
   Lock,
   Menu,
   Monitor,
@@ -88,6 +106,22 @@ function glyph(Glyph: KubaiIconComponent, line = true, marker?: string) {
     );
   };
 }
+export const AlertTriangleIcon = /* @__PURE__ */ glyph(TriangleAlert);
+export const BellIcon = /* @__PURE__ */ glyph(Bell);
+export const CircleCheckIcon = /* @__PURE__ */ glyph(CircleCheck);
+export const EditIcon = /* @__PURE__ */ glyph(Pencil);
+export const ExternalLinkIcon = /* @__PURE__ */ glyph(ExternalLink);
+export const EyeIcon = /* @__PURE__ */ glyph(Eye);
+export const EyeOffIcon = /* @__PURE__ */ glyph(EyeOff);
+export const FilterIcon = /* @__PURE__ */ glyph(Filter);
+export const FolderIcon = /* @__PURE__ */ glyph(Folder);
+export const SidebarIcon = /* @__PURE__ */ glyph(Sidebar);
+export const InfoIcon = /* @__PURE__ */ glyph(Info);
+export const MailIcon = /* @__PURE__ */ glyph(Mail);
+export const MinusIcon = /* @__PURE__ */ glyph(Minus);
+export const PaletteIcon = /* @__PURE__ */ glyph(Palette);
+export const UndoIcon = /* @__PURE__ */ glyph(Undo);
+export const UploadIcon = /* @__PURE__ */ glyph(Upload);
 export const ArrowDownIcon = /* @__PURE__ */ glyph(ArrowDown);
 export const ArrowLeftIcon = /* @__PURE__ */ glyph(ArrowLeft);
 export const ArrowRightIcon = /* @__PURE__ */ glyph(ArrowRight);
@@ -106,6 +140,8 @@ export const DownloadIcon = /* @__PURE__ */ glyph(Download);
 export const HistoryIcon = /* @__PURE__ */ glyph(History);
 export const InvoiceIcon = /* @__PURE__ */ glyph(Invoice);
 export const LayoutDashboardIcon = /* @__PURE__ */ glyph(LayoutDashboard);
+export const LayoutGridIcon = /* @__PURE__ */ glyph(LayoutGrid);
+export const LayoutListIcon = /* @__PURE__ */ glyph(LayoutList);
 export const LockIcon = /* @__PURE__ */ glyph(Lock);
 export const MenuIcon = /* @__PURE__ */ glyph(Menu);
 export const MonitorIcon = /* @__PURE__ */ glyph(Monitor);

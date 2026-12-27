@@ -1,6 +1,49 @@
 # SwiftUI portability
 
-[The fixture](../packages/tokens/generated/TactTokens.swift) is a small Swift adapter for the [same resolved values](../packages/tokens/generated/manifest.json) that drive the web theme. It includes a light and dark ink pair, spacing, corner radius, body size and weight, and a control icon size and stroke. It needs CoreGraphics and has no third-party dependencies.
+Add [TactTokens.swift](../packages/tokens/generated/TactTokens.swift) to your Swift target. The file exposes every semantic role and scale in the [resolved manifest](../packages/tokens/generated/manifest.json). The source palette stays private to the generator. Apps can use the scalar values without SwiftUI. Apple builds with SwiftUI also get color resolution and animations.
+
+## A status label
+
+Read the environment in the view so changing appearance updates the background and foreground together. Keep a readable label in both states. Respect Reduce Motion by passing `nil` for the animation.
+
+```swift
+import SwiftUI
+
+struct PaymentStatus: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .caption) private var inset = TactTokens.space2
+    let paid: Bool
+
+    var body: some View {
+        let ink = paid ? TactTokens.colorSuccess : TactTokens.colorWarning
+        let fill = paid ? TactTokens.colorSuccessBackground : TactTokens.colorWarningBackground
+
+        Text(paid ? "Paid" : "Pending")
+            .font(.caption.weight(.medium))
+            .foregroundStyle(ink.color(for: scheme))
+            .padding(.horizontal, inset)
+            .padding(.vertical, inset / 2)
+            .background(fill.color(for: scheme), in: Capsule())
+            .animation(reduceMotion ? nil : TactTokens.animationSelection, value: paid)
+    }
+}
+```
+
+## Native names and units
+
+Use lower camel case for dot-separated names. The original `inkLight`, `inkDark`, `radiusMedium`, `bodySize` and `bodyWeight` names remain available alongside the generated names.
+
+| Token | Native value |
+| --- | --- |
+| `color.text.primary` | `TactTokens.colorTextPrimary.color(for: scheme)` returns a SwiftUI color. The `light` and `dark` fields store opaque sRGB as `UInt32` in `0xRRGGBB` form. |
+| `space.4`, `size.md`, `radius.md` | `space4`, `sizeMd`, `radiusMd` use `CGFloat` points before scaling. |
+| `density.compact.control.height` | `densityCompactControlHeight` and its comfortable counterpart are independent of appearance. Row gaps follow the same pattern. |
+| `type.body`, `weight.regular`, `font.sans` | `typeBody` gives the baseline size in points, `weightRegular` the numeric weight and `fontSans` the family name. Fonts are supplied by the app. |
+| `shadow.md` | `shadowMd.value(for: scheme)` gives color, alpha, offsets, blur and spread. |
+| `duration.press`, `ease.standard` | `durationPress` is already in seconds. `easeStandard.animation(duration: TactTokens.durationPress)` creates the same timing curve as `animationPress`. Selection, transition and gesture have matching shortcuts. |
+
+## Verification
 
 From the repository root, run the following on a Mac with a Swift toolchain.
 
@@ -10,20 +53,20 @@ npm test -w @tact-ui/tokens
 swiftc -typecheck packages/tokens/generated/TactTokens.swift
 ```
 
-The parity test compares each Swift constant with its manifest value and the generated CSS, including the rem conversion and both appearances. The fixture passed `swiftc -typecheck` with Apple Swift 6.1.2 on arm64 macOS. No native app or SwiftUI component package was built. The example below is a design proposal. Its rendering and assistive technology behavior still need device verification.
+Tests compare semantic colors, shadow fields, typography, dimensions, icon metrics, density, timing curves and durations against the manifest. Tests also compare the original names with web values. The generated file and the status example type-check with Apple Swift 6.1.2 on arm64 macOS. Device rendering, Dynamic Type and assistive technology still need native testing.
 
 ## Platform mapping
 
 | Shared decision | SwiftUI behavior |
 | --- | --- |
-| Surface, ink, actions, feedback | Read the semantic pair for the current color scheme or use an adaptive color asset. Split each packed `0xRRGGBB` value into sRGB channels, dividing each byte by 255. Test Increase Contrast independently. |
+| Surface, ink, actions, feedback | Use `.color(for: scheme)` for each role. Test Increase Contrast independently. |
 | Type | Map caption to `.caption`, label to `.subheadline`, body to `.body`, section to `.title3`, page title to `.title` and large metrics to `.largeTitle`. Use `.monospacedDigit()` for money. Start with the system font. If Sunghyun Sans is bundled later as a native font, scale it with `.custom(_:size:relativeTo:)`. |
 | Dynamic Type | Treat token sizes as a reference. Scale glyphs and adjacent spacing with `@ScaledMetric(relativeTo:)`. Support multiline labels and switch horizontal groups to vertical at accessibility sizes. |
 | Spacing and density | One logical unit maps to one point at baseline. Preserve native touch areas even in compact layouts. Use stack spacing, safe areas and system list margins. |
 | Corner radius | Apply the token to a continuous rounded rectangle. Translate full rounding to `Capsule()`. |
 | Elevation | Use a sheet or menu's native depth first. For custom raised elements tune the shadow's offset, opacity and blur on device. Shadow algorithms differ across renderers. |
 | State | Derive pressed from `ButtonStyle.Configuration.isPressed`, disabled from `isEnabled`, selection from the model and focus from `FocusState`. Disable repeat submission during loading, expose progress, retain the action name and move focus to the first invalid field. |
-| Motion | Convert milliseconds to seconds. Use the four easing coordinates for `Animation.timingCurve`. Respect `accessibilityReduceMotion` and keep changed values readable without movement. |
+| Motion | Pass the generated animation to `.animation(_:value:)`. Respect `accessibilityReduceMotion` and keep changed values readable without movement. |
 | Accessibility | Preserve native traits, focus and keyboard shortcuts. Test VoiceOver order, Switch Control, contrast, right-to-left labels and large content. Give meaningful standalone icons a label and let an owning control name decorative glyphs. |
 
 ## Icons
@@ -75,4 +118,4 @@ struct LogReading: View {
 }
 ```
 
-Start the native work by validating one button and the reading goal at maximum Dynamic Type in light and dark mode, with VoiceOver and Reduce Motion. Check native text metrics, contrast, pressed feedback and focus restoration before generating more Swift roles.
+Start the native work by validating one button and the reading goal at maximum Dynamic Type in light and dark mode, with VoiceOver and Reduce Motion. Check native text metrics, contrast, pressed feedback and focus restoration on device.

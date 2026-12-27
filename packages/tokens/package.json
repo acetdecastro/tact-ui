@@ -1,6 +1,6 @@
 {
   "name": "@tact-ui/tokens",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Portable design tokens and web adapters for tact-ui",
   "type": "module",
   "files": [
@@ -23,5 +23,11 @@
     "generate": "node generate.mjs",
     "check": "node generate.mjs --check",
     "test": "node --test *.test.mjs"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acetdecastro/tact-ui.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/acetdecastro/tact-ui#readme"
 }

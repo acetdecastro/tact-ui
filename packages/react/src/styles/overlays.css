@@ -1,0 +1,253 @@
+.tact-dialog[data-size="sm"] {
+  width: min(22rem, calc(100% - var(--tact-space-8)));
+}
+.tact-dialog[data-size="lg"] {
+  width: min(36rem, calc(100% - var(--tact-space-8)));
+}
+.tact-dialog-title {
+  min-width: 0;
+}
+.tact-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tact-space-3);
+}
+.tact-dialog[role="alertdialog"] .tact-dialog-head {
+  margin: 0;
+}
+
+/* Base UI drives the swipe distance. Keep the drawer and scrim on the dialog clock. */
+.tact-drawer-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  overflow: clip;
+}
+.tact-dialog.tact-drawer {
+  --tact-drawer-exit: 100%;
+  position: relative;
+  inset: auto;
+  display: block;
+  margin-left: auto;
+  height: 100%;
+  max-height: 100%;
+  border-radius: var(--tact-radius-xl) 0 0 var(--tact-radius-xl);
+  overscroll-behavior: contain;
+  padding-top: max(var(--tact-space-6), env(safe-area-inset-top));
+  padding-bottom: max(var(--tact-space-6), env(safe-area-inset-bottom));
+  translate: none;
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition-property: transform;
+}
+.tact-drawer[data-swipe-direction="left"] {
+  --tact-drawer-exit: -100%;
+  margin-right: auto;
+  margin-left: 0;
+  border-radius: 0 var(--tact-radius-xl) var(--tact-radius-xl) 0;
+}
+.tact-drawer-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tact-space-5);
+}
+.tact-dialog.tact-drawer:is([data-starting-style], [data-ending-style]) {
+  scale: none;
+  transform: translateX(var(--tact-drawer-exit));
+}
+.tact-dialog.tact-drawer[data-ending-style] {
+  transition-property: transform, opacity;
+}
+.tact-drawer-backdrop[data-open]:not([data-starting-style]) {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+}
+.tact-drawer[data-swiping],
+.tact-drawer-backdrop[data-swiping] {
+  transition-duration: 0s;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tact-dialog.tact-drawer:is([data-starting-style], [data-ending-style]) {
+    transform: none;
+  }
+}
+
+.tact-option.tact-menu-item {
+  justify-content: flex-start;
+  gap: var(--tact-space-2);
+  text-decoration: none;
+}
+.tact-menu-icon {
+  display: inline-flex;
+  flex: none;
+}
+.tact-menu-item[data-destructive] {
+  color: var(--tact-color-error);
+}
+.tact-menu-item[data-destructive][data-highlighted] {
+  background: var(--tact-color-error-background);
+}
+.tact-menu-separator {
+  height: var(--tact-border-width);
+  margin: var(--tact-space-1) var(--tact-space-2);
+  border: 0;
+  background: var(--tact-color-border-subtle);
+}
+.tact-menu-label {
+  padding: var(--tact-space-2) var(--tact-space-3) var(--tact-space-1);
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-muted);
+  font-weight: var(--tact-weight-medium);
+}
+
+.tact-notice,
+.tact-toast {
+  box-sizing: border-box;
+  line-height: 1.45;
+  text-align: start;
+  font-family: var(--tact-font-sans);
+  font-size: var(--tact-type-body);
+  font-weight: var(--tact-weight-regular);
+  color: var(--tact-color-text-primary);
+  overflow-wrap: anywhere;
+  border-radius: var(--tact-radius-lg);
+}
+.tact-notice,
+.tact-notice-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tact-space-2);
+}
+.tact-notice {
+  padding: var(--tact-space-2) var(--tact-space-3) var(--tact-space-2) var(--tact-space-4);
+  min-height: var(--tact-control-height);
+  background: var(--tact-color-surface-subtle);
+}
+.tact-notice-message {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+.tact-notice-actions {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+.tact-toast-viewport {
+  position: fixed;
+  /* A previous confirmation must not cover the next dialog's controls. */
+  z-index: 90;
+  /* Fixed elements don't inherit the page margin that replaces a locked scrollbar. */
+  --gutter: var(--tact-dialog-gutter, 0px);
+  inset-inline-end: calc(var(--tact-space-4) + var(--gutter));
+  bottom: max(var(--tact-space-4), env(safe-area-inset-bottom));
+  width: min(22rem, calc(100% - var(--tact-space-8) - var(--gutter)));
+  height: var(--toast-frontmost-height, 0px);
+  border-radius: var(--tact-radius-lg);
+  pointer-events: none;
+}
+.tact-toast {
+  --gap: var(--tact-space-2);
+  --lift: calc(var(--toast-index) * var(--gap));
+  --scale: max(0, 1 - var(--toast-index) * 0.05);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(1000 - var(--toast-index));
+  height: var(--toast-frontmost-height, var(--toast-height));
+  pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  border: var(--tact-border-width) solid var(--tact-color-border-subtle);
+  background: var(--tact-color-surface-raised);
+  box-shadow: var(--tact-shadow-lg);
+  transform-origin: top center;
+  transform: translate(var(--toast-swipe-movement-x), calc(var(--toast-swipe-movement-y) - var(--lift)))
+    scale(var(--scale));
+  transition:
+    transform var(--tact-duration-transition) var(--tact-ease-standard),
+    height var(--tact-duration-selection) var(--tact-ease-standard),
+    opacity var(--tact-duration-press) var(--tact-ease-standard);
+}
+/* Clip taller messages without constraining the content Base UI measures. */
+.tact-toast:not([data-expanded]) {
+  overflow: clip;
+}
+.tact-toast[data-expanded] {
+  --lift: calc(var(--toast-offset-y) + var(--toast-index) * var(--gap));
+  --scale: 1;
+  height: var(--toast-height);
+}
+/* Keep the stack open when the pointer crosses the space between messages. */
+.tact-toast ~ .tact-toast[data-expanded]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: calc(var(--gap) + 2 * var(--tact-border-width));
+}
+.tact-toast[data-limited] {
+  visibility: hidden;
+  opacity: 0;
+}
+.tact-toast[data-starting-style] {
+  opacity: 0;
+  transform: translateY(var(--tact-space-2));
+}
+.tact-toast[data-ending-style] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--tact-duration-press);
+}
+.tact-toast-viewport:focus-visible,
+.tact-toast:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: 2px;
+}
+.tact-toast-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tact-space-1) var(--tact-space-2);
+  padding: var(--tact-space-2) var(--tact-space-2) var(--tact-space-2) var(--tact-space-4);
+  transition: opacity var(--tact-duration-press) var(--tact-ease-standard);
+}
+.tact-toast-content[data-behind]:not([data-expanded]) {
+  opacity: 0;
+  pointer-events: none;
+}
+.tact-toast-content > :first-child {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+.tact-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-1);
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+.tact-toast-actions .tact-button {
+  min-width: 0;
+}
+.tact-toast-actions .tact-icon-button {
+  color: var(--tact-color-text-secondary);
+}
+@media (pointer: coarse) {
+  .tact-toast-actions .tact-button {
+    --height: var(--tact-size-md);
+  }
+}
+.tact-toast-title,
+.tact-toast-description {
+  margin: 0;
+  font-size: var(--tact-type-body);
+  font-weight: var(--tact-weight-medium);
+}
+.tact-toast-description {
+  font-size: var(--tact-type-label);
+  font-weight: var(--tact-weight-regular);
+  color: var(--tact-color-text-secondary);
+}

@@ -1,0 +1,251 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+import { allComponents } from "../apps/showcase/docs/routes";
+import pkg from "../package.json" with { type: "json" };
+import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
+
+async function scan(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations.map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])])).toEqual([]);
+}
+
+async function search(page: Page, text: string) {
+  await page.keyboard.press("Control+k");
+  const field = page.getByRole("combobox", { name: "Search documentation" });
+  await expect(field).toBeFocused();
+  await field.pressSequentially(text);
+  await expect(page.locator(".guide-result[data-highlighted]")).toBeVisible();
+  return field;
+}
+
+test("search ranks components, navigates by arrow keys, jumps to props and changes appearance", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search documentation" }).focus();
+  const field = await search(page, "button");
+  const current = page.locator(".guide-result[data-highlighted] span");
+  await expect(current).toHaveText("Button");
+  await field.press("ArrowDown");
+  await expect(current).toHaveText("IconButton");
+  await field.press("ArrowUp");
+  await expect(current).toHaveText("Button");
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(page).toHaveURL(/components\/icon-button$/);
+  await (await search(page, "button alternate")).press("Enter");
+  await expect(page).toHaveURL(/components\/button#props$/);
+  await expect(page.locator("#props")).toBeInViewport();
+  await (await search(page, "dark theme")).press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-tact-theme", "dark");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-tact-theme", "dark");
+  await page.getByRole("button", { name: "Search documentation" }).click();
+  await scan(page);
+  await page.keyboard.press("Meta+k");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Search documentation" })).toBeFocused();
+});
+
+test("search reaches token and icon entries at phone width", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search documentation" }).click();
+  const field = page.getByRole("combobox", { name: "Search documentation" });
+  await field.fill("--tact-color-text-primary");
+  await page.getByRole("option", { name: /color.text.primary/ }).click();
+  await expect(page.locator(".guide-tokens :target")).toBeInViewport();
+  await expect(page.locator(".guide-tokens :target")).toContainText("--tact-color-text-primary");
+  await (await search(page, "filtericon")).press("Enter");
+  await expect(page.locator(".guide-icons :target")).toBeInViewport();
+  await expect(page.locator("#FilterIcon")).toBeFocused();
+  await (await search(page, "BellIcon")).press("Enter");
+  await expect(page.locator("#BellIcon")).toBeFocused();
+  await page.keyboard.press("Tab");
+  const copy = page.getByRole("button", { name: "Copy BellIcon import" });
+  await expect(copy).toBeFocused();
+  await copy.click();
+  await expect(page.getByText("BellIcon copied")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("import { BellIcon }");
+});
+
+test("search indexes grouped props and component helpers", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search documentation" }).click();
+  const field = page.getByRole("combobox", { name: "Search documentation" });
+  for (const [term, label] of [
+    ["TextInput trailing", "TextInput · trailing"],
+    ["Dialog finalFocus", "Dialog · finalFocus"],
+    ["NumberField max", "NumberField · max"],
+    ["TableSortHead onSort", "TableSortHead · onSort"],
+    ["CardAction", "Card"],
+    ["scrollbarRef", "Scrollbars"],
+  ]) {
+    await field.fill(term);
+    await expect(page.locator(".guide-result[data-highlighted] span")).toHaveText(label);
+  }
+});
+
+test("the Card guide shows both compositions and keeps the task operable at phone width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/components/card");
+  const preview = page.locator(".guide-preview");
+  const card = preview.locator('[data-slot="card"]:visible');
+  await expect(card.getByRole("heading", { level: 3 })).toHaveText("Website launch");
+  await expect(card.getByRole("link", { name: "Open Relay" })).toHaveAttribute(
+    "href",
+    "/examples/relay",
+  );
+  const complete = card.getByRole("button", { name: "Complete task" });
+  await complete.press("Space");
+  await expect(complete).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByRole("status")).toHaveText("6 of 6 tasks complete");
+  await preview.getByRole("tab", { name: "Minimal" }).click();
+  await expect(card).toHaveAttribute("data-size", "sm");
+  await expect(card.getByRole("button")).toHaveCount(0);
+  await preview.getByRole("tab", { name: "With actions" }).click();
+  await expect(complete).toHaveAttribute("aria-pressed", "true");
+  await complete.press("Enter");
+  await expect(card.getByRole("status")).toHaveText("5 of 6 tasks complete");
+  expect(await preview.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await scan(page);
+});
+
+test("component details support local appearance, size, disabled and pending states", async ({
+  page,
+}) => {
+  await page.goto("/components/button");
+  await page.getByRole("button", { name: /Preview appearance/ }).click();
+  await page.getByRole("menuitem", { name: "Dark" }).click();
+  await expect(page.locator(".guide-preview")).toHaveCSS("background-color", "rgb(12, 12, 12)");
+  await page.locator("summary").click();
+  const states = page.locator(".guide-states");
+  await states.getByRole("radio", { name: "lg" }).click();
+  await expect(states.locator("button[aria-busy=true]")).toBeDisabled();
+  await expect(states.getByRole("button", { name: "Add", exact: true }).first()).toHaveCSS(
+    "min-height",
+    "52px",
+  );
+  await expect(page.locator("html")).not.toHaveAttribute("data-tact-theme", "dark");
+  await scan(page);
+});
+
+test("state previews show validation and recover on input", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/components/text-input");
+  await page.locator("summary").click();
+  const states = page.locator(".guide-states");
+  const input = states.getByRole("textbox", { name: "Required" });
+  await expect(states.getByLabel("Unavailable")).toBeDisabled();
+  await expect(states.getByRole("alert")).toBeVisible();
+  await input.fill("Folio");
+  await expect(states.getByRole("alert")).toBeHidden();
+  await input.clear();
+  await expect(states.getByRole("alert")).toBeVisible();
+  await scan(page);
+});
+
+test("custom CSS previews stay local across tabs, payment, undo and a portalled dialog", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs/theming");
+  await page.getByLabel("Accent", { exact: true }).fill("#ffffff");
+  const preview = page.locator(".theme-sample");
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await page.getByRole("radio", { name: "Crisp" }).click();
+  await page.getByRole("radio", { name: "Compact" }).click();
+  await page.getByRole("button", { name: "Preview list" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCSS("--tact-color-action-primary-background", "#ffffff");
+  await expect(dialog.getByRole("button", { name: "Done" })).toHaveCSS("min-height", "36px");
+  await scan(page);
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("tab", { name: "Folio" }).click();
+  await preview.getByRole("button", { name: "Log 5 min" }).click();
+  await expect(preview.locator("output:visible")).toHaveText("15 min");
+  await page.getByRole("tab", { name: "Ledger" }).click();
+  await preview.getByRole("button", { name: "Mark as paid" }).click();
+  await expect(preview.locator("output:visible")).toHaveText("₱0.00");
+  await preview.getByRole("button", { name: "Undo payment" }).click();
+  await expect(preview.locator("output:visible")).toHaveText("₱18,500.00");
+  await page.getByRole("tab", { name: "Folio" }).click();
+  await expect(preview.locator("output:visible")).toHaveText("15 min");
+  await page.getByRole("button", { name: "Copy theme CSS" }).click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain('data-tact-density="compact"');
+  expect(text).toContain('.journal[data-tact-theme="dark"]');
+  expect(text).toContain("--tact-color-action-primary-background: #ffffff");
+  // Verify the exported rule works outside the showcase wrapper, including its canvas.
+  await page.addStyleTag({ content: text });
+  const colors = await preview.evaluate((sample) => {
+    const section = document.createElement("section");
+    section.className = "journal";
+    section.dataset.tactTheme = "dark";
+    section.dataset.tactDensity = "compact";
+    document.body.append(section);
+    function appearance(element: Element) {
+      const style = getComputedStyle(element);
+      return [
+        style.color,
+        style.backgroundColor,
+        style.colorScheme,
+        style.getPropertyValue("--tact-control-height"),
+        style.getPropertyValue("--tact-radius-md"),
+      ];
+    }
+    const values = [appearance(sample), appearance(section)];
+    section.remove();
+    return values;
+  });
+  expect(colors[1]).toEqual(colors[0]);
+  await page.getByRole("button", { name: "Reset theme" }).click();
+  await expect(preview).toHaveAttribute("data-tact-theme", "light");
+  await expect(preview).toHaveAttribute("data-tact-density", "comfortable");
+});
+
+test("motion gallery compares gesture and transition with reduced motion", async ({ page }) => {
+  await page.goto("/docs/motion");
+  const marker = page.locator(".sample-track span");
+  const ribbon = page.locator(".guide-preview [aria-hidden=true] > span[style*='left']");
+  await expect(marker).toHaveCSS("transition-duration", "0.28s");
+  await expect(ribbon).toHaveCSS("transition-duration", "0.5s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Move right" }).click();
+  await expect(marker).toHaveCSS("transition-duration", "0s");
+  await expect(ribbon).toHaveCSS("transition-duration", "0s");
+  await expect(page.getByRole("button", { name: "Move left" })).toBeVisible();
+});
+
+test("machine-readable guides, exports, examples and tokens match the shipped reference", async ({
+  request,
+}) => {
+  const response = await request.get("/tact-ui.json");
+  expect(response.ok()).toBe(true);
+  const catalog = await response.json();
+  const index = await (await request.get("/llms.txt")).text();
+  expect(catalog.version).toBe(pkg.version);
+  expect(catalog.tokens).toEqual(tokens);
+  expect(catalog.guidelines).toBe(readFileSync("DESIGN.md", "utf8"));
+  expect(catalog.components).toHaveLength(allComponents.length);
+  expect(catalog.icons).toHaveLength(54);
+  expect(catalog.icons).toEqual(
+    expect.arrayContaining(["FolderIcon", "SidebarIcon", "LayoutGridIcon", "LayoutListIcon"]),
+  );
+  expect(catalog.icons).toContain("AlertTriangleIcon");
+  for (const item of catalog.components) {
+    expect(allComponents).toContain(item.name);
+    expect(item.example).toContain(`function ${item.name}Example()`);
+    expect(item.props.length).toBeGreaterThan(0);
+    expect(item.exports.length).toBeGreaterThan(0);
+    expect(index).toContain(`[${item.name}](${item.href})`);
+  }
+});

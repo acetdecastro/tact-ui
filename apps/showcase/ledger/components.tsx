@@ -1,4 +1,13 @@
-import { Button, Dialog, Field, Metric, PlusIcon, Status, TextInput } from "@tact-ui/react";
+import {
+  Autocomplete,
+  Button,
+  Dialog,
+  Field,
+  Metric,
+  PlusIcon,
+  Status,
+  TextInput,
+} from "@tact-ui/react";
 import { useState } from "react";
 import {
   type Invoice,
@@ -138,13 +147,8 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
         }}
       >
         <Field label="Customer" error={errors.customer}>
-          <TextInput name="customer" list="ledger-customers" maxLength={100} required />
+          <Autocomplete name="customer" items={suggestions} maxLength={100} required />
         </Field>
-        <datalist id="ledger-customers">
-          {suggestions.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
         <Field label="Amount (₱)" error={errors.amount}>
           <TextInput name="amount" inputMode="decimal" placeholder="0.00" required />
         </Field>

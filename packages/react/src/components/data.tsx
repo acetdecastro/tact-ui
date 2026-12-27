@@ -61,3 +61,5 @@ export function Skeleton({ width, height, style, className, ...props }: Skeleton
     />
   );
 }
+
+export * from "./table.js";

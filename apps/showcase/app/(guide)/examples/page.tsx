@@ -4,7 +4,7 @@ export default function Page() {
   return (
     <main id="main" className="guide-home guide-example-index">
       <h1>Examples</h1>
-      <p>See the same components in a reading app and an invoice workspace.</p>
+      <p>See how the same components support reading, invoicing and project management.</p>
       <Examples />
     </main>
   );

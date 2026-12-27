@@ -95,6 +95,12 @@ test("drift checks are deterministic and leave edits untouched", (t) => {
   assert.equal(readFileSync(output, "utf8"), "edited");
   assert.equal(run().status, 0);
   assert.equal(readFileSync(output, "utf8"), read("tokens.css"));
+  // Both "space.4" and "space4" would generate the Swift constant space4.
+  const conflicting = { ...source, space4: { $type: "dimension", $value: "{space.4}" } };
+  writeFileSync(join(cwd, "tokens.json"), JSON.stringify(conflicting));
+  const duplicate = run();
+  assert.equal(duplicate.status, 1);
+  assert.match(duplicate.stderr, /Duplicate Swift name: space4/);
 });
 
 test("all resolved values match the distributed JSON and JavaScript", () => {

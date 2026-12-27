@@ -133,5 +133,174 @@ test.describe("on a narrow touch screen", () => {
     await button(page, "Actions for INV-1049").tap();
     await page.getByRole("menuitem", { name: "View details" }).tap();
     await expect(page.getByRole("dialog")).toContainText("₱99,999,999.99");
+    await button(page, "Close").tap();
+    await button(page, "Actions for INV-1049").tap();
+    await page.getByRole("menuitem", { name: "Mark as paid" }).tap();
+    await expect(page.getByRole("status")).toContainText("₱99,999,999.99");
+    await expect(button(page, "Undo")).toBeInViewport();
+    await link(page, "Overview").tap();
+    await expect(page.locator(".ledger-plot > div").first()).toHaveText("102M");
+    await expect(page.locator(".ledger-payments dl")).toContainText("₱100,125,999.99");
+    await link(page, "Invoices").tap();
+    await expect(button(page, "INV-1049")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+      true,
+    );
+    await button(page, "Undo").tap();
+    await expect(page.getByRole("row").filter({ hasText: customer })).toContainText("Pending");
   });
+});
+
+test("settling a filtered overdue invoice updates totals, keeps Undo reachable and restores focus", async ({
+  page,
+}) => {
+  await page.goto(invoices);
+  await select(page, "Status", "Overdue");
+  const actions = button(page, "Actions for INV-1046");
+  await actions.press("Enter");
+  const pay = page.getByRole("menuitem", { name: "Mark as paid" });
+  await pay.press("Enter");
+  await expect(actions).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "No matching invoices" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "INV-1046 marked as paid" })).toContainText(
+    "₱12,000.00",
+  );
+  const totals = page.getByRole("region", { name: "January 2027 totals" });
+  await expect(totals).toContainText("₱138,000.00");
+  await expect(totals).toContainText("₱72,500.00");
+  await expect(totals).toContainText("Overdue₱0.00");
+  await expect(button(page, "Undo")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(actions).toBeFocused();
+  await expect(totals).toContainText("₱126,000.00");
+  await expect(totals).toContainText("₱84,500.00");
+  await expect(totals).toContainText("Overdue₱12,000.00");
+  await expect(page.getByRole("table")).toContainText("Overdue");
+});
+
+test("a payment survives reload and updates exports, charts, details, and the payment drilldown", async ({
+  page,
+}) => {
+  await page.goto(invoices);
+  const action = button(page, "Actions for INV-1046");
+  await action.click();
+  await page.getByRole("menuitem", { name: "Mark as paid" }).click();
+  await expect(button(page, "Undo")).toBeVisible();
+  await page.reload();
+  const row = page.getByRole("row").filter({ hasText: "INV-1046" });
+  await expect(row).toContainText("Paid");
+  await action.click();
+  await expect(page.getByRole("menuitem", { name: "Mark as paid" })).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Download CSV" }).click();
+  const file = await download;
+  expect(await readFile(await file.path(), "utf8")).toContain(
+    'INV-1046,"Makati Press",2027-01-24,2027-01-29,Paid,12000.00,2027-01-30',
+  );
+  await button(page, "INV-1046").click();
+  await expect(page.getByRole("dialog")).toContainText("Paid onJan 30, 2027");
+  await page.keyboard.press("Escape");
+  await link(page, "Overview").click();
+  await expect(page.getByRole("listitem").first()).toContainText("INV-1046");
+  await expect(page.locator(".ledger-payments dl")).toContainText("₱138,000.00");
+  await expect(page.locator(".ledger-breakdown dl")).toContainText("Paid13Pending6Overdue0");
+  await link(page, "View all").click();
+  await expect(page.getByRole("navigation", { name: "Pagination" })).toContainText("of 13 invoices");
+  await expect(row).toContainText("Paid");
+  await button(page, "Undo").click();
+  await expect(row).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Invoices" })).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole("navigation", { name: "Pagination" })).toContainText("of 12 invoices");
+});
+
+test("search clear and repeated sorts keep their keyboard targets", async ({ page }) => {
+  await page.goto(invoices);
+  const input = page.getByRole("searchbox");
+  await input.fill("Makati");
+  await expect(page.getByRole("row")).toHaveCount(3);
+  await button(page, "Clear search").click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  const amount = button(page, "Amount");
+  await amount.press("Space");
+  await expect(page.getByRole("columnheader", { name: "Amount" })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+  await page.keyboard.press("Space");
+  await expect(page.locator("th[aria-sort]")).toHaveCount(1);
+  await expect(page.getByRole("columnheader", { name: "Amount" })).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
+  await expect(amount).toBeFocused();
+});
+
+test("paying the last filtered row clamps pagination until Undo restores its page", async ({ page }) => {
+  await page.goto(invoices);
+  await button(page, "New invoice").click();
+  await page.getByLabel("Customer", { exact: true }).fill("Forma");
+  await page.getByRole("option", { name: "Forma Studio" }).click();
+  await page.getByLabel("Amount (₱)").fill("1.01");
+  await button(page, "Create invoice").click();
+  await select(page, "Status", "Pending");
+  await button(page, "Next page").click();
+  const pagination = page.getByRole("navigation", { name: "Pagination" });
+  await expect(pagination).toContainText("7–7 of 7 invoices");
+  const action = button(page, "Actions for INV-1032");
+  await action.click();
+  await page.getByRole("menuitem", { name: "Mark as paid" }).click();
+  await expect(pagination).toContainText("1–6 of 6 invoices");
+  await expect(action).toHaveCount(0);
+  await button(page, "Undo").click();
+  await expect(pagination).toContainText("7–7 of 7 invoices");
+  await expect(action).toBeFocused();
+});
+
+test("table guide exposes horizontal keyboard scrolling only when the table overflows", async ({
+  page,
+}) => {
+  await page.goto("/components/table");
+  const region = page.getByRole("region", { name: "Payment history" });
+  const table = region.getByRole("table");
+  await expect(table).toBeVisible();
+  await expect(region).not.toHaveAttribute("tabindex", "0");
+  await table.evaluate((element) => {
+    element.style.minWidth = "200vw";
+  });
+  await expect(region).toHaveAttribute("tabindex", "0");
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await table.evaluate((element) => {
+    element.style.minWidth = "";
+  });
+  await expect(region).not.toHaveAttribute("tabindex", "0");
+  await region.getByRole("button", { name: "Paid" }).press("Enter");
+  await expect(region.getByRole("columnheader", { name: "Paid" })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
+  await expect(region.getByRole("row").nth(1)).toContainText("Northline");
+});
+
+test("unavailable session storage keeps payments and Undo usable while navigating", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get() {
+        throw new DOMException("Storage unavailable", "SecurityError");
+      },
+    });
+  });
+  await page.goto(invoices);
+  await button(page, "Actions for INV-1047").click();
+  await page.getByRole("menuitem", { name: "Mark as paid" }).click();
+  await expect(page.getByText(/Storage is unavailable/)).toBeVisible();
+  await link(page, "Overview").click();
+  await expect(page.getByRole("listitem").first()).toContainText("INV-1047");
+  await button(page, "Undo").click();
+  await expect(page.getByRole("listitem").first()).toContainText("INV-1048");
+  await page.reload();
+  await expect(button(page, "Undo")).toHaveCount(0);
 });

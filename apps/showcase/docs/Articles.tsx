@@ -1,10 +1,13 @@
-import Link from "next/link";
 import { Heading, Metric, Stack, Status, Text } from "@tact-ui/react";
 import { tokens } from "@tact-ui/tokens";
+import Link from "next/link";
+import { Customizer } from "./Customizer";
+import { IconDirectory, TokenDirectory } from "./Directory";
 import { FirstComponent } from "./First";
-import { Install, exampleCode } from "./Intro";
+import { Install } from "./Intro";
+import { Icons, Motion, ScrollbarSample } from "./Playgrounds";
 import { Code } from "./Shared";
-import { Icons, Themes, Motion, ScrollbarSample } from "./Playgrounds";
+import { installCode, layoutCode } from "./snippets";
 
 function Scale({ prefix }: { prefix: string }) {
   return (
@@ -86,7 +89,7 @@ const pages: Record<string, [string, React.ReactNode]> = {
         Open the local site at port 3000. For a separate app, follow{" "}
         <Link href="/docs/installation">Installation</Link> first.
       </p>
-      <h2 id="stateful-action" className="scroll-mt-24">
+      <h2 id="stateful-action" tabIndex={-1} className="scroll-mt-24">
         Try a stateful action
       </h2>
       <FirstComponent />
@@ -97,30 +100,31 @@ const pages: Record<string, [string, React.ReactNode]> = {
       </p>
       <h2>Explore by task</h2>
       <p>
-        Follow the reading goal in <Link href="/examples/reader">Folio</Link> or use the filters in{" "}
-        <Link href="/examples/invoices">Ledger</Link>. Find the underlying controls in the{" "}
+        Track a reading goal in <Link href="/examples/reader">Folio</Link>, filter invoices in{" "}
+        <Link href="/examples/invoices">Ledger</Link> or finish a project in{" "}
+        <Link href="/examples/relay">Relay</Link>. Find the underlying controls in the{" "}
         <Link href="/components">component gallery</Link>.
       </p>
     </>,
   ],
   Installation: [
-    "Use the local tarballs in a React 19 project. These packages are unpublished.",
+    "Install the release bundle in a React 19 project with Node 24 and npm 11. The packages are unpublished.",
     <>
       <Install />
-      <Code>{exampleCode}</Code>
+      <h2>Reference files</h2>
+      <p>
+        The <a href="/llms.txt">plain-text index</a> lists every component guide. The{" "}
+        <a href="/tact-ui.json">JSON reference</a> includes props, runnable examples, tokens, icons and
+        design rules.
+      </p>
+      <h2>First screen</h2>
+      <Code>{installCode}</Code>
       <h2>Next.js App Router</h2>
       <p>
         Move the stylesheet imports into <code>app/layout.tsx</code>. Keep the metric on the server and
         pass event handlers from a client component.
       </p>
-      <Code>{`import "@tact-ui/react/fonts.css";
-import "@tact-ui/react/styles.css";
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en">
-    <body>{children}</body>
-  </html>;
-}`}</Code>
+      <Code>{layoutCode}</Code>
       <p>
         To use Sunghyun Sans throughout the page, set{" "}
         <code>html &#123; font-family: var(--tact-font-sans); &#125;</code> in your app CSS. To keep your
@@ -161,7 +165,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </>,
   ],
   "Design tokens": [
-    "Shared values begin in packages/tokens/tokens.json. The same definitions drive web styles and the Swift fixture.",
+    "Shared values begin in packages/tokens/tokens.json. The same definitions drive web styles and SwiftUI.",
     <>
       <h2>Follow a role</h2>
       <p>
@@ -190,6 +194,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         Start with <Link href="/docs/colors">colors</Link>, <Link href="/docs/typography">type</Link> and{" "}
         <Link href="/docs/spacing">spacing</Link>.
       </p>
+      <TokenDirectory />
     </>,
   ],
   Colors: [
@@ -260,8 +265,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <Motion />
       <Scale prefix="duration" />
       <p>
-        The sample uses the transition duration. Reserve the longer gesture for physical objects such as
-        Folio’s ribbon. The web adapter resolves durations to zero when reduced motion is on.
+        Move the marker and Folio’s ribbon together. The marker uses the transition duration. The ribbon
+        takes the longer gesture duration. The web adapter resolves durations to zero when reduced motion
+        is on.
       </p>
       <Code>
         {".marker { transition: left var(--tact-duration-transition) var(--tact-ease-standard); }"}
@@ -270,7 +276,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   ],
   Iconography: [
     "Kubai Icons come in three styles. The default is a static 20-unit line with a 1.75 stroke.",
-    <Icons key="icons" />,
+    <>
+      <Icons />
+      <IconDirectory />
+    </>,
   ],
   "Layout patterns": [
     "Compose a few reusable parts around the task. Let the content decide the width.",
@@ -297,16 +306,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   <Heading level={1} size="title">Invoices</Heading>
   <Button onClick={createInvoice}>New invoice</Button>
 </Inline>`}</Code>
+      <h2>Group one task</h2>
+      <p>
+        In <Link href="/examples/relay">Relay</Link>, the featured task shares a{" "}
+        <Link href="/components/card">Card</Link> with its project progress and completion button. The
+        daily queue stays outside the outline so you can scan the other tasks.
+      </p>
       <h2>Responsive tables</h2>
       <p>
         In <Link href="/examples/invoices">Ledger</Link> a single filtered list drives the table and the
         phone layout. Both show the customer, dates, amount and status. Sort first, then paginate. Reset
         the page on each filter change.
       </p>
-      <h2 id="scrollbars">Scrollbars</h2>
+      <h2 id="scrollbars" tabIndex={-1}>
+        Scrollbars
+      </h2>
       <p>
-        Scroll the list or hover directly over its scrollbar to reveal the thumb. When scrolling stops,
-        the thumb fades out even if the pointer stays over a link.
+        The page scrollbar stays visible on desktop. Scroll the list below or hover directly over its
+        scrollbar to reveal its thumb. It fades out when idle, even with the pointer over a link.
       </p>
       <ScrollbarSample />
       <Code>{`import { scrollbarRef } from "@tact-ui/react";
@@ -330,7 +347,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   Theming: [
     "Set the appearance for the whole document or a single subtree. Density is independent.",
     <>
-      <Themes />
+      <Customizer />
       <Code>{`<section data-tact-theme="dark" data-tact-density="compact">
   <Metric label="Outstanding" value="₱84,500.00" />
 </section>`}</Code>

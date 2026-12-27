@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 // Chromium normally hides scrollbars in headless mode, including their drag targets.
 test.use({
@@ -79,7 +79,14 @@ for (const colorScheme of ["light", "dark"] as const) {
     await rail.hover();
     await expect(rail).toHaveCSS(opacity, "0");
     await action.click();
-    await expect(page.getByRole("option", { name: "Button", exact: true })).toBeFocused();
+    const selected = page.getByRole("option", { name: "Button", exact: true });
+    await expect(selected).toBeFocused();
+    // The browser scrolls the selected item into view on open. Let its scroll
+    // event reach the thumb before checking for the idle state.
+    await expect(selected).toBeInViewport({ ratio: 1 });
+    await menu.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
     await expect(rail).toHaveCSS(opacity, "0");
     await expect(menu).toHaveCSS(opacity, "0");
     expect(await thumb(menu)).toEqual(resting);
@@ -136,6 +143,44 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
+for (const width of [1200, 320]) {
+  test(`Relay keeps the toast aligned through dialog exit and reopening at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 805 });
+    await page.goto("/examples/relay?view=projects");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    const viewport = page.locator(".tact-toast-viewport");
+    const toast = viewport.locator(".tact-toast");
+    const backdrop = page.locator(".tact-backdrop");
+    const edit = page.getByRole("button", { name: "Edit Website launch" });
+    const edges = (area: Locator) =>
+      area.evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return [left, right];
+      });
+    const original = await edges(viewport);
+    expect(await page.evaluate(() => document.documentElement.clientWidth)).toBeLessThan(width);
+
+    await edit.click();
+    await page.getByLabel("Description (optional)").fill("Publish the studio website.");
+    expect(await edges(viewport)).toEqual(original);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(backdrop).toHaveCount(0);
+    await expect(toast).toContainText("Project updated.");
+    await toast.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+    expect(await edges(toast)).toEqual(original);
+
+    await edit.click();
+    await expect(backdrop).toHaveCSS("opacity", "1");
+    expect(await edges(toast)).toEqual(original);
+    await page.keyboard.press("Escape");
+    await expect(backdrop).toHaveCount(0);
+    expect(await edges(viewport)).toEqual(original);
+    expect(await edges(toast)).toEqual(original);
+  });
+}
+
 test("a dialog opened from a menu covers the inherited gutter and preserves scroll", async ({
   page,
 }) => {
@@ -160,27 +205,35 @@ test("a dialog opened from a menu covers the inherited gutter and preserves scro
   expect(await action.boundingBox()).toEqual(position);
 });
 
-test("the viewport responds to the track and scrolling, not the adjacent content", async ({ page }) => {
+test("the viewport thumb stays visible at rest while the sidebar fades independently", async ({
+  page,
+}) => {
   await page.goto("/components");
+  await page.evaluate(() => document.fonts.ready);
   const root = page.locator("html");
   const nav = page.getByRole("navigation", { name: "Component index" });
-  const grip = () => page.screenshot({ clip: { x: 1192, y: 250, width: 4, height: 4 } });
+  const sample = (y: number) => page.screenshot({ clip: { x: 1192, y, width: 4, height: 4 } });
   await page.mouse.move(690, 123);
-  await expect(root).toHaveCSS(opacity, "0");
-  const idle = await grip();
-  await page.mouse.move(1182, 250);
-  await expect(root).toHaveCSS(opacity, "0");
-  await page.mouse.move(1194, 620);
   await expect(root).toHaveCSS(opacity, "1");
-  expect(await grip()).not.toEqual(idle);
+  const idle = await sample(20);
+  const track = await sample(785);
+  expect(idle).not.toEqual(track);
+  await page.mouse.move(1194, 20);
+  expect(await sample(20)).not.toEqual(idle);
   await page.mouse.move(690, 123);
-  await expect(root).toHaveCSS(opacity, "0");
-  expect(await grip()).toEqual(idle);
-  await page.mouse.wheel(0, 100);
-  await expect(root).toHaveCSS(opacity, "1");
+  expect(await sample(20)).toEqual(idle);
+
+  await page.keyboard.press("End");
+  await expect.poll(() => offset(root)).toBeGreaterThan(0);
   await expect(nav).toHaveCSS(opacity, "0");
-  await expect(root).toHaveCSS(opacity, "0");
-  expect(await grip()).toEqual(idle);
+  // Let a nested scrollbar complete its idle fade, then compare the painted
+  // viewport thumb at its new position with its original resting color.
+  await nav.evaluate((el) => el.scrollBy(0, 150));
+  await expect(nav).toHaveCSS(opacity, "1");
+  await expect(nav).toHaveCSS(opacity, "0");
+  await expect(root).toHaveCSS(opacity, "1");
+  expect(await sample(20)).toEqual(track);
+  expect(await sample(785)).toEqual(idle);
 });
 
 test("scrolling without hover reveals the region and reduced motion skips the fade", async ({

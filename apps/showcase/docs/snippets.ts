@@ -1,0 +1,65 @@
+// Source strings shared by the live guides and standalone TypeScript checks.
+export const installCode = `import "@tact-ui/react/fonts.css";
+import "@tact-ui/react/styles.css";
+import { Button, Metric, Stack } from "@tact-ui/react";
+
+export default function Example() {
+  return (
+    <Stack gap="lg">
+      <Metric label="Total revenue" value="₱126,000.00" />
+      <Button>New invoice</Button>
+    </Stack>
+  );
+}`;
+
+export const layoutCode = `import "@tact-ui/react/fonts.css";
+import "@tact-ui/react/styles.css";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en">
+    <body>{children}</body>
+  </html>;
+}`;
+
+export const lockCode = (
+  size: number,
+  stroke: number,
+) => `import { LockIcon, DuotoneLockIcon, LayeredLockIcon } from "@tact-ui/react";
+
+export function Locks() {
+  return (
+    <>
+      <LockIcon size={${size}} strokeWidth={${stroke}} title="Locked" />
+      <DuotoneLockIcon size={${size}} title="Locked" />
+      <LayeredLockIcon size={${size}} title="Locked" />
+    </>
+  );
+}`;
+
+export const downloadCode = (motion: boolean) => `import { Button, DownloadIcon } from "@tact-ui/react";
+
+export function Download({ save }: { save: () => void }) {
+  return (
+    <Button data-kubai-trigger onClick={save}>
+      <DownloadIcon${motion ? " motion" : ""} /> Download example
+    </Button>
+  );
+}`;
+
+export const copyCode = `import { CheckIcon, CopyIcon, IconButton, Inline } from "@tact-ui/react";
+
+export function CopyImport({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
+  return (
+    <Inline>
+      <IconButton
+        variant="secondary"
+        aria-label="Copy icon import"
+        onClick={onCopy}
+        alternate={{ when: copied, content: <CheckIcon /> }}
+      >
+        <CopyIcon />
+      </IconButton>
+      <span role="status">{copied ? "Import copied" : "Copy icon import"}</span>
+    </Inline>
+  );
+}`;

@@ -27,7 +27,7 @@ export function useCopy(text: string) {
   return { copy, copied: success === true, failed: success === false };
 }
 
-export function Code({ children }: { children: string }) {
+export function Code({ children, label = "Copy code" }: { children: string; label?: string }) {
   const { copy, copied, failed } = useCopy(children);
   return (
     <div className="guide-code">
@@ -36,7 +36,7 @@ export function Code({ children }: { children: string }) {
       </pre>
       <IconButton
         size="sm"
-        aria-label="Copy code"
+        aria-label={label}
         onClick={copy}
         alternate={{ when: copied, content: <CheckIcon size={16} /> }}
       >

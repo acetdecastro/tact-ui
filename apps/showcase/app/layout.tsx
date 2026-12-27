@@ -1,7 +1,6 @@
 import "@tact-ui/react/fonts.css";
 import "./globals.css";
 import "@tact-ui/react/styles.css";
-import { PageScrollbar } from "../components/PageScrollbar";
 export const metadata = {
   title: { default: "tact-ui", template: "%s · tact-ui" },
   description: "A design system for independent products.",
@@ -14,7 +13,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <script>{appearance}</script>
       </head>
       <body>
-        <PageScrollbar />
         <a className="skip-main" href="#main">
           Skip to content
         </a>

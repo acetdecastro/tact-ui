@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { allComponents, links } from "../apps/showcase/docs/routes.ts";
+import {
+  installCode,
+  layoutCode,
+  copyCode,
+  lockCode,
+  downloadCode,
+} from "../apps/showcase/docs/snippets.ts";
+import { exampleCode } from "../apps/showcase/docs/source.ts";
+
+const root = resolve(import.meta.dirname, "..");
+const dir = mkdtempSync(join(root, ".check-guides-"));
+try {
+  const app = join(root, "apps/showcase");
+  process.chdir(app);
+  assert.equal(new Set(links.map(({ href }) => href)).size, links.length, "Duplicate guide path");
+  const examples = await Promise.all(allComponents.map(async (name) => [name, await exampleCode(name)]));
+  examples.push(
+    ["SaveBook", readFileSync("docs/SaveBook.tsx", "utf8")],
+    ["Install", installCode],
+    ["RootLayout", layoutCode],
+    ["CopyIcon", copyCode],
+    ["SizedIcons", lockCode(32, 1.75)],
+    ["AnimatedIcon", downloadCode(true)],
+    ["StaticIcon", downloadCode(false)],
+  );
+  writeFileSync(join(dir, "css.d.ts"), 'declare module "*.css";');
+  for (const [name, source] of examples) writeFileSync(join(dir, `${name}.tsx`), source);
+  writeFileSync(
+    join(dir, "tsconfig.json"),
+    JSON.stringify({
+      extends: "../tsconfig.json",
+      compilerOptions: { noEmit: true, noUnusedLocals: true },
+      include: ["*.tsx", "css.d.ts", "../tests/public-api.ts"],
+    }),
+  );
+  execFileSync(join(root, "node_modules/.bin/tsc"), ["-p", dir], { stdio: "inherit" });
+  console.log(`Checked ${examples.length} standalone examples and the public API.`);
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}

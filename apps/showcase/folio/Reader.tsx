@@ -1,15 +1,20 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
+  AlertDialog,
   ArrowUpRightIcon,
+  Autocomplete,
   Button,
   CalendarIcon,
   Dialog,
+  EmptyState,
   Field,
   HistoryIcon,
   IconButton,
   LayeredBookIcon,
+  Notice,
+  NumberField,
   PlusIcon,
   SettingsIcon,
   TextInput,
@@ -18,37 +23,21 @@ import {
 import { Appearance } from "../components/Appearance";
 import { Book } from "./Book";
 import { Brand } from "./Brand";
-
-const books = [
-  { title: "The Creative Act", author: "Rick Rubin", cover: "creative" },
-  { title: "Norwegian Wood", author: "Haruki Murakami", cover: "wood" },
-  { title: "The Design of Everyday Things", author: "Don Norman", cover: "design" },
-];
-type Session = {
-  id: number;
-  title: string;
-  author: string;
-  cover?: string;
-  minutes: number;
-  time: string;
-  day: string;
-};
-const initial: Session[] = [
-  { ...books[0], id: 3, minutes: 14, time: "2:10 PM", day: "Today" },
-  { ...books[1], id: 2, minutes: 10, time: "8:30 AM", day: "Today" },
-  { ...books[2], id: 1, minutes: 22, time: "6:15 PM", day: "Yesterday" },
-];
+import { type Session, books, initial, minuteError, readingStorageKey, useReading } from "./reading";
 const nav = [
   ["Today", CalendarIcon],
   ["History", HistoryIcon],
 ] as const;
-function minuteError(value: number) {
-  return Number.isInteger(value) && value > 0 && value <= 1440
-    ? ""
-    : "Enter a whole number from 1 to 1,440.";
-}
 
-function Settings({ goal, save }: { goal: number; save: (value: number) => void }) {
+function Settings({
+  goal,
+  save,
+  reset,
+}: {
+  goal: number;
+  save: (value: number) => void;
+  reset: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -82,25 +71,55 @@ function Settings({ goal, save }: { goal: number; save: (value: number) => void 
         }}
       >
         <Field label="Daily goal in minutes" error={error}>
-          <TextInput name="goal" type="number" min={1} max={1440} defaultValue={goal} required />
+          <NumberField
+            name="goal"
+            min={1}
+            max={1440}
+            allowOutOfRange
+            inputMode="numeric"
+            defaultValue={goal}
+            required
+          />
         </Field>
         <Button type="submit">Save goal</Button>
       </form>
+      <AlertDialog
+        title="Reset reading data?"
+        description="Replace this device’s reading history with three sample sessions and reset the daily goal to 30 minutes. This cannot be undone."
+        trigger={<Button variant="ghost">Reset reading data</Button>}
+        confirmLabel="Reset"
+        destructive
+        onConfirm={() => {
+          reset();
+          setOpen(false);
+        }}
+      />
     </Dialog>
   );
 }
 
-function LogReading({ save }: { save: (session: Omit<Session, "id" | "time" | "day">) => void }) {
+function LogReading({
+  sessions,
+  save,
+}: {
+  sessions: Session[];
+  save: (session: Omit<Session, "id" | "time" | "day">) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState(books[0].title);
   const [error, setError] = useState({ title: "", minutes: "" });
   const known = books.find((b) => b.title === title.trim());
+  const previous = sessions.find((session) => session.title === title.trim());
+  const titles = Array.from(new Set([...books, ...sessions].map((book) => book.title)));
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) setError({ title: "", minutes: "" });
+        if (next) {
+          setTitle(sessions[0]?.title ?? books[0].title);
+          setError({ title: "", minutes: "" });
+        }
       }}
       title="Log reading"
       trigger={
@@ -135,9 +154,9 @@ function LogReading({ save }: { save: (session: Omit<Session, "id" | "time" | "d
         }}
       >
         <Field label="Book title" error={error.title}>
-          <TextInput
+          <Autocomplete
             name="book"
-            list="reading-books"
+            items={titles}
             required
             value={title}
             onValueChange={setTitle}
@@ -145,20 +164,20 @@ function LogReading({ save }: { save: (session: Omit<Session, "id" | "time" | "d
             onFocus={(event) => event.currentTarget.select()}
           />
         </Field>
-        <datalist id="reading-books">
-          {books.map((book) => (
-            <option value={book.title} key={book.title} />
-          ))}
-        </datalist>
         {!known && (
           <Field label="Author (optional)">
-            <TextInput name="author" maxLength={100} />
+            <TextInput
+              key={previous?.title}
+              name="author"
+              defaultValue={previous?.author}
+              maxLength={100}
+            />
           </Field>
         )}
         <Field label="Minutes" error={error.minutes}>
-          <TextInput
-            type="number"
+          <NumberField
             name="minutes"
+            allowOutOfRange
             min={1}
             max={1440}
             inputMode="numeric"
@@ -176,14 +195,21 @@ export function Reader() {
   const [view, setView] = useState<"Today" | "History">("Today");
   const undo = useRef<HTMLButtonElement>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
-  const [sessions, setSessions] = useState(initial);
-  const [goal, setGoal] = useState(30);
+  const [{ sessions, goal }, saveReading, temporary] = useReading();
   const [change, setChange] = useState<{ message: string; before: Session[] } | null>(null);
+  // A local Undo must never replace a newer history saved in another tab.
+  useEffect(() => {
+    function clearUndo(event: StorageEvent) {
+      if (event.key === null || event.key === readingStorageKey) setChange(null);
+    }
+    window.addEventListener("storage", clearUndo);
+    return () => window.removeEventListener("storage", clearUndo);
+  }, []);
   const total = sessions.reduce((sum, entry) => (entry.day === "Today" ? sum + entry.minutes : sum), 0);
   const today = view === "Today";
   function update(next: Session[], message: string) {
     setChange({ message, before: sessions });
-    setSessions(next);
+    saveReading({ sessions: next, goal });
   }
   return (
     <>
@@ -203,7 +229,15 @@ export function Reader() {
           ))}
         </nav>
         <div className="flex items-center gap-4 justify-end">
-          <Settings goal={goal} save={setGoal} />
+          <Settings
+            goal={goal}
+            save={(goal) => saveReading({ sessions, goal })}
+            reset={() => {
+              saveReading(initial);
+              setChange(null);
+              setView("Today");
+            }}
+          />
           <span className="reader-avatar">AD</span>
         </div>
       </header>
@@ -225,8 +259,9 @@ export function Reader() {
               <Book progress={total / goal} />
             </div>
             <LogReading
+              sessions={sessions}
               save={(entry) => {
-                const id = (sessions[0]?.id ?? 0) + 1;
+                const id = sessions.reduce((max, session) => Math.max(max, session.id), 0) + 1;
                 const clock = new Date(Date.UTC(2027, 0, 4, 14, 10 + id));
                 update(
                   [
@@ -265,32 +300,39 @@ export function Reader() {
               </h1>
             )}
           </div>
-          <div role="status">
-            {change && (
-              <div className="reader-notice">
-                {change.message}
+          <Notice
+            className="reader-notice"
+            message={change?.message}
+            action={
+              change && (
                 <Button
                   ref={undo}
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    setSessions(change.before);
+                    saveReading({ sessions: change.before, goal });
                     setChange(null);
                     listTitle.current?.focus();
                   }}
                 >
                   Undo
                 </Button>
-              </div>
-            )}
-          </div>
+              )
+            }
+          />
+          {temporary && (
+            <p className="tact-description">
+              Storage is unavailable. Changes only last until you reload.
+            </p>
+          )}
           {!sessions.length && (
-            <div className="reader-empty">
-              <LayeredBookIcon size={64} />
-              <h2>No reading sessions</h2>
-              <p>Log a session to start your history.</p>
+            <EmptyState
+              icon={<LayeredBookIcon size={64} />}
+              title="No reading sessions"
+              description="Log a session to start your history."
+            >
               {!today && <Button onClick={() => setView("Today")}>Back to Today</Button>}
-            </div>
+            </EmptyState>
           )}
           <ul>
             {sessions.slice(0, today ? 3 : undefined).map((entry) => (

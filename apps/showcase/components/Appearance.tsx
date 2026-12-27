@@ -1,12 +1,13 @@
 "use client";
-import { useSyncExternalStore } from "react";
-import { Button, SunIcon, MoonIcon, MonitorIcon } from "@tact-ui/react";
+import { useId, useSyncExternalStore } from "react";
+import { SegmentedControl, SunIcon, MoonIcon, MonitorIcon } from "@tact-ui/react";
 
 function subscribe(update: () => void) {
   window.addEventListener("appearance", update);
   return () => window.removeEventListener("appearance", update);
 }
-function choose(value: string) {
+
+export function chooseTheme(value: string) {
   document.documentElement.dataset.tactTheme = value;
   try {
     localStorage.setItem("tact-theme", value);
@@ -15,7 +16,15 @@ function choose(value: string) {
   }
   window.dispatchEvent(new Event("appearance"));
 }
+
+const options = [
+  { label: "System", value: "system", icon: <MonitorIcon size={16} /> },
+  { label: "Light", value: "light", icon: <SunIcon size={16} /> },
+  { label: "Dark", value: "dark", icon: <MoonIcon size={16} /> },
+];
+
 export function Appearance() {
+  const label = useId();
   const theme = useSyncExternalStore(
     subscribe,
     () => document.documentElement.dataset.tactTheme || "system",
@@ -23,27 +32,14 @@ export function Appearance() {
   );
   return (
     <fieldset className="appearance">
-      <legend>Appearance</legend>
-      <div className="flex gap-1 flex-wrap">
-        {(
-          [
-            ["System", MonitorIcon],
-            ["Light", SunIcon],
-            ["Dark", MoonIcon],
-          ] as const
-        ).map(([name, Icon]) => (
-          <Button
-            key={name}
-            size="sm"
-            variant="ghost"
-            aria-pressed={theme === name.toLowerCase()}
-            onClick={() => choose(name.toLowerCase())}
-          >
-            <Icon size={16} />
-            {name}
-          </Button>
-        ))}
-      </div>
+      <legend id={label}>Appearance</legend>
+      <SegmentedControl
+        aria-labelledby={label}
+        size="sm"
+        options={options}
+        value={theme}
+        onValueChange={chooseTheme}
+      />
     </fieldset>
   );
 }

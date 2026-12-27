@@ -1,0 +1,41 @@
+.tact-table-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.tact-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tact-space-1);
+  min-height: var(--tact-control-height);
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+.tact-table-sort svg {
+  flex: none;
+}
+/* In reflowed tables, show the label when sort controls move outside the header. */
+.tact-table-sort-label {
+  display: none;
+}
+.tact-table-sort:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.tact-table-sort:focus-visible,
+.tact-table-container:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .tact-table-sort {
+    min-height: var(--tact-size-md);
+  }
+}

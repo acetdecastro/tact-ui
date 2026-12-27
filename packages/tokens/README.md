@@ -31,6 +31,10 @@ const ink = token("dark", "color.text.primary");
 
 JavaScript returns the resolved values for explicit appearances. Use CSS for live appearance, density, and product overrides. Read `@tact-ui/tokens/manifest.json` for typed records keyed by the same name. Each record supplies `type`, `unit`, `light` and `dark`. The exported `IconSize` type follows the numbered icon dimensions.
 
+## SwiftUI
+
+Add [generated/TactTokens.swift](./generated/TactTokens.swift) to the app target. Semantic pairs expose packed light and dark sRGB. In SwiftUI, read the current color scheme with `@Environment(\.colorScheme)` and call `TactTokens.colorTextPrimary.color(for: scheme)`. Dimensions use points and durations use seconds. Use `TactTokens.animationSelection` for selection changes, or `nil` when Reduce Motion is enabled. The adapter includes both density scales, text sizes, font data, radii, icon metrics and shadows. See the [native example and verification steps](../../docs/swiftui.md).
+
 ## Authoring conventions
 
 This project uses a subset of the [DTCG 2025.10 format](https://www.designtokens.org/tr/2025.10/format/). The transformer understands groups, inherited `$type`, `$description`, leaf `$value`, group `$root` values and whole-token aliases such as `{space.4}`. Write references from the document root, including `.$root` where applicable. Aliases must preserve types. The transformer does not process JSON Pointers, extensions, group inheritance or property-level references.

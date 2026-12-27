@@ -10,6 +10,12 @@ html {
   -webkit-font-smoothing: antialiased;
   color-scheme: light dark;
 }
+@media (pointer: fine) and (forced-colors: none) {
+  html {
+    /* Reserve the same space on short pages when navigating between views. */
+    overflow-y: scroll;
+  }
+}
 [data-tact-theme="light"] {
   color-scheme: light;
 }

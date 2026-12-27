@@ -4,7 +4,7 @@ test("search shortcut, component preview controls and clipboard", async ({ page,
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await page.getByRole("button", { name: /Search with Command/ }).click();
-  const field = page.getByRole("textbox", { name: "Search documentation" });
+  const field = page.getByRole("combobox", { name: "Search documentation" });
   await expect(field).toBeFocused();
   await field.fill("absent");
   await expect(page.getByText(/No matches/)).toBeVisible();

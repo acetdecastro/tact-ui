@@ -13,11 +13,23 @@ export const sections = {
   Guides: ["Layout patterns", "Theming", "Accessibility"],
 };
 export const groups = {
-  Layout: ["Container", "Stack", "Inline", "Divider"],
-  Information: ["Text", "Heading", "Metric", "ListRow", "Status"],
+  Layout: ["Container", "Stack", "Inline", "Divider", "Card", "Tabs"],
+  Information: ["Text", "Heading", "Metric", "ListRow", "Status", "Notice"],
   Actions: ["Button", "IconButton", "Link"],
-  Forms: ["Field", "Label", "TextInput", "Checkbox", "Select", "Switch"],
-  Overlays: ["Dialog", "Menu", "Tooltip"],
+  Forms: [
+    "Field",
+    "Label",
+    "TextInput",
+    "Textarea",
+    "NumberField",
+    "Checkbox",
+    "Select",
+    "Combobox",
+    "Autocomplete",
+    "SegmentedControl",
+    "Switch",
+  ],
+  Overlays: ["Dialog", "AlertDialog", "Drawer", "Menu", "Tooltip", "Toast"],
   Data: ["Table", "EmptyState", "Skeleton", "Pagination"],
 };
 export const examples = [
@@ -25,6 +37,7 @@ export const examples = [
   ["reader", "Folio", "Reading tracker"],
   ["dashboard", "Ledger", "Overview"],
   ["invoices", "Ledger", "Invoices"],
+  ["relay", "Relay", "Project management"],
 ];
 export const slug = (s: string) =>
   s

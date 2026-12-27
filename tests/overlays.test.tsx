@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import {
+  AlertDialog,
+  Button,
+  Dialog,
+  DialogClose,
+  Drawer,
+  Notice,
+  ToastProvider,
+  useToast,
+} from "@tact-ui/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { afterEach, expect, test, vi } from "vitest";
+
+afterEach(cleanup);
+
+test("a nested alert focuses Cancel, closes independently, and confirms only by explicit action", async () => {
+  const user = userEvent.setup();
+  const reset = vi.fn();
+  render(
+    <Dialog title="Settings" trigger={<Button>Preferences</Button>}>
+      <AlertDialog
+        trigger={<Button>Reset</Button>}
+        title="Reset preferences?"
+        description="Your saved books will stay available."
+        onConfirm={reset}
+        confirmLabel="Restore defaults"
+      />
+    </Dialog>,
+  );
+  const opener = screen.getByRole("button", { name: "Preferences" });
+  await user.click(opener);
+  const trigger = await screen.findByRole("button", { name: "Reset" });
+  await user.click(trigger);
+  await screen.findByRole("alertdialog", {
+    name: "Reset preferences?",
+    description: "Your saved books will stay available.",
+  });
+  const safe = screen.getByRole("button", { name: "Cancel" });
+  await waitFor(() => expect(document.activeElement).toBe(safe));
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+  expect(reset).not.toHaveBeenCalled();
+  await user.click(trigger);
+  await user.click(await screen.findByRole("button", { name: "Restore defaults" }));
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+  expect(reset).toHaveBeenCalledOnce();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(document.activeElement).toBe(opener));
+});
+
+test("the drawer shares scoped styles, forwards close refs and respects the final focus target", async () => {
+  const user = userEvent.setup();
+  const done = createRef<HTMLButtonElement>();
+  const next = createRef<HTMLButtonElement>();
+  const submit = vi.fn();
+  render(
+    <div data-tact-density="compact">
+      <Drawer title="Edit profile" side="left" trigger={<Button>Edit</Button>} finalFocus={next}>
+        <form onSubmit={submit}>
+          <DialogClose ref={done}>Done</DialogClose>
+        </form>
+      </Drawer>
+      <Button ref={next}>Next step</Button>
+    </div>,
+  );
+  await user.click(screen.getByRole("button", { name: "Edit" }));
+  const drawer = await screen.findByRole("dialog", { name: "Edit profile" });
+  expect(drawer.closest('[data-tact-density="compact"]')).toBeTruthy();
+  expect(drawer.getAttribute("data-swipe-direction")).toBe("left");
+  const action = screen.getByRole("button", { name: "Done" });
+  expect(done.current).toBe(action);
+  await user.click(action);
+  await waitFor(() => expect(document.activeElement).toBe(next.current));
+  expect(submit).not.toHaveBeenCalled();
+});
+
+test("the notice live region persists when empty while its actions follow the message", async () => {
+  const user = userEvent.setup();
+  const dismiss = vi.fn();
+  const undo = createRef<HTMLButtonElement>();
+  const notice = (message: string | null) => (
+    <Notice
+      message={message}
+      action={<Button ref={undo}>Undo</Button>}
+      onDismiss={dismiss}
+      dismissLabel="Dismiss result"
+    />
+  );
+  const { rerender } = render(notice(null));
+  const region = screen.getByRole("status");
+  expect(region.childElementCount).toBe(0);
+  rerender(notice("Payment saved"));
+  expect(region.textContent).toContain("Payment saved");
+  expect(undo.current).toBe(screen.getByRole("button", { name: "Undo" }));
+  await user.click(screen.getByRole("button", { name: "Dismiss result" }));
+  expect(dismiss).toHaveBeenCalledOnce();
+  rerender(notice(null));
+  expect(screen.getByRole("status")).toBe(region);
+  expect(region.childElementCount).toBe(0);
+});
+
+function SyncControls() {
+  const toast = useToast();
+  return (
+    <>
+      <Button
+        onClick={() => toast.add({ title: "Saved", id: "save", actionProps: { children: "Undo" } })}
+      >
+        Save
+      </Button>
+      <Button onClick={() => toast.add({ title: "Updated", id: "save" })}>Update</Button>
+      <Button onClick={() => toast.close("save")}>Clear</Button>
+    </>
+  );
+}
+
+test("useToast refreshes an existing notification by id and can dismiss it", async () => {
+  const user = userEvent.setup();
+  render(
+    <ToastProvider timeout={0}>
+      <SyncControls />
+    </ToastProvider>,
+  );
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText("Saved");
+  expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Update" }));
+  await screen.findByText("Updated");
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  expect(screen.queryByText("Saved")).toBeNull();
+  expect(screen.getAllByRole("button", { name: "Dismiss notification" })).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: "Clear" }));
+  await waitFor(() => expect(screen.queryByText("Updated")).toBeNull());
+});
+
+test("a toast update keeps unspecified fields and can remove a shortcut", async () => {
+  const user = userEvent.setup();
+  render(
+    <ToastProvider timeout={0}>
+      {(toast) => (
+        <>
+          <SyncControls />
+          <Button
+            onClick={() => toast.update("save", { description: "Synced", actionProps: undefined })}
+          >
+            Finish
+          </Button>
+        </>
+      )}
+    </ToastProvider>,
+  );
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByRole("button", { name: "Undo" });
+  await user.click(screen.getByRole("button", { name: "Finish" }));
+  await screen.findByRole("dialog", { name: "Saved", description: "Synced" });
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+});

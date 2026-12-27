@@ -8,3 +8,4 @@ playwright-report/
 *.tgz
 .env*
 next-env.d.ts
+artifacts/

@@ -4,6 +4,8 @@ import {
   ArrowUpIcon,
   Button,
   CalendarIcon,
+  CheckIcon,
+  EyeIcon,
   DownloadIcon,
   EmptyState,
   IconButton,
@@ -19,6 +21,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSortHead,
   TextInput,
   Tooltip,
 } from "@tact-ui/react";
@@ -27,6 +30,7 @@ import {
   type Filters,
   type Invoice,
   type SortField,
+  currentMonth,
   defaults,
   displayDate,
   filterRows,
@@ -56,18 +60,25 @@ export function InvoiceList({
   rows,
   paidIn,
   show,
+  onMarkPaid,
+  onMonthChange,
 }: {
   rows: Invoice[];
   paidIn?: string;
   show: (row: Invoice) => void;
+  onMarkPaid: (row: Invoice) => void;
+  onMonthChange: (month: string) => void;
 }) {
   const [filters, setFilters] = useState<Filters>(
     paidIn ? { ...defaults, status: "Paid", month: paidIn } : defaults,
   );
-  const [page, setPage] = useState(1);
+  const [requestedPage, setPage] = useState(1);
   const filtered = filterRows(rows, filters);
+  // Keep the requested page so Undo can return to a restored last row.
+  const page = Math.min(requestedPage, Math.max(1, Math.ceil(filtered.length / perPage)));
   const visible = filtered.slice((page - 1) * perPage, page * perPage);
   function update(changes: Partial<Filters>) {
+    if (changes.month !== undefined) onMonthChange(changes.month || currentMonth);
     setFilters({ ...filters, ...changes });
     setPage(1);
   }
@@ -77,21 +88,22 @@ export function InvoiceList({
   function column(field: SortField, name: string) {
     const current = filters.field === field;
     return (
-      <TableHead aria-sort={current ? (filters.ascending ? "ascending" : "descending") : undefined}>
-        <span>{name}</span>
-        <button type="button" onClick={() => sort(field)}>
-          {name}
-          {current && (filters.ascending ? <ArrowUpIcon size={16} /> : <ArrowDownIcon size={16} />)}
-        </button>
-      </TableHead>
+      <TableSortHead
+        direction={current ? (filters.ascending ? "ascending" : "descending") : undefined}
+        onSort={() => sort(field)}
+      >
+        {name}
+      </TableSortHead>
     );
   }
   return (
     <>
       <div className="ledger-tools">
-        <div>
-          <SearchIcon />
+        <div className="ledger-search">
           <TextInput
+            leading={<SearchIcon />}
+            clearable
+            clearLabel="Clear search"
             aria-label="Search invoices"
             type="search"
             placeholder="Search invoices"
@@ -125,6 +137,9 @@ export function InvoiceList({
           </IconButton>
         </Tooltip>
       </div>
+      {filters.status === "Paid" && filters.month && (
+        <p className="ledger-period">Payments received in {displayDate(filters.month, "month")}</p>
+      )}
       {filtered.length ? (
         <>
           <div className="ledger-mobile-sort">
@@ -192,13 +207,27 @@ export function InvoiceList({
                   <TableCell>
                     <Menu
                       trigger={
-                        <IconButton aria-label={`Actions for ${i.id}`}>
+                        <IconButton id={`ledger-actions-${i.id}`} aria-label={`Actions for ${i.id}`}>
                           <MoreHorizontalIcon size={16} />
                         </IconButton>
                       }
                       items={[
-                        { label: "View details", onClick: () => show(i) },
-                        { label: "Download CSV", onClick: () => download([i]) },
+                        { label: "View details", icon: <EyeIcon size={16} />, onClick: () => show(i) },
+                        ...(!i.paid
+                          ? [
+                              {
+                                label: "Mark as paid",
+                                icon: <CheckIcon size={16} />,
+                                onClick: () => onMarkPaid(i),
+                              },
+                            ]
+                          : []),
+                        { type: "separator" },
+                        {
+                          label: "Download CSV",
+                          icon: <DownloadIcon size={16} />,
+                          onClick: () => download([i]),
+                        },
                       ]}
                     />
                   </TableCell>

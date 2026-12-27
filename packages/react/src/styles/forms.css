@@ -1,0 +1,207 @@
+.tact-textarea {
+  resize: vertical;
+}
+
+.tact-input-wrap {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  border: var(--tact-border-width) solid var(--tact-color-border-control);
+  border-radius: var(--tact-radius-md);
+  color: var(--tact-color-text-primary);
+  font: var(--tact-weight-regular) var(--tact-type-body) / 1.45 var(--tact-font-sans);
+}
+.tact-input-wrap > .tact-input {
+  border: 0;
+  outline: none;
+  flex: 1;
+  min-height: calc(var(--tact-control-height) - 2 * var(--tact-border-width));
+  padding-block: var(--tact-space-1);
+}
+.tact-input-wrap:has(> [aria-invalid="true"]) {
+  border-color: var(--tact-color-error);
+}
+.tact-input-wrap:has(> .tact-input:focus-visible),
+.tact-tab-panel:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: 3px;
+}
+.tact-input-leading,
+.tact-input-trailing {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--tact-color-text-secondary);
+  font-size: var(--tact-type-label);
+}
+.tact-input-leading {
+  padding-inline-start: var(--tact-space-3);
+}
+.tact-input-trailing {
+  padding-inline-end: var(--tact-space-3);
+}
+.tact-input-leading + .tact-input {
+  padding-inline-start: var(--tact-space-2);
+}
+.tact-input-wrap > .tact-input-clear {
+  flex: none;
+  margin-inline-end: var(--tact-border-width);
+}
+.tact-input-wrap:has(.tact-input-clear) > input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.tact-input-wrap > :is(:placeholder-shown, :disabled, :read-only) + .tact-input-clear {
+  visibility: hidden;
+}
+.tact-input-wrap > .tact-input-clear:focus-visible,
+.tact-step:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: -3px;
+}
+
+.tact-step {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
+  color: inherit;
+  width: var(--tact-control-height);
+  align-self: stretch;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--tact-radius-md);
+  transition: background-color var(--tact-duration-press);
+  cursor: pointer;
+}
+.tact-step:is(:disabled, [data-disabled]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tact-stepper > .tact-input {
+  text-align: center;
+  padding-inline: var(--tact-space-1);
+  font-variant-numeric: tabular-nums;
+}
+.tact-suggestions {
+  max-height: min(var(--available-height), 18rem);
+}
+.tact-free-entry[data-empty] {
+  display: none;
+}
+.tact-no-matches:not(:empty),
+.tact-option-heading {
+  color: var(--tact-color-text-muted);
+  padding: var(--tact-space-2) var(--tact-space-3);
+  font-size: var(--tact-type-label);
+}
+.tact-option-heading {
+  font-weight: var(--tact-weight-medium);
+}
+.tact-option-description {
+  color: var(--tact-color-text-secondary);
+  font-size: var(--tact-type-label);
+}
+
+.tact-select[data-size="sm"] {
+  min-height: var(--tact-size-sm);
+  padding-block: var(--tact-space-1);
+  font-size: var(--tact-type-label);
+}
+.tact-select[data-size="lg"] {
+  min-height: var(--tact-size-lg);
+  padding-inline: var(--tact-space-4);
+  font-size: var(--tact-type-section);
+}
+
+.tact-number,
+.tact-tabs,
+.tact-segments {
+  min-width: 0;
+  max-width: 100%;
+}
+.tact-segments,
+.tact-tabs-list {
+  position: relative;
+  display: flex;
+  gap: var(--tact-space-1);
+  flex-wrap: wrap;
+}
+.tact-segments > .tact-segment {
+  flex: 1 1 auto;
+  padding-inline: var(--tact-space-2);
+  min-width: 0;
+}
+.tact-segment[data-checked] {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+.tact-tabs-list {
+  border-bottom: var(--tact-border-width) solid var(--tact-color-border-subtle);
+}
+.tact-tabs-list > .tact-tab {
+  padding-inline: var(--tact-space-3);
+  color: var(--tact-color-text-secondary);
+  border-radius: var(--tact-radius-sm);
+}
+.tact-tabs-list > .tact-tab[data-active] {
+  color: var(--tact-color-text-primary);
+}
+.tact-tab-indicator {
+  position: absolute;
+  pointer-events: none;
+  top: calc(var(--active-tab-top) + var(--active-tab-height) - 1px);
+  left: var(--active-tab-left);
+  width: var(--active-tab-width);
+  height: 2px;
+  border-radius: var(--tact-radius-full);
+  background: var(--tact-color-text-primary);
+  transition:
+    left var(--tact-duration-selection) var(--tact-ease-standard),
+    width var(--tact-duration-selection) var(--tact-ease-standard);
+}
+/* Only the indicator animates. Base UI keeps the outgoing panel mounted
+   through its exit check, so take it out of layout as soon as it is inert. */
+.tact-tab-panel[inert] {
+  display: none;
+}
+.tact-tab-panel {
+  padding-block-start: var(--tact-space-4);
+  color: var(--tact-color-text-primary);
+  font: var(--tact-weight-regular) var(--tact-type-body) / 1.45 var(--tact-font-sans);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .tact-step:hover:not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, currentColor 7%, transparent);
+  }
+  .tact-segments > .tact-segment[data-checked]:hover:not([data-disabled]) {
+    background-color: color-mix(in srgb, currentColor 13%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .tact-input-wrap > .tact-input,
+  .tact-select[data-size="sm"] {
+    min-height: var(--tact-size-md);
+  }
+  .tact-step {
+    min-width: var(--tact-size-md);
+  }
+}
+@media (max-width: 24rem) {
+  .tact-segments > .tact-segment[data-size="sm"] {
+    gap: var(--tact-space-1);
+    padding-inline: var(--tact-space-1);
+  }
+}
+@media (forced-colors: active) {
+  .tact-tab-indicator {
+    background: Highlight;
+  }
+  .tact-segment[data-checked],
+  .tact-tab[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}

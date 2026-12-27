@@ -1,5 +1,5 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   Button,
@@ -12,14 +12,13 @@ import {
   Select,
   SettingsIcon,
   UsersIcon,
-  XIcon,
+  Notice,
 } from "@tact-ui/react";
 import { Appearance } from "../components/Appearance";
 import {
   type Invoice,
   currentMonth,
   displayDate,
-  invoices,
   monthOptions,
   months,
   pesos,
@@ -30,41 +29,9 @@ import {
 import { Customer, InvoiceDetails, Metrics, NewInvoice } from "./components";
 import { Dashboard } from "./Dashboard";
 import { InvoiceList } from "./InvoiceList";
+import { ledgerRows, useRecords } from "./records";
 
 type View = "Overview" | "Invoices";
-const storageKey = "tact-ledger-created-v1";
-let memory = "";
-function subscribe(update: () => void) {
-  window.addEventListener(storageKey, update);
-  return () => window.removeEventListener(storageKey, update);
-}
-function snapshot() {
-  try {
-    return sessionStorage.getItem(storageKey) || memory;
-  } catch {
-    return memory;
-  }
-}
-function readCreated(raw: string): Invoice[] {
-  if (!raw) return [];
-  try {
-    const rows: Invoice[] = JSON.parse(raw);
-    return rows.filter(
-      (i) =>
-        typeof i.customer === "string" &&
-        i.customer.trim() &&
-        /^INV-\d+$/.test(i.id) &&
-        Number.isSafeInteger(i.amount) &&
-        i.amount > 0 &&
-        i.issued === today &&
-        typeof i.due === "string" &&
-        Number.isFinite(Date.parse(i.due)),
-    );
-  } catch {
-    return [];
-  }
-}
-
 function Header({ rows, view }: { rows: Invoice[]; view: View }) {
   const customers = Array.from(new Set(rows.map((i) => i.customer))).sort();
   return (
@@ -148,8 +115,8 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
           >
             <Appearance />
             <p className="tact-description">
-              This demo uses Philippine pesos and a fixed date of {displayDate(today)}. Invoices you
-              create stay in this browser tab.
+              This demo uses Philippine pesos and a fixed date of {displayDate(today)}. New invoices and
+              payments stay in this browser tab.
             </p>
           </Dialog>
           <span className="ledger-avatar">AD</span>
@@ -160,10 +127,33 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
 }
 
 export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
-  const created = readCreated(useSyncExternalStore(subscribe, snapshot, () => ""));
-  const rows = [...created, ...invoices];
-  const [notice, setNotice] = useState<Invoice | null>(null);
-  const [month, setMonth] = useState(currentMonth);
+  const [records, saveRecords, temporary] = useRecords();
+  const rows = ledgerRows(records);
+  const paidMonth = paidIn && months.includes(paidIn) ? paidIn : undefined;
+  const [month, setMonth] = useState(paidMonth ?? currentMonth);
+  const [createdNotice, setCreatedNotice] = useState<Invoice | null>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const paid = rows.find((row) => row.id === records.undoId);
+  function markPaid(invoice: Invoice) {
+    if (invoice.paid) return;
+    saveRecords({ ...records, settled: [invoice.id, ...records.settled], undoId: invoice.id });
+    setCreatedNotice(null);
+    // The selected row may leave the current filter when the menu closes.
+    requestAnimationFrame(() => undo.current?.focus());
+  }
+  function finishNotice(revert: boolean) {
+    const row = paid ?? createdNotice;
+    if (paid) {
+      const settled = revert ? records.settled.filter((id) => id !== paid.id) : records.settled;
+      saveRecords({ ...records, settled, undoId: undefined });
+    }
+    setCreatedNotice(null);
+    requestAnimationFrame(() => {
+      const trigger = row && document.getElementById(`ledger-actions-${row.id}`);
+      (trigger ?? heading.current)?.focus();
+    });
+  }
   const [detail, setDetail] = useState<Invoice | null>(null);
   // Keep the invoice in place while the dialog fades out.
   const [detailOpen, setDetailOpen] = useState(false);
@@ -177,7 +167,9 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
       <Header view={view} rows={rows} />
       <main id="main" className={overview ? "ledger-overview" : "ledger-invoices"}>
         <div className="ledger-title">
-          <h1>{view}</h1>
+          <h1 ref={heading} tabIndex={-1}>
+            {view}
+          </h1>
           {overview && (
             <Select
               aria-label="Month"
@@ -190,31 +182,37 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
           <NewInvoice
             rows={rows}
             save={(row) => {
-              memory = JSON.stringify([row, ...created]);
-              try {
-                sessionStorage.setItem(storageKey, memory);
-              } catch {
-                /* Keep the in-memory copy. */
-              }
-              window.dispatchEvent(new Event(storageKey));
+              saveRecords({ ...records, created: [row, ...records.created], undoId: undefined });
               setMonth(currentMonth);
-              setNotice(row);
+              setCreatedNotice(row);
             }}
           />
         </div>
-        <div role="status">
-          {notice && (
-            <div className="ledger-notice">
-              {notice.id} created
-              <button onClick={() => showDetail(notice)} type="button">
-                View invoice
-              </button>
-              <IconButton aria-label="Dismiss" size="sm" onClick={() => setNotice(null)}>
-                <XIcon size={16} />
-              </IconButton>
-            </div>
-          )}
-        </div>
+        <Notice
+          className="ledger-notice"
+          message={
+            paid
+              ? `${paid.id} marked as paid · ${pesos(paid.amount)}`
+              : createdNotice && `${createdNotice.id} created`
+          }
+          action={
+            paid ? (
+              <Button ref={undo} size="sm" variant="ghost" onClick={() => finishNotice(true)}>
+                Undo
+              </Button>
+            ) : (
+              createdNotice && (
+                <Button size="sm" variant="ghost" onClick={() => showDetail(createdNotice)}>
+                  View invoice
+                </Button>
+              )
+            )
+          }
+          onDismiss={() => finishNotice(false)}
+        />
+        {temporary && (
+          <p className="tact-description">Storage is unavailable. Changes only last until you reload.</p>
+        )}
         <Metrics rows={rows} month={month} />
         {overview ? (
           <Dashboard rows={rows} month={month} show={showDetail} />
@@ -223,7 +221,9 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
             key={rows.length}
             rows={rows}
             show={showDetail}
-            paidIn={paidIn && months.includes(paidIn) && !notice ? paidIn : undefined}
+            paidIn={createdNotice ? undefined : paidMonth}
+            onMarkPaid={markPaid}
+            onMonthChange={setMonth}
           />
         )}
         <p className="ledger-note">

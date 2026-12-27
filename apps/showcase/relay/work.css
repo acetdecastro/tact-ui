@@ -1,0 +1,421 @@
+.relay-work {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.relay-project-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tact-space-3) var(--tact-space-6);
+  margin-bottom: var(--tact-space-6);
+}
+.relay-project-states {
+  width: min(100%, 23rem);
+}
+.relay-project-views {
+  width: 10.5rem;
+}
+.relay-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tact-space-4);
+}
+.relay-project-grid .tact-card {
+  position: relative;
+  height: 100%;
+}
+.relay-project-grid .tact-card-title {
+  flex-basis: 0;
+}
+.relay-project-grid .tact-card-action {
+  /* Keep Edit above the project link's extended tap area. */
+  position: relative;
+}
+.relay-project-grid .tact-card-content {
+  margin-top: auto;
+}
+.relay-project-list {
+  border-top: var(--relay-line);
+}
+.relay-project-list li,
+.relay-project-tasks,
+.relay-task-count,
+.relay-task,
+.relay-task button,
+.relay-go-back {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-4);
+}
+.relay-project-list li {
+  border-bottom: var(--relay-line);
+}
+.relay-project-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: var(--tact-space-6);
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--tact-space-6);
+}
+.relay-project-list h2,
+.relay-project-tasks h2 {
+  font-weight: var(--tact-weight-semibold);
+  letter-spacing: -0.025em;
+  font-size: var(--tact-type-section);
+}
+.relay-project-list p,
+.relay-project-progress,
+.relay-go-back,
+.relay-task-count,
+.relay-tasks {
+  color: var(--tact-color-text-secondary);
+  font-size: var(--tact-type-label);
+}
+.relay-project-list p {
+  margin-top: var(--tact-space-1);
+}
+.relay-project-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--tact-space-2);
+  font-variant-numeric: tabular-nums;
+}
+.relay-project-progress .relay-progress {
+  grid-column: 1 / -1;
+}
+.relay-project-progress > span:first-child {
+  color: var(--tact-color-text-primary);
+  font-weight: var(--tact-weight-medium);
+}
+.relay-go-back {
+  width: fit-content;
+  gap: var(--tact-space-2);
+  min-height: var(--tact-size-md);
+  margin-bottom: var(--tact-space-3);
+}
+.relay-project-intro {
+  flex: auto;
+}
+.relay-project-description {
+  max-width: 65ch;
+  white-space: pre-line;
+}
+.relay-project-tasks {
+  margin-top: var(--tact-space-8);
+  justify-content: space-between;
+}
+.relay-filters {
+  display: grid;
+  grid-template-columns: 1.25fr 1.25fr 1fr 1fr;
+  gap: var(--tact-space-3);
+}
+.relay-filters .tact-select {
+  font-size: var(--tact-type-label);
+}
+.relay-filters .tact-select > span:first-of-type {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.relay-task-count {
+  margin-top: var(--tact-space-2);
+  justify-content: space-between;
+  min-height: var(--tact-size-md);
+  font-variant-numeric: tabular-nums;
+}
+.relay-tasks {
+  table-layout: fixed;
+}
+.relay-tasks :is(td, th):first-child {
+  width: 43%;
+  padding-inline-start: 0;
+}
+.relay-tasks :is(td, th):last-child {
+  width: 16%;
+  text-align: end;
+  padding-inline-end: 0;
+}
+.relay-tasks td {
+  padding-block: var(--tact-space-3);
+}
+.relay-project-summary,
+.relay-task-info {
+  position: relative;
+}
+/* Extend the action over its supporting text without changing its accessible name. */
+.relay-project-summary a::after,
+.relay-project-grid a::after,
+.relay-task button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.relay-task .tact-checkbox::before {
+  inset: calc(-1 * var(--tact-space-3));
+}
+.relay-task-info {
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: var(--tact-size-md);
+}
+.relay-task button {
+  text-align: start;
+  gap: var(--tact-space-2);
+}
+.relay-task svg {
+  flex: none;
+}
+.relay-task-label {
+  font-size: var(--tact-type-body);
+  font-weight: var(--tact-weight-medium);
+  color: var(--tact-color-text-primary);
+}
+.relay-task-project {
+  display: block;
+  margin-top: var(--tact-space-1);
+}
+.relay-tasks [data-status="done"] .relay-task-label {
+  color: var(--tact-color-text-secondary);
+  text-decoration: line-through;
+  text-decoration-color: var(--tact-color-text-muted);
+}
+.relay-overdue {
+  color: var(--tact-color-error);
+}
+.relay-overdue span + span {
+  display: inline-block;
+}
+.relay-overdue span:first-child::after {
+  content: "· ";
+}
+@media (hover: hover) {
+  .relay-task button svg {
+    opacity: 0;
+    transition: opacity var(--tact-duration-press);
+  }
+  .relay-tasks tr:hover .relay-task button svg,
+  .relay-task button:focus-visible svg {
+    opacity: 1;
+  }
+  .relay-project-list a:hover,
+  .relay-project-grid a:hover,
+  .relay-breakdown a:hover,
+  .relay-go-back:hover,
+  .relay-task button:hover .relay-task-label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.relay-editor form,
+.relay-deadline {
+  display: grid;
+  gap: var(--tact-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.relay-deadline {
+  align-items: start;
+  grid-template-columns: 1.2fr 1fr;
+}
+@media (max-width: 27rem) {
+  .relay-deadline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .relay-editor .tact-dialog-footer {
+    gap: var(--tact-space-2);
+  }
+  .relay-editor .tact-dialog-footer .tact-button {
+    padding-inline: var(--tact-space-3);
+  }
+}
+@container (max-width: 38rem) {
+  .relay-project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .relay-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--tact-space-2);
+  }
+  .relay-filters .tact-select {
+    gap: var(--tact-space-1);
+    padding-inline: var(--tact-space-2);
+  }
+  .relay-project-list li {
+    align-items: flex-start;
+    gap: var(--tact-space-1);
+  }
+  .relay-project-list .tact-icon-button {
+    margin-top: var(--tact-space-3);
+  }
+  .relay-project-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tact-space-4);
+    padding-block: var(--tact-space-4);
+  }
+  .relay-project-tasks {
+    margin-bottom: var(--tact-space-4);
+  }
+  .relay-tasks,
+  .relay-tasks tbody {
+    display: block;
+  }
+  .relay-tasks thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .relay-tasks tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 4.5rem;
+    align-items: baseline;
+    gap: var(--tact-space-1) var(--tact-space-3);
+    border-block-start: var(--relay-line);
+    padding-block: var(--tact-space-3);
+  }
+  .relay-tasks tr td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border: none;
+  }
+  .relay-tasks tr td:first-child {
+    grid-column: 1 / -1;
+  }
+  .relay-task-info {
+    flex: 1;
+  }
+  .relay-task button {
+    justify-content: space-between;
+  }
+  .relay-tasks tr td:nth-child(2) {
+    padding-inline-start: calc(var(--tact-icon-20) + var(--tact-space-4));
+  }
+  .relay-tasks tr td:nth-child(3) {
+    text-align: end;
+  }
+}
+@container (max-width: 20rem) {
+  .relay-overdue span:first-child {
+    display: block;
+  }
+  .relay-overdue span:first-child::after {
+    content: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .relay-task button svg {
+    transition: none;
+  }
+}
+
+.relay-breakdown {
+  table-layout: fixed;
+}
+.relay-breakdown tr {
+  position: relative;
+}
+.relay-breakdown :is(th, td):first-child {
+  padding-inline-start: 0;
+  width: 35%;
+}
+.relay-breakdown :is(th, td):last-child {
+  padding-inline-end: 0;
+  text-align: end;
+  width: 28%;
+}
+.relay-breakdown th:last-child {
+  padding-inline-end: var(--tact-space-8);
+}
+.relay-breakdown td {
+  padding-block: var(--tact-space-5);
+}
+.relay-breakdown a,
+.relay-measure,
+.relay-next-due {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-4);
+}
+.relay-breakdown a {
+  gap: var(--tact-space-3);
+  font-weight: var(--tact-weight-medium);
+  letter-spacing: -0.02em;
+}
+.relay-breakdown a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.relay-measure,
+.relay-next-due {
+  justify-content: flex-end;
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-secondary);
+}
+.relay-next-due svg {
+  flex: none;
+}
+.relay-measure > span {
+  min-width: 3.75rem;
+  text-align: end;
+}
+.relay-measure .relay-progress,
+.relay-load {
+  flex: 1;
+}
+.relay-load {
+  height: var(--tact-space-2);
+  border-radius: var(--tact-radius-full);
+  background: var(--tact-color-border-subtle);
+}
+.relay-load span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tact-color-text-primary);
+}
+@media (forced-colors: active) {
+  .relay-load span {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+@container (max-width: 38rem) {
+  .relay-breakdown,
+  .relay-breakdown tbody {
+    display: block;
+  }
+  .relay-breakdown thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .relay-breakdown tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--tact-space-3);
+    align-items: center;
+    padding-block: var(--tact-space-4);
+    border-top: var(--relay-line);
+  }
+  .relay-breakdown tr td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .relay-breakdown tr td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .relay-next-due {
+    gap: var(--tact-space-1);
+  }
+}

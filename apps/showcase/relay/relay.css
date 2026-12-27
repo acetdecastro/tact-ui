@@ -1,0 +1,485 @@
+.relay {
+  min-height: 100svh;
+  letter-spacing: -0.015em;
+  --relay-line: var(--tact-border-width) solid var(--tact-color-border-subtle);
+  --relay-pad: clamp(1.25rem, 4.6vw, 5rem);
+}
+.relay-loading {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--tact-space-4);
+}
+.relay-shell {
+  --relay-sidebar: clamp(13.5rem, 19vw, 17rem);
+  display: grid;
+  grid-template-columns: var(--relay-sidebar) minmax(0, 1fr);
+  transition: grid-template-columns var(--tact-duration-transition) var(--tact-ease-standard);
+}
+.relay-shell[data-collapsed="true"] {
+  --relay-sidebar: 4.75rem;
+}
+.relay-sidebar {
+  container: relay-sidebar / inline-size;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden auto;
+  background: color-mix(in srgb, var(--tact-color-text-primary) 3%, var(--tact-color-canvas));
+  border-inline-end: var(--relay-line);
+  padding: var(--tact-space-5) var(--tact-space-3);
+}
+.relay-mobile {
+  display: none;
+}
+.relay-sidebar-head,
+.relay-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-2);
+}
+.relay-sidebar-head {
+  justify-content: flex-end;
+  margin: 0 var(--tact-space-1) var(--tact-space-6);
+  gap: 0;
+}
+.relay-sidebar-head .relay-brand {
+  min-width: 0;
+  overflow: hidden;
+  margin-right: auto;
+}
+.relay-sidebar-head .relay-brand svg {
+  flex: none;
+  margin-left: var(--tact-space-2);
+}
+.relay-brand {
+  font-size: 1.5rem;
+  font-weight: var(--tact-weight-semibold);
+  letter-spacing: -0.045em;
+}
+.relay-brand svg {
+  width: 1.1em;
+}
+.relay-nav {
+  display: grid;
+  flex: none;
+  gap: var(--tact-space-1);
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--tact-space-8);
+}
+.relay-nav .tact-button,
+.tact-button.relay-account {
+  gap: var(--tact-space-3);
+  padding-inline: var(--tact-space-3);
+  border-radius: var(--tact-radius-md);
+  justify-content: flex-start;
+}
+.relay-nav .tact-button:not([aria-current]) {
+  color: var(--tact-color-text-secondary);
+  font-weight: var(--tact-weight-regular);
+}
+.relay-reports-nav > .tact-button {
+  width: 100%;
+}
+.relay-reports-nav > .tact-button[aria-expanded="true"]:not(:hover) {
+  background: transparent;
+}
+.relay-nav .tact-button[data-active="true"],
+.relay-subnav a[aria-current] {
+  color: var(--tact-color-text-primary);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-weight: var(--tact-weight-medium);
+}
+.relay-caret {
+  margin-inline-start: auto;
+  transition: transform var(--tact-duration-selection) var(--tact-ease-standard);
+}
+[aria-expanded="true"] > .relay-caret {
+  transform: rotate(90deg);
+}
+.relay-subnav {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--tact-duration-selection) var(--tact-ease-standard),
+    visibility var(--tact-duration-selection);
+}
+.relay-subnav[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.relay-subnav > ul {
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+.relay-subnav > ul::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--tact-space-1);
+  inset-inline-start: var(--tact-space-6);
+  width: var(--tact-border-width);
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.relay-subnav a {
+  display: flex;
+  align-items: center;
+  margin-inline-start: var(--tact-size-sm);
+  padding-inline: var(--tact-space-3);
+  min-height: var(--tact-size-md);
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-secondary);
+  border-radius: var(--tact-radius-md);
+  white-space: nowrap;
+  outline-offset: -2px;
+  transition: background var(--tact-duration-press);
+}
+@media (hover: hover) {
+  .relay-subnav a:hover {
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    color: var(--tact-color-text-primary);
+  }
+}
+.tact-button.relay-account {
+  margin-top: auto;
+  padding: var(--tact-space-2);
+  text-align: start;
+}
+.relay-initials {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  display: grid;
+  place-content: center;
+  flex: none;
+  font-size: var(--tact-type-label);
+  text-transform: uppercase;
+  width: var(--tact-size-sm);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.relay-identity {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.4;
+}
+.relay-identity > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.relay-identity small {
+  color: var(--tact-color-text-secondary);
+  font-weight: var(--tact-weight-regular);
+  font-size: var(--tact-type-label);
+}
+/* Keep the icon column fixed while the sidebar changes width. */
+.relay-sidebar :is(.relay-nav .tact-button, .relay-account) {
+  display: grid;
+  grid-template-columns: var(--tact-space-12) minmax(0, 1fr) auto;
+  gap: 0;
+  padding-inline: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: start;
+}
+.relay-sidebar :is(.relay-nav svg, .relay-initials) {
+  justify-self: center;
+}
+.relay-sidebar .relay-account {
+  min-height: calc(var(--tact-size-lg) + var(--tact-space-2));
+}
+.relay-sidebar .relay-identity {
+  padding-inline: var(--tact-space-2);
+}
+.relay-sidebar .relay-account > svg,
+.relay-sidebar .relay-caret {
+  margin-right: var(--tact-space-2);
+}
+/* Reveal the copy only when it fits, including during interrupted transitions. */
+.relay-sidebar
+  :is(
+    .relay-brand,
+    .relay-nav .tact-button > span,
+    .relay-subnav > ul,
+    .relay-identity,
+    .relay-account > svg
+  ) {
+  transition: opacity var(--tact-duration-press) var(--tact-ease-standard);
+}
+@container relay-sidebar (inline-size < 10.5rem) {
+  .relay-sidebar
+    :is(
+      .relay-brand,
+      .relay-nav .tact-button > span,
+      .relay-subnav > ul,
+      .relay-identity,
+      .relay-account > svg,
+      .relay-caret
+    ) {
+    opacity: 0;
+    transition: none;
+  }
+}
+.relay-drawer .tact-drawer-content {
+  min-height: 100%;
+  grid-template-rows: auto 1fr auto;
+}
+.relay-drawer .relay-nav {
+  align-content: start;
+}
+
+.relay-main {
+  min-width: 0;
+  width: min(100%, 66rem + 2 * var(--relay-pad));
+  margin-inline: auto;
+  padding: clamp(2.5rem, 5vw, 5rem) var(--relay-pad) var(--tact-space-12);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.relay-meta,
+.relay-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tact-space-3);
+}
+.relay-heading {
+  flex-wrap: wrap;
+  margin-bottom: var(--tact-space-6);
+}
+.relay-meta {
+  color: var(--tact-color-text-secondary);
+  font-size: var(--tact-type-label);
+  margin-bottom: var(--tact-space-3);
+  align-items: baseline;
+}
+.relay-meta > :last-child,
+.relay-section-heading > span {
+  flex: none;
+}
+.relay-main h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.1;
+  font-weight: var(--tact-weight-medium);
+  letter-spacing: -0.04em;
+}
+.relay-warning {
+  color: var(--tact-color-warning);
+  font-size: var(--tact-type-label);
+  margin-bottom: var(--tact-space-4);
+}
+/* Keep long record names and the peeking stack clear of keyboard navigation. */
+body:has(.relay-shell) .tact-toast-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
+  scroll-margin-bottom: 11rem;
+}
+
+.relay-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tact-space-4);
+  padding-block: var(--tact-space-3) var(--tact-space-8);
+}
+.relay-metrics a {
+  width: fit-content;
+  max-width: 100%;
+}
+.relay-metrics .tact-metric-value {
+  font-size: clamp(2rem, 4vw, var(--tact-type-display));
+}
+.relay-today {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(var(--tact-space-6), 4vw, var(--tact-space-12));
+}
+.relay-today h2 {
+  font-size: var(--tact-type-section);
+  line-height: 1.35;
+  font-weight: var(--tact-weight-semibold);
+  letter-spacing: -0.025em;
+}
+.relay-section-heading svg {
+  display: inline;
+  vertical-align: -0.05em;
+  margin-inline-start: var(--tact-space-1);
+  color: var(--tact-color-text-muted);
+}
+.relay-section-heading > span,
+.relay-next p,
+.relay-caption,
+.relay-queue small {
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-secondary);
+}
+.relay-progress {
+  display: flex;
+  gap: var(--tact-space-1);
+  height: var(--tact-space-2);
+}
+.relay-progress > span {
+  flex: 1;
+  background: var(--tact-color-border-subtle);
+  border-radius: var(--tact-radius-full);
+}
+.relay-progress > span > span {
+  display: block;
+  height: 100%;
+  background: var(--tact-color-text-primary);
+  border-radius: inherit;
+  transform-origin: left;
+  transition: transform var(--tact-duration-transition) var(--tact-ease-standard);
+}
+.relay-next {
+  margin-top: var(--tact-space-6);
+}
+.relay-next button {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-align: start;
+  font-weight: var(--tact-weight-semibold);
+}
+.relay-next p {
+  margin-top: var(--tact-space-1);
+}
+.relay-today > section {
+  padding-top: var(--tact-space-5);
+}
+.relay-queue ul,
+.relay-queue p {
+  margin-top: var(--tact-space-3);
+}
+.relay-queue li {
+  border-top: var(--relay-line);
+}
+.relay-queue button,
+.relay-queue p {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  min-height: var(--tact-size-md);
+  gap: var(--tact-space-3);
+  text-align: start;
+  padding-block: var(--tact-space-4);
+  line-height: 1.35;
+}
+.relay-queue button {
+  justify-content: space-between;
+}
+.relay-queue p {
+  align-items: center;
+  color: var(--tact-color-text-secondary);
+}
+.relay-queue small {
+  text-align: end;
+  max-width: 44%;
+}
+.relay-queue [aria-pressed="true"] span {
+  font-weight: var(--tact-weight-medium);
+}
+.relay-caption {
+  margin-top: var(--tact-space-5);
+}
+.relay-text-link,
+.relay-metrics a:hover .tact-metric-label,
+.relay-section-heading a:hover,
+.relay-next button:hover,
+.relay-queue button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 60rem) {
+  .relay-queue button {
+    flex-direction: column;
+    gap: var(--tact-space-1);
+    padding-block: var(--tact-space-3);
+  }
+  .relay-queue small {
+    text-align: start;
+    max-width: 100%;
+  }
+}
+@media (max-width: 54rem) {
+  .relay-shell {
+    display: block;
+  }
+  .relay-sidebar {
+    display: none;
+  }
+  .relay-mobile {
+    display: flex;
+    align-items: center;
+    border-bottom: var(--relay-line);
+    gap: var(--tact-space-3);
+    padding: var(--tact-space-3) var(--relay-pad);
+  }
+  .relay-mobile .tact-button {
+    margin-left: calc(-1 * var(--tact-space-3));
+  }
+  .relay-main {
+    padding-top: var(--tact-space-6);
+  }
+}
+@media (max-width: 39rem) {
+  .relay-today {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .relay-today > section {
+    padding-top: 0;
+  }
+  .relay-metrics {
+    grid-template-columns: 0.94fr 1.22fr 1fr;
+    gap: var(--tact-space-1);
+    padding-block: 0 var(--tact-space-5);
+  }
+  .relay-meta {
+    font-size: var(--tact-type-caption);
+  }
+  .relay-metrics .tact-metric-label {
+    font-size: clamp(0.75rem, 3.5vw, 0.875rem);
+  }
+  .relay-metrics .tact-metric-value {
+    margin-top: var(--tact-space-1);
+  }
+  .relay-heading > .tact-button {
+    font-size: var(--tact-type-label);
+    padding-inline: var(--tact-space-3);
+  }
+  .relay-queue button {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: var(--tact-space-2);
+  }
+  .relay-queue small {
+    max-width: 42%;
+    text-align: end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .relay-shell,
+  .relay-progress > span > span {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .relay-progress > span {
+    outline: 1px solid CanvasText;
+  }
+  .relay-progress > span > span {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .relay-nav [aria-current] {
+    border-color: CanvasText;
+  }
+}

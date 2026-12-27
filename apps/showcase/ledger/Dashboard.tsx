@@ -6,8 +6,15 @@ import { type Invoice, displayDate, pesos, series, statuses, summary } from "./d
 function Payments({ rows, month }: { rows: Invoice[]; month: string }) {
   const points = series(rows, month);
   const peak = Math.max(...points.map((p) => p.amount));
-  // Round six horizontal steps up to the next multiple of ₱5,000.
-  const step = Math.max(1, Math.ceil(peak / 6 / 500_000)) * 500_000;
+  // Keep six evenly spaced, exact labels even after high-value payments.
+  const [unit, suffix] =
+    peak >= 100_000_000_000
+      ? ([100_000_000_000, "B"] as const)
+      : peak >= 100_000_000
+        ? ([100_000_000, "M"] as const)
+        : ([100_000, "k"] as const);
+  const increment = suffix === "k" ? 500_000 : peak < unit * 10 ? unit / 10 : unit;
+  const step = Math.max(1, Math.ceil(peak / 6 / increment)) * increment;
   const ticks = Array.from({ length: 7 }, (_, i) => (6 - i) * step);
   const coordinates = points.map(({ amount }, i) => ({
     x: 4.5 + i * 18,
@@ -20,7 +27,7 @@ function Payments({ rows, month }: { rows: Invoice[]; month: string }) {
       <div className="ledger-plot" aria-hidden="true">
         {ticks.map((amount, i) => (
           <div key={amount} style={{ top: `${(100 * i) / 6}%` }}>
-            <span>{amount ? `${amount / 100_000}k` : 0}</span>
+            <span>{amount ? `${amount / unit}${suffix}` : 0}</span>
           </div>
         ))}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

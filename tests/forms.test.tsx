@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+import {
+  Autocomplete,
+  Combobox,
+  Field,
+  NumberField,
+  SegmentedControl,
+  Tabs,
+  Textarea,
+  TextInput,
+} from "@tact-ui/react";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
+import { afterEach, expect, test, vi } from "vitest";
+
+afterEach(cleanup);
+
+const values = () => Object.fromEntries(new FormData(screen.getByRole<HTMLFormElement>("form")));
+
+test("clearing a decorated input focuses the native input and updates its value once", async () => {
+  const user = userEvent.setup();
+  const ref = createRef<HTMLInputElement>();
+  const change = vi.fn();
+  render(
+    <form aria-label="Search">
+      <Field label="Books">
+        <TextInput
+          ref={ref}
+          name="q"
+          defaultValue="Design"
+          clearable
+          onValueChange={change}
+          leading="Filter"
+          trailing="titles"
+        />
+      </Field>
+      <TextInput aria-label="Locked" defaultValue="Fixed" clearable readOnly />
+    </form>,
+  );
+  const input = screen.getByRole("textbox", { name: "Books" });
+  expect(ref.current).toBe(input);
+  await user.click(screen.getByRole("button", { name: "Clear input" }));
+  expect(document.activeElement).toBe(input);
+  expect(change).toHaveBeenCalledOnce();
+  expect(change.mock.calls[0][0]).toBe("");
+  expect(values()).toEqual({ q: "" });
+});
+
+test("a multiline control preserves Field feedback, native text limits and its ref", async () => {
+  const user = userEvent.setup();
+  const ref = createRef<HTMLTextAreaElement>();
+  render(
+    <form aria-label="Session">
+      <Field label="Note" error="Too short">
+        <Textarea ref={ref} name="note" maxLength={5} rows={3} />
+      </Field>
+    </form>,
+  );
+  const note = screen.getByRole("textbox", { name: "Note", description: "Too short" });
+  expect(ref.current).toBe(note);
+  expect(ref.current?.rows).toBe(3);
+  expect(note.getAttribute("aria-invalid")).toBe("true");
+  await user.type(note, "A{Enter}Book");
+  expect(values()).toEqual({ note: "A\nBoo" });
+});
+
+test("NumberField steps in bounds and submits an unformatted value", async () => {
+  const user = userEvent.setup();
+  render(
+    <form aria-label="Goal">
+      <Field label="Minutes" hint="Daily">
+        <NumberField name="minutes" min={10} max={20} step={5} defaultValue={15} />
+      </Field>
+    </form>,
+  );
+  const input = screen.getByRole("textbox", { name: "Minutes", description: "Daily" });
+  await user.click(input);
+  await user.keyboard("{ArrowUp}{ArrowUp}");
+  expect(values()).toEqual({ minutes: "20" });
+  await user.click(screen.getByRole("button", { name: "Decrease value" }));
+  expect(values()).toEqual({ minutes: "15" });
+});
+
+test("an autocomplete accepts free text while a combobox submits only its selection", async () => {
+  const user = userEvent.setup();
+  render(
+    <form aria-label="Book">
+      <Field label="Title">
+        <Autocomplete name="title" items={["Just Kids"]} />
+      </Field>
+      <Field label="Author">
+        <Combobox name="author" items={["Patti Smith"]} defaultValue="Patti Smith" />
+      </Field>
+    </form>,
+  );
+  await user.type(screen.getByLabelText("Title"), "New");
+  await user.type(screen.getByLabelText("Author"), "Other");
+  await user.tab();
+  expect(values()).toEqual({ title: "New", author: "Patti Smith" });
+});
+
+test("segments act as a single radio group and skip unavailable options", async () => {
+  const user = userEvent.setup();
+  render(
+    <form aria-label="Schedule">
+      <SegmentedControl
+        name="period"
+        aria-label="Period"
+        defaultValue="day"
+        options={[
+          { label: "Day", value: "day" },
+          { label: "Week", value: "week", disabled: true },
+          { label: "Month", value: "month" },
+        ]}
+      />
+    </form>,
+  );
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("radio", { name: "Month", checked: true })).toBe(document.activeElement);
+  expect(values()).toEqual({ period: "month" });
+});
+
+test("manual tabs move focus before selecting the next panel", async () => {
+  const user = userEvent.setup();
+  render(
+    <Tabs
+      aria-label="Library"
+      activateOnFocus={false}
+      items={[
+        { label: "Current", value: "current", content: "The Creative Act" },
+        { label: "Finished", value: "finished", content: "Just Kids" },
+      ]}
+    />,
+  );
+  await user.tab();
+  await user.keyboard("{ArrowRight}");
+  expect(screen.getByRole("tab", { name: "Finished", selected: false })).toBe(document.activeElement);
+  expect(screen.getByRole("tabpanel", { name: "Current" }).textContent).toBe("The Creative Act");
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("tabpanel", { name: "Finished" }).textContent).toBe("Just Kids");
+});

@@ -1,6 +1,6 @@
 {
   "name": "tact-ui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "packageManager": "npm@11.19.0",
@@ -25,9 +25,10 @@
     "icons:check": "node scripts/icons.mjs",
     "test:browser": "playwright test",
     "test:consumer": "npm run lib && node tests/consumer/verify.mjs",
-    "verify": "npm run tokens:check && npm run icons:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:browser && npm run test:consumer",
+    "verify": "npm run tokens:check && npm run icons:check && npm run lint && npm run typecheck && npm run docs:check && npm test && npm run build && npm run test:browser && npm run test:consumer",
     "pretest": "npm run lib",
-    "pack:local": "npm run tokens:check && npm run lib && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && npm pack ./packages/tokens ./packages/react --pack-destination artifacts"
+    "pack:local": "npm run tokens:check && npm run lib && node scripts/pack.mjs",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

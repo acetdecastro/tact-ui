@@ -1,0 +1,194 @@
+.relay-auth {
+  display: grid;
+  min-height: 100svh;
+  grid-template-rows: auto 1fr;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+.relay-auth header {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-1);
+  min-height: clamp(4.5rem, 7vw, 6rem);
+}
+.relay-auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tact-space-2);
+  margin-inline-end: auto;
+  font-size: var(--tact-type-title);
+  font-weight: var(--tact-weight-semibold);
+  letter-spacing: -0.045em;
+}
+.relay-auth main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--tact-space-12);
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  padding-block: var(--tact-space-12) clamp(4rem, 13vh, 9rem);
+}
+.relay-auth form {
+  display: grid;
+  gap: var(--tact-space-5);
+  width: min(100%, 23rem);
+}
+.relay-auth h1 {
+  font-size: clamp(2.25rem, 5vw, var(--tact-type-display));
+  font-weight: var(--tact-weight-medium);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.relay-auth p {
+  color: var(--tact-color-text-secondary);
+  margin-block: var(--tact-space-3);
+  text-wrap: pretty;
+}
+.relay-auth .tact-input-trailing {
+  padding-inline-end: 0;
+}
+.relay-auth .tact-icon-button:focus-visible {
+  outline-offset: -3px;
+}
+.relay-auth [type="submit"] {
+  margin-block-start: var(--tact-space-2);
+  min-height: var(--tact-size-lg);
+}
+.relay-auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  color: var(--tact-color-text-secondary);
+}
+.relay-auth-switch .tact-button {
+  padding-inline: var(--tact-space-2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The graphite sleeve, silver stamp and paper keep their material colors in both themes. */
+.relay-auth-folder {
+  position: relative;
+  width: 24em;
+  aspect-ratio: 1.32;
+  flex: none;
+  margin-inline: auto;
+  font-size: clamp(0.75rem, 1.13vw, 1rem);
+  background: linear-gradient(110deg, #363636, #141414);
+  border-radius: 1.4em;
+  box-shadow:
+    0 0.2em 0.4em #0004,
+    0 1em 1.8em -0.6em #0004,
+    0 3em 4em -1.2em #0003;
+  transform: translateY(10%) rotate(-5deg);
+}
+.relay-auth-folder::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -10%;
+  width: 43%;
+  height: 30%;
+  border-radius: 1.3em;
+  background: #353535;
+  transform-origin: top left;
+  transform: skewX(24deg);
+}
+.relay-auth-paper,
+.relay-auth-list {
+  position: absolute;
+  inset: -4% 6% 16%;
+  border-radius: 0.75em;
+  background: linear-gradient(170deg, #fff, #d0d0d0);
+  box-shadow:
+    inset 0 0 0 1px #0001,
+    0 0.2em 0.4em #0002,
+    0 1em 2em #0002;
+  transform: rotate(10deg);
+  transition: transform var(--tact-duration-transition) var(--tact-ease-standard);
+}
+.relay-auth-list {
+  top: -18%;
+  padding: 1.6em;
+  color: white;
+  transform: rotate(-2deg);
+}
+.relay-auth-list span {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  margin-block-end: 0.76em;
+}
+.relay-auth-list span::after {
+  content: "";
+  height: 0.45em;
+  width: 65%;
+  background: #d7d7d7;
+  border-radius: 1em;
+}
+.relay-auth-list span:nth-child(2)::after {
+  width: 48%;
+}
+.relay-auth-list svg,
+.relay-auth-list span:empty::before {
+  content: "";
+  width: 1.25em;
+  height: 1.25em;
+  background: #343434;
+  padding: 0.14em;
+  border-radius: 50%;
+}
+.relay-auth-list span:empty::before {
+  background: none;
+  border: 0.12em solid #888;
+}
+.relay-auth-folder[data-open="true"] .relay-auth-list {
+  transform: translateY(-6%) rotate(-4deg);
+}
+.relay-auth-folder[data-open="true"] .relay-auth-paper {
+  transform: translateY(-6%) rotate(12deg);
+}
+.relay-auth-cover {
+  position: absolute;
+  inset: 24% -1% -1%;
+  border-radius: 1.25em;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(70deg, #fff1 0, transparent 1px 2px),
+    linear-gradient(145deg, #404040, #121212 85%);
+  box-shadow:
+    inset 0 0.12em 0.18em #fff4,
+    inset 0 -0.18em 0.25em #000b,
+    0 -0.12em 0.24em #0002,
+    0 -0.8em 1em -0.3em #0002;
+  transform: perspective(30em) rotateX(-5deg);
+}
+.relay-auth-cover svg {
+  width: 3.6em;
+  height: 3.6em;
+  color: #d5d5d5;
+  filter: drop-shadow(0 0.08em 0.1em #000);
+}
+@media (max-width: 50rem) {
+  .relay-auth main {
+    flex-direction: column;
+    justify-content: center;
+    padding-block-start: var(--tact-space-8);
+  }
+  .relay-auth-folder {
+    font-size: clamp(0.375rem, 1.1vw, 0.5rem);
+  }
+}
+@media (max-width: 50rem) and (max-height: 47rem), (forced-colors: active) {
+  .relay-auth-folder {
+    display: none;
+  }
+}
+@media (max-width: 24rem) {
+  .relay-auth header .tact-button:not(.tact-icon-button) {
+    padding-inline: var(--tact-space-2);
+  }
+}

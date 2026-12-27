@@ -9,6 +9,7 @@ export type Invoice = {
   issued: string;
   due: string;
   paid?: string;
+  paymentOrder?: number;
 };
 
 const currency = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
@@ -89,7 +90,12 @@ export function total(rows: Invoice[]) {
 
 export function summary(rows: Invoice[], month: string) {
   const issued = rows.filter((i) => i.issued.startsWith(month));
-  const payments = rows.filter((i) => i.paid?.startsWith(month));
+  const payments = rows
+    .filter((i) => i.paid?.startsWith(month))
+    .sort(
+      (a, b) =>
+        (b.paid ?? "").localeCompare(a.paid ?? "") || (b.paymentOrder ?? 0) - (a.paymentOrder ?? 0),
+    );
   const unpaid = issued.filter((i) => !i.paid);
   const overdue = unpaid.filter((i) => statusOf(i) === "Overdue");
   return {
@@ -137,7 +143,8 @@ export function filterRows(rows: Invoice[], filters: Filters) {
     .filter(
       (i) =>
         (!filters.status || statusOf(i) === filters.status) &&
-        i.issued.startsWith(filters.month) &&
+        // Dashboard payment drilldowns follow the date the payment arrived.
+        (filters.status === "Paid" ? i.paid : i.issued)?.startsWith(filters.month) &&
         `${i.id} ${i.customer}`.toLowerCase().includes(query),
     )
     .sort((a, b) => {
@@ -151,7 +158,15 @@ export function invoiceCsv(rows: Invoice[]) {
   const values = rows.map((i) => {
     // Treat customer names as plain text in spreadsheet readers.
     const name = i.customer.replace(/^(?=[=+@-])/, "'").replaceAll('"', '""');
-    return [i.id, `"${name}"`, i.issued, i.due, statusOf(i), (i.amount / 100).toFixed(2)].join(",");
+    return [
+      i.id,
+      `"${name}"`,
+      i.issued,
+      i.due,
+      statusOf(i),
+      (i.amount / 100).toFixed(2),
+      i.paid ?? "",
+    ].join(",");
   });
-  return ["Invoice,Customer,Issued,Due date,Status,Amount (PHP)", ...values].join("\r\n");
+  return ["Invoice,Customer,Issued,Due date,Status,Amount (PHP),Paid on", ...values].join("\r\n");
 }

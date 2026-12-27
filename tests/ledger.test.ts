@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { ledgerRows, readRecords } from "../apps/showcase/ledger/records";
 import {
   currentMonth,
   defaults,
@@ -63,4 +64,43 @@ test("invoice filters compose, preserve the input order and export the filtered 
   expect(invoiceCsv(rows).split("\r\n")).toHaveLength(3);
   expect(invoiceCsv([{ ...rows[0], customer: '=x,"a"' }])).toContain('"\'=x,""a"""');
   expect(filterRows(invoices, { ...defaults, search: "Inv-1046", status: "Pending" })).toEqual([]);
+});
+
+test("paid drilldowns match receipts across months while status counts track invoices issued", () => {
+  const rows = [{ ...invoices[1], issued: "2026-12-31", paid: today, amount: 101 }];
+  const january = summary(rows, currentMonth);
+  expect(january.issued).toHaveLength(0);
+  expect(january.paid).toBe(101);
+  expect(january.counts.Paid).toBe(0);
+  expect(summary(rows, "2026-12").counts.Paid).toBe(1);
+  expect(summary(rows, "2026-12").paid).toBe(0);
+  expect(filterRows(rows, { ...defaults, status: "Paid", month: currentMonth })).toEqual(rows);
+  expect(filterRows(rows, { ...defaults, month: currentMonth })).toHaveLength(0);
+  expect(invoiceCsv(rows)).toContain("Paid,1.01,2027-01-30");
+});
+
+test("older sessions migrate without duplicate invoices or untrusted payment states", () => {
+  const created = { ...invoices[1], issued: today, id: "INV-1049", amount: 101 };
+  const legacy = [
+    created,
+    created,
+    null,
+    { ...created, id: "INV-1050", amount: 1.2 },
+    { ...created, id: "INV-1051", due: "2027-02-31" },
+  ];
+  expect(readRecords(legacy)).toEqual({ created: [created], settled: [] });
+  const records = readRecords({
+    created: legacy,
+    settled: ["INV-1046", "INV-1049", "INV-1049", "INV-1048", "INV-1050"],
+    undoId: "INV-1049",
+  });
+  expect(records.settled).toEqual(["INV-1046", "INV-1049"]);
+  expect(records.undoId).toBeUndefined();
+  const rows = ledgerRows(records);
+  const month = summary(rows, currentMonth);
+  expect(month.payments.slice(0, 2).map((row) => row.id)).toEqual(records.settled);
+  expect(month.paid).toBe(13_800_101);
+  expect(month.overdue).toBe(0);
+  expect(month.outstanding).toBe(7_250_000);
+  expect(invoices[2].paid).toBeUndefined();
 });

@@ -1,0 +1,160 @@
+"use client";
+
+import { Autocomplete as Suggestion } from "@base-ui/react/autocomplete";
+import { Combobox as Picker } from "@base-ui/react/combobox";
+import { CheckIcon, ChevronDownIcon } from "../icons.js";
+import { usePortalScope } from "../lib/scope.js";
+import { scrollbarRef } from "../lib/scrollbar.js";
+import { cn } from "../lib/utils.js";
+
+type SearchProps = Pick<
+  Picker.Input.Props,
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+  | "ref"
+  | "onFocus"
+  | "onBlur"
+  | "onKeyDown"
+  | "placeholder"
+  | "inputMode"
+  | "maxLength"
+  | "autoComplete"
+  | "autoFocus"
+> & {
+  items: readonly string[];
+  id?: string;
+  name?: string;
+  form?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  className?: string;
+};
+
+export interface AutocompleteProps extends SearchProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  openOnInputClick?: boolean;
+}
+
+export interface ComboboxProps extends SearchProps {
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null) => void;
+  emptyMessage?: string;
+  triggerLabel?: string;
+}
+
+// Base UI uses the same list and positioning primitives for both kinds of entry.
+function Suggestions({
+  emptyMessage,
+  indicator,
+}: {
+  emptyMessage?: string;
+  indicator?: React.ReactNode;
+}) {
+  const { marker, container } = usePortalScope();
+  return (
+    <>
+      {marker}
+      <Picker.Portal container={container}>
+        <Picker.Positioner className="tact-float" align="start" sideOffset={6}>
+          <Picker.Popup
+            ref={scrollbarRef}
+            className={cn(
+              "tact-popup tact-scrollbar tact-suggestions",
+              !emptyMessage && "tact-free-entry",
+            )}
+          >
+            {emptyMessage && <Picker.Empty className="tact-no-matches">{emptyMessage}</Picker.Empty>}
+            <Picker.List>
+              {(item: string) => (
+                <Picker.Item key={item} value={item} className="tact-option">
+                  {item}
+                  {indicator && <Picker.ItemIndicator>{indicator}</Picker.ItemIndicator>}
+                </Picker.Item>
+              )}
+            </Picker.List>
+          </Picker.Popup>
+        </Picker.Positioner>
+      </Picker.Portal>
+    </>
+  );
+}
+
+export function Autocomplete({
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+  openOnInputClick = true,
+  id,
+  name,
+  form,
+  disabled,
+  readOnly,
+  required,
+  className,
+  ...input
+}: AutocompleteProps) {
+  return (
+    <Suggestion.Root<string>
+      items={items}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      openOnInputClick={openOnInputClick}
+      id={id}
+      name={name}
+      form={form}
+      disabled={disabled}
+      readOnly={readOnly}
+      required={required}
+    >
+      <Suggestion.Input className={cn("tact-input", className)} {...input} />
+      <Suggestions />
+    </Suggestion.Root>
+  );
+}
+
+export function Combobox({
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+  id,
+  name,
+  form,
+  disabled,
+  readOnly,
+  required,
+  className,
+  triggerLabel = "Show options",
+  emptyMessage = "No matches. Try another search.",
+  ...input
+}: ComboboxProps) {
+  return (
+    <Picker.Root<string>
+      items={items}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      id={id}
+      name={name}
+      form={form}
+      disabled={disabled}
+      readOnly={readOnly}
+      required={required}
+    >
+      <Picker.InputGroup className="tact-input-wrap">
+        <Picker.Input className={cn("tact-input", className)} {...input} />
+        <Picker.Trigger className="tact-step" aria-label={triggerLabel} aria-labelledby={undefined}>
+          <ChevronDownIcon size={16} />
+        </Picker.Trigger>
+      </Picker.InputGroup>
+      <Suggestions emptyMessage={emptyMessage} indicator={<CheckIcon size={16} />} />
+    </Picker.Root>
+  );
+}

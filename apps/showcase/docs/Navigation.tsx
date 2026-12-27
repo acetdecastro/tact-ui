@@ -3,18 +3,20 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useRef, useEffect, useState } from "react";
 import {
-  ArrowRightIcon,
   Button,
   Dialog,
+  Drawer,
   IconButton,
   MenuIcon,
   MonitorIcon,
   SearchIcon,
-  TextInput,
   scrollbarRef,
 } from "@tact-ui/react";
 import { Appearance } from "../components/Appearance";
-import { groups, links, sections, slug } from "./routes";
+import { groups, sections, slug } from "./routes";
+
+import type { Destination } from "./catalog";
+import { Search } from "./Search";
 
 const pages = [
   ["/", "Introduction"],
@@ -23,7 +25,7 @@ const pages = [
   ["/examples", "Examples"],
 ];
 
-export function Navigation() {
+export function Navigation({ destinations }: { destinations: Destination[] }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -33,6 +35,10 @@ export function Navigation() {
   const origin = useRef<HTMLElement | null>(null);
   useEffect(() => {
     function onSearch() {
+      if (open) {
+        setOpen(false);
+        return;
+      }
       const current = document.activeElement;
       origin.current = current instanceof HTMLElement && current !== document.body ? current : null;
       setQuery("");
@@ -50,9 +56,7 @@ export function Navigation() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("tact-search", onSearch);
     };
-  }, []);
-  const term = query.toLowerCase().replace(/[\s-]/g, "");
-  const results = links.filter((item) => item.name.toLowerCase().replaceAll(" ", "").includes(term));
+  }, [open]);
   const nav = (
     <nav aria-label="Documentation">
       {pages.map(([href, name]) => (
@@ -106,25 +110,16 @@ export function Navigation() {
               </IconButton>
             }
           >
-            <TextInput
-              aria-label="Search documentation"
-              placeholder="Search components, guides and examples"
-              ref={field}
-              value={query}
-              onValueChange={setQuery}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.parentElement?.querySelector("a")?.click();
+            <Search
+              destinations={destinations}
+              field={field}
+              query={query}
+              setQuery={setQuery}
+              close={(target) => {
+                if (target) origin.current = target;
+                setOpen(false);
               }}
             />
-            <div ref={scrollbarRef} className="guide-results tact-scrollbar">
-              {results.map((item) => (
-                <Link key={item.href} onClick={() => setOpen(false)} href={item.href}>
-                  {item.name}
-                  <ArrowRightIcon size={16} />
-                </Link>
-              ))}
-              {!results.length && <p role="status">No matches. Try “Button” or “Folio”.</p>}
-            </div>
           </Dialog>
           <Dialog
             title="Display settings"
@@ -136,7 +131,7 @@ export function Navigation() {
           >
             <Appearance />
           </Dialog>
-          <Dialog
+          <Drawer
             title="Navigation"
             open={mobile}
             onOpenChange={setMobile}
@@ -150,7 +145,7 @@ export function Navigation() {
               {nav}
               <GuideLinks close={() => setMobile(false)} />
             </div>
-          </Dialog>
+          </Drawer>
         </div>
       </div>
     </header>

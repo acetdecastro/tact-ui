@@ -1,7 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
-import { test, expect, type Page } from "@playwright/test";
 import { resolve } from "node:path";
-import { articles, slug, allComponents } from "../apps/showcase/docs/routes";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { allComponents, articles, slug } from "../apps/showcase/docs/routes";
 
 const captures = resolve(import.meta.dirname, "../docs/screenshots");
 const routes = ["marketing", "reader", "invoices", "dashboard"];
@@ -47,6 +47,74 @@ for (const route of routes) {
         if (width === 390 || width === 1440) await accessible(page);
       }
     }
+  });
+}
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`Relay entry and workspace at five widths in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    async function inspect(screen: string) {
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: width < 400 ? 844 : 900 });
+        await settle(page);
+        if (
+          screen === "overview" ||
+          (["entry", "project-cards", "detail"].includes(screen) && (width === 390 || width === 1440)) ||
+          (screen === "reports" && width === 1440)
+        ) {
+          await page.screenshot({
+            path: resolve(captures, `relay-${screen}-${width}-${colorScheme}.png`),
+            fullPage: true,
+            animations: "disabled",
+          });
+        }
+        if (width === 390 || width === 1440) await accessible(page);
+      }
+    }
+    await page.goto("/examples/relay");
+    await expect(page.locator("h1")).toHaveText("Sign in");
+    await inspect("entry");
+    await page.getByRole("button", { name: "Register" }).click();
+    await expect(page.locator("h1")).toHaveText("Create workspace");
+    await inspect("register");
+    await page.getByLabel("Display name").fill("Alex Reyes");
+    await page.getByLabel("Workspace name").fill("Forma Studio");
+    await page.getByRole("button", { name: "Create workspace" }).click();
+    await expect(page.locator("h1")).toHaveText("Overview");
+    await inspect("overview");
+    for (const [title, screen] of [
+      ["Project health", "reports"],
+      ["Team workload", "workload"],
+      ["Deadlines", "deadlines"],
+    ] as const) {
+      await page.getByRole("link", { name: title, exact: true }).click();
+      await expect(page.locator("h1")).toHaveText(title);
+      await inspect(screen);
+    }
+    await page.getByRole("link", { name: "Overview", exact: true }).click();
+    await page.getByRole("button", { name: "Complete task" }).click();
+    await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+    await accessible(page);
+    await page.getByRole("button", { name: "Dismiss notification" }).click();
+    await page.getByRole("link", { name: "Projects", exact: true }).click();
+    await expect(page.locator("h1")).toHaveText("Projects");
+    await inspect("projects");
+    await page.getByRole("radio", { name: "Cards" }).click();
+    await expect(page.locator(".relay-project-grid .tact-card")).toHaveCount(4);
+    await inspect("project-cards");
+    await page.getByRole("link", { name: "Website launch", exact: true }).click();
+    await expect(page.locator("h1")).toHaveText("Website launch");
+    await inspect("detail");
+    await page.getByRole("link", { name: "Tasks", exact: true }).click();
+    await expect(page.locator("h1")).toHaveText("Tasks");
+    await inspect("tasks");
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.getByRole("button", { name: "New task" }).click();
+    await expect(page.getByLabel("Task title")).toBeFocused();
+    await accessible(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await expect(page.getByRole("dialog", { name: "Relay" })).toBeVisible();
+    await accessible(page);
   });
 }
 test("foundation pages fit a phone and the introduction works in both themes", async ({ page }) => {
