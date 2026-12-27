@@ -40,7 +40,8 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
         return;
       }
       const current = document.activeElement;
-      origin.current = current instanceof HTMLElement && current !== document.body ? current : null;
+      origin.current =
+        current instanceof HTMLElement && current !== document.body ? current : search.current;
       setQuery("");
       setOpen(true);
     }
@@ -52,7 +53,10 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener("tact-search", onSearch);
+    const trigger = search.current;
+    trigger?.setAttribute("aria-keyshortcuts", "Meta+K Control+K");
     return () => {
+      trigger?.removeAttribute("aria-keyshortcuts");
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("tact-search", onSearch);
     };
@@ -98,14 +102,13 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
               setOpen(value);
             }}
             initialFocus={field}
-            finalFocus={() => (origin.current?.isConnected ? origin.current : search.current)}
+            finalFocus={() => {
+              if (!origin.current) return false;
+              return origin.current.isConnected ? origin.current : search.current;
+            }}
             className="guide-search"
             trigger={
-              <IconButton
-                ref={search}
-                aria-label="Search documentation"
-                aria-keyshortcuts="Meta+K Control+K"
-              >
+              <IconButton ref={search} aria-label="Search documentation">
                 <SearchIcon />
               </IconButton>
             }
@@ -115,8 +118,10 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
               field={field}
               query={query}
               setQuery={setQuery}
-              close={(target) => {
-                if (target) origin.current = target;
+              close={(reason) => {
+                // Native navigation focuses the fragment. Restoring focus on exit
+                // would move it again to the fragment's first tabbable child.
+                if (reason === "fragment") origin.current = null;
                 setOpen(false);
               }}
             />

@@ -13,6 +13,10 @@ async function scan(page: Page) {
 }
 
 async function search(page: Page, text: string) {
+  await expect(page.getByRole("button", { name: "Search documentation" })).toHaveAttribute(
+    "aria-keyshortcuts",
+    /Control\+K/,
+  );
   await page.keyboard.press("Control+k");
   const field = page.getByRole("combobox", { name: "Search documentation" });
   await expect(field).toBeFocused();
@@ -65,6 +69,8 @@ test("search reaches token and icon entries at phone width", async ({ page, cont
   await expect(page.locator(".guide-icons :target")).toBeInViewport();
   await expect(page.locator("#FilterIcon")).toBeFocused();
   await (await search(page, "BellIcon")).press("Enter");
+  // The exiting dialog can restore focus after the browser focuses the fragment.
+  await expect(page.locator(".guide-search")).toHaveCount(0);
   await expect(page.locator("#BellIcon")).toBeFocused();
   await page.keyboard.press("Tab");
   const copy = page.getByRole("button", { name: "Copy BellIcon import" });

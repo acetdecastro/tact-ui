@@ -42,7 +42,7 @@ interface SearchProps {
   field: Ref<HTMLInputElement>;
   query: string;
   setQuery: (value: string) => void;
-  close: (target?: HTMLElement | null) => void;
+  close: (reason?: "fragment") => void;
 }
 
 export function Search({ destinations, field, query, setQuery, close }: SearchProps) {
@@ -69,7 +69,7 @@ export function Search({ destinations, field, query, setQuery, close }: SearchPr
     // Native fragment navigation moves the keyboard starting point and
     // paints :target. History pushState scrolls but omits those two steps.
     if (fragment) {
-      close(path === window.location.pathname ? document.getElementById(fragment) : null);
+      close("fragment");
       window.location.assign(item.href);
     } else {
       close();
