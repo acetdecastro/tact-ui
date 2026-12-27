@@ -1,3 +1,4 @@
+import { Progress } from "@tact-ui/react";
 import styles from "./book.module.css";
 
 type BookProps = {
@@ -14,5 +15,27 @@ export function Book({ progress, large = false }: BookProps) {
     <span className={large ? styles.large : styles.book} aria-hidden="true">
       <span className={styles.ribbon} style={{ left: `${position * 100}%` }} />
     </span>
+  );
+}
+
+export function ReadingProgress({
+  minutes,
+  goal,
+  className,
+}: {
+  minutes: number;
+  goal: number;
+  className?: string;
+}) {
+  return (
+    <Progress
+      className={className}
+      value={minutes}
+      max={goal}
+      aria-label="Daily reading"
+      aria-valuetext={`${minutes} of ${goal} minutes`}
+    >
+      <Book progress={minutes / goal} />
+    </Progress>
   );
 }

@@ -4,12 +4,12 @@ import {
   ArrowLeftIcon,
   Button,
   CheckIcon,
-  Dialog,
   EyeIcon,
   EyeOffIcon,
   Field,
   IconButton,
   MonitorIcon,
+  Popover,
   TextInput,
 } from "@tact-ui/react";
 import { Appearance } from "../components/Appearance";
@@ -78,8 +78,9 @@ export function Auth({ onEnter }: AuthProps) {
           <ArrowLeftIcon size={16} />
           Examples
         </Button>
-        <Dialog
+        <Popover
           title="Display settings"
+          align="end"
           trigger={
             <IconButton aria-label="Appearance">
               <MonitorIcon />
@@ -87,7 +88,7 @@ export function Auth({ onEnter }: AuthProps) {
           }
         >
           <Appearance />
-        </Dialog>
+        </Popover>
       </header>
       <main id="main">
         <ProjectFolder open={register} />

@@ -28,7 +28,7 @@
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-track {
       margin: var(--tact-space-1);
     }
-    .tact-dialog::-webkit-scrollbar-track {
+    :is(.tact-dialog, .tact-popover)::-webkit-scrollbar-track {
       margin: var(--tact-space-4);
     }
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb {

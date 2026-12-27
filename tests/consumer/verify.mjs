@@ -33,8 +33,10 @@ function inspectBundle({ output }) {
   );
   assert.deepEqual(
     icons.map((id) => id.split("/dist/").pop()).sort(),
-    ["check", "chevron-down", "minus", "plus", "x"].map((name) => `line/icons/${name}.js`),
-    "Only the combobox, stepper and dialog icons belong in this consumer",
+    ["check", "chevron-down", "chevron-right", "minus", "plus", "x"].map(
+      (name) => `line/icons/${name}.js`,
+    ),
+    "Only the combobox, stepper, disclosure and close icons belong in this consumer",
   );
 }
 
@@ -51,6 +53,10 @@ function inspectPackage() {
     "components/number-field",
     "components/autocomplete",
     "components/feedback",
+    "components/avatar",
+    "components/collapsible",
+    "components/popover",
+    "components/progress",
   ]) {
     assert.match(readFileSync(join(dist, `${entry}.js`), "utf8"), directive, entry);
   }
@@ -149,6 +155,24 @@ async function checkPage(page, tailwind, tokens) {
     await expect(action.locator('svg[aria-hidden="true"]')).toBeVisible();
     await section.getByRole("radio", { name: "Month" }).press("ArrowRight");
     await expect(section.getByRole("radio", { name: "Year" })).toBeChecked();
+    const details = section.getByRole("button", { name: "Collection details" });
+    await details.press("Enter");
+    const progress = section.getByRole("progressbar", { name: "Invoices paid" });
+    await expect(progress).toHaveAttribute("aria-valuenow", "3");
+    await expect(progress.locator(".tact-progress-step")).toHaveCount(5);
+    const owner = section.getByRole("button", { name: "View owner" });
+    await owner.click();
+    const popover = section.getByRole("dialog", { name: "Account owner" });
+    await expect(popover).toHaveCSS("font-family", family);
+    const avatar = popover.getByRole("img", { name: "Mia Santos" });
+    await expect(avatar).toHaveText("MS");
+    await expect(avatar).toHaveCSS("width", "44px");
+    const done = popover.getByRole("button", { name: "Done" });
+    await expect(done).toHaveCSS("min-height", height);
+    await done.click();
+    await expect(owner).toBeFocused();
+    await details.click();
+    await expect(progress).toBeHidden();
     await action.focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "New invoice" });

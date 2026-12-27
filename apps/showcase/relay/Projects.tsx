@@ -20,7 +20,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { projectsHref } from "./links";
 import { filterTasks, type Project, type ProjectView, progress } from "./model";
-import { Progress } from "./Progress";
+import { TaskProgress } from "./TaskProgress";
 import { TaskList } from "./Tasks";
 import type { WorkProps } from "./ui";
 import "./work.css";
@@ -44,7 +44,7 @@ function ProjectProgress({ done, total, status }: ReturnType<typeof progress>) {
           <span>
             {done} of {total}
           </span>
-          <Progress done={done} total={total} />
+          <TaskProgress done={done} total={total} />
         </>
       )}
     </div>

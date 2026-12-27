@@ -55,6 +55,12 @@ Keep the desktop page scrollbar visible with `tact-scrollbar` on `html`. For nes
 
 Use an outlined [Card](http://localhost:3000/components/card) to group one subject with its details and actions. Relay uses one for the featured task on Overview and one for the project summary on Project detail. Keep totals, queues and tables outside the outline so people can compare them. Put a real heading inside CardTitle. Only the links and controls receive focus. Use the surface, subtle border and large radius tokens without a shadow or hover lift.
 
+Use [Avatar](http://localhost:3000/components/avatar) to identify someone. Give it a name and let the initials occupy the same space as a photo. When a visible name already identifies the person, hide the avatar from assistive technology.
+
+Pair [Progress](http://localhost:3000/components/progress) with a visible count and an accessible name. Use steps for a small number of tasks, a continuous track for longer lists and a striped track for an unknown value. A product can supply its own artwork, as Folio does with the bookmark. Keep controls outside the progress bar.
+
+Use [Collapsible](http://localhost:3000/components/collapsible) for optional details that expand in place. Keep the trigger available while the panel closes. A [Popover](http://localhost:3000/components/popover) lets someone check a summary or change a setting beside the trigger. Keep the page usable and the panel short. Use a dialog for decisions that need the person’s full attention.
+
 Prefer native elements for content, tables, links and simple inputs. Base UI manages composite interactions. Supply a real name, preserve the ref and compose triggers using `render`. Use the primary action once per task. Keep secondary controls quiet. Loading retains the action name and prevents duplicate activation. Keep unavailable, empty and filtered-out states distinct. Explain a recovery action when one is available. Use undo for reversible changes.
 
 Use a persistent Notice for a recovery action that needs to stay on screen. Reserve a Toast for a brief confirmation. An optional shortcut such as Undo may appear in the Toast when it remains available elsewhere after dismissal. Relay keeps Undo last change in the account menu. Keep the status region mounted and move focus to a useful control if an action removes its own trigger.

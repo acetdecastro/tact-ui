@@ -13,8 +13,8 @@ export const sections = {
   Guides: ["Layout patterns", "Theming", "Accessibility"],
 };
 export const groups = {
-  Layout: ["Container", "Stack", "Inline", "Divider", "Card", "Tabs"],
-  Information: ["Text", "Heading", "Metric", "ListRow", "Status", "Notice"],
+  Layout: ["Container", "Stack", "Inline", "Divider", "Card", "Collapsible", "Tabs"],
+  Information: ["Text", "Heading", "Metric", "ListRow", "Avatar", "Progress", "Status", "Notice"],
   Actions: ["Button", "IconButton", "Link"],
   Forms: [
     "Field",
@@ -29,7 +29,7 @@ export const groups = {
     "SegmentedControl",
     "Switch",
   ],
-  Overlays: ["Dialog", "AlertDialog", "Drawer", "Menu", "Tooltip", "Toast"],
+  Overlays: ["Dialog", "AlertDialog", "Drawer", "Popover", "Menu", "Tooltip", "Toast"],
   Data: ["Table", "EmptyState", "Skeleton", "Pagination"],
 };
 export const examples = [

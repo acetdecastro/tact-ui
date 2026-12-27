@@ -1,10 +1,12 @@
 import {
+  Avatar,
   Button,
   ChartBarIcon,
   CheckIcon,
-  ChevronRightIcon,
   ChevronUpIcon,
   CircleCheckIcon,
+  Collapsible,
+  CollapsibleIndicator,
   Dialog,
   Drawer,
   FolderIcon,
@@ -22,10 +24,10 @@ import {
 import { tokens } from "@tact-ui/tokens";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ComponentProps, useId, useRef, useState } from "react";
+import { type ComponentProps, useRef, useState } from "react";
 import { Appearance } from "../components/Appearance";
 import { type Destination, projectsHref, relayHref, reportHref, reports, tasksHref } from "./links";
-import { initials, type Session } from "./model";
+import type { Session } from "./model";
 import { RelayMark } from "./RelayMark";
 
 // The rows and toggle have different insets. Keep all popups 8px beyond the sidebar.
@@ -76,7 +78,6 @@ function ReportLinks({
   onNavigate,
 }: Omit<NavigationProps, "signOut" | "undo">) {
   const router = useRouter();
-  const id = useId();
   const current = route.view === "reports" ? route.report.id : null;
   if (collapsed && !onNavigate) {
     return (
@@ -101,35 +102,33 @@ function ReportLinks({
   }
 
   return (
-    <div className="relay-reports-nav">
-      <Button
-        variant="ghost"
-        aria-controls={id}
-        aria-expanded={reportsOpen}
-        data-active={!!current && !reportsOpen}
-        onClick={toggleReports}
-      >
-        <ChartBarIcon />
-        <span>Reports</span>
-        <ChevronRightIcon size={16} className="relay-caret" />
-      </Button>
-      <div className="relay-subnav" id={id} inert={!reportsOpen}>
-        <ul aria-label="Reports">
-          {reports.map((report) => (
-            <li key={report.id}>
-              <Link
-                href={reportHref(report.id)}
-                tabIndex={0}
-                onNavigate={onNavigate}
-                aria-current={current === report.id ? "page" : undefined}
-              >
-                {report.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <Collapsible
+      className="relay-reports-nav"
+      open={reportsOpen}
+      onOpenChange={toggleReports}
+      trigger={
+        <Button variant="ghost" data-active={!!current && !reportsOpen}>
+          <ChartBarIcon />
+          <span>Reports</span>
+          <CollapsibleIndicator className="relay-caret" />
+        </Button>
+      }
+    >
+      <ul className="relay-subnav" aria-label="Reports">
+        {reports.map((report) => (
+          <li key={report.id}>
+            <Link
+              href={reportHref(report.id)}
+              tabIndex={0}
+              onNavigate={onNavigate}
+              aria-current={current === report.id ? "page" : undefined}
+            >
+              {report.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Collapsible>
   );
 }
 
@@ -178,7 +177,7 @@ function Navigation({ route, session, toggleReports, undo, signOut, onNavigate }
         trigger={
           <Button variant="ghost" className="relay-account" ref={account}>
             <span className="sr-only">Account menu</span>
-            <span className="relay-initials">{initials(member.name)}</span>
+            <Avatar name={member.name} size="sm" aria-hidden={!compact} />
             {!compact && (
               <>
                 <span className="relay-identity">

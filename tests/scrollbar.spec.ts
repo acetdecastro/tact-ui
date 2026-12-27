@@ -94,7 +94,12 @@ for (const colorScheme of ["light", "dark"] as const) {
     const bounds = await menu.boundingBox();
     if (!bounds) throw new Error("The Select popup is missing");
     const x = bounds.x + bounds.width - 7;
-    const y = bounds.y + 48;
+    // The selected option and the length of the component list determine the thumb position.
+    const thumbCenter = await menu.evaluate(
+      ({ scrollTop, clientHeight, scrollHeight }) =>
+        ((scrollTop + clientHeight / 2) / scrollHeight) * clientHeight,
+    );
+    const y = bounds.y + Math.round(thumbCenter);
     // Chromium can return the resting pseudo-style while painting a hovered thumb.
     // Compare a slice through the actual grip before moving the scroll position.
     const grip = () => page.screenshot({ clip: { x: x - 6, y, width: 12, height: 4 } });
@@ -117,12 +122,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(menu).toHaveCSS(opacity, "1");
     const hovered = await grip();
     expect(hovered).not.toEqual(visible);
+    const beforeDrag = await offset(menu);
     await page.mouse.down();
     expect(await grip()).not.toEqual(hovered);
-    await page.mouse.move(x, bounds.y + 110, { steps: 8 });
+    await page.mouse.move(x, y + 60, { steps: 8 });
     await page.mouse.up();
     expect(await menu.boundingBox()).toEqual(bounds);
-    await expect.poll(() => offset(menu)).toBeGreaterThan(0);
+    await expect.poll(() => offset(menu)).toBeGreaterThan(beforeDrag);
     expect(await offset(rail)).toBe(0);
     await menu.hover();
     await expect(menu).toHaveCSS(opacity, "0");

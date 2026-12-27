@@ -86,6 +86,44 @@ export const overlayGuides = {
     states:
       "Open your library. Try swiping toward the right edge on a touch screen or choose Done to return.",
   },
+  Popover: {
+    group: "Overlays",
+    description: "Open a small panel beside a control while keeping the page available.",
+    anatomy:
+      "A trigger anchors a panel with a title, a close button and space for related controls. It adjusts to the available viewport.",
+    props: [
+      ["trigger", "ReactElement", "Required. Pass a Button or a named IconButton."],
+      ["title", "ReactNode", "Required. Names the panel."],
+      ["description", "ReactNode", "Optional context below the title."],
+      ["children", "ReactNode", "Panel content, including any actions."],
+      [
+        "open / defaultOpen",
+        "boolean",
+        "Control visibility or set the initial state. Defaults to closed.",
+      ],
+      ["onOpenChange", "(open, details) => void", "Receives open and close requests."],
+      [
+        "side",
+        "top | bottom | left | right | inline-start | inline-end",
+        "Preferred side. Defaults to bottom.",
+      ],
+      ["align", "start | center | end", "Alignment along the trigger. Defaults to center."],
+      ["sideOffset", "number | function", "Distance from the trigger in CSS pixels. Defaults to 8."],
+      ["initialFocus / finalFocus", "Base UI focus target", "Choose where focus starts and returns."],
+      ["className / ref", "string / Ref<HTMLDivElement>", "Apply to the scrollable panel."],
+      [
+        "PopoverClose",
+        "Button props",
+        "Closes the panel without submitting a form. Defaults to secondary.",
+      ],
+    ],
+    usage:
+      "Use for quick filters, appearance settings or a short report. Choose Menu for a list of commands and Dialog when the user needs to finish a task before continuing.",
+    accessibility:
+      "Tab can leave the panel. Escape and Close return focus to the trigger. Pressing another control outside dismisses the panel and lets that control respond.",
+    states:
+      "Open Filters and include completed tasks. The count updates immediately. Choose Done or press Escape to return.",
+  },
   Menu: {
     group: "Overlays",
     description: "Offer a small set of commands for the current item.",

@@ -2,6 +2,7 @@ import "@tact-ui/react/fonts.css";
 import "@tact-ui/react/styles.css";
 import {
   Autocomplete,
+  Avatar,
   Button,
   Card,
   CardAction,
@@ -10,6 +11,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Collapsible,
+  CollapsibleIndicator,
   Combobox,
   Dialog,
   DialogClose,
@@ -19,6 +22,9 @@ import {
   Notice,
   NumberField,
   PlusIcon,
+  Popover,
+  PopoverClose,
+  Progress,
   SegmentedControl,
   Stack,
   scrollbarRef,
@@ -54,6 +60,19 @@ function Consumer() {
           </CardHeader>
           <CardContent>
             <Metric label="Total revenue" value="₱126,000.00" />
+            <Collapsible
+              trigger={
+                <Button variant="ghost">
+                  Collection details <CollapsibleIndicator />
+                </Button>
+              }
+            >
+              <Progress aria-label="Invoices paid" value={3} max={5} variant="segmented" />
+              <Popover title="Account owner" trigger={<Button variant="ghost">View owner</Button>}>
+                <Avatar name="Mia Santos" />
+                <PopoverClose>Done</PopoverClose>
+              </Popover>
+            </Collapsible>
           </CardContent>
           <CardFooter>
             <Dialog

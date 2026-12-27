@@ -125,6 +125,86 @@ export const coreGuides = {
     states:
       "Complete the task to update the count, then press the same button to reopen it. Switch to Minimal to see a small card with just a header.",
   },
+  Collapsible: {
+    group: "Layout",
+    description: "Show or hide a section without leaving the page.",
+    anatomy:
+      "A button controls a panel directly below it. CollapsibleIndicator adds a chevron that turns as the panel opens.",
+    props: [
+      ["trigger", "ReactElement", "Required. Pass a Button with a stable name."],
+      content,
+      [
+        "open / defaultOpen",
+        "boolean",
+        "Control the panel or choose its initial state. Defaults to closed.",
+      ],
+      ["onOpenChange", "(open, details) => void", "Receives the requested state."],
+      ["disabled", "boolean", "Prevents toggling the panel."],
+      ["keepMounted", "boolean", "Preserve local state inside a closed panel. Defaults to false."],
+      ["className / ref", "string / Ref<HTMLDivElement>", "Apply to the outer container."],
+      [
+        "CollapsibleIndicator",
+        "Optional child",
+        "Place inside the trigger. Accepts className and a ref.",
+      ],
+    ],
+    usage:
+      "Group secondary details or related navigation links. Relay controls the Reports panel from the workspace so it remembers each person’s preference.",
+    accessibility:
+      "Enter and Space toggle the panel. The trigger announces its expanded state. Closed content stays out of the tab order, including during the exit animation.",
+    states: "Close Project team, then reopen it with the keyboard. Focus stays on the trigger.",
+  },
+  Avatar: {
+    group: "Information",
+    description: "Identify a person by their photo or initials.",
+    anatomy: "A circular image with a fallback that occupies the same space while the photo loads.",
+    props: [
+      ["name", "string", "Required. Supplies the accessible name and the initials."],
+      ["src", "string", "Optional image URL. Photos are cropped to fill the circle."],
+      ["fallback", "ReactNode", "Replace the automatic initials with a short label or icon."],
+      ["size", "sm | md | lg", "36, 44 or 52 logical units. Defaults to md."],
+      ["className / ref", "string / Ref<HTMLSpanElement>", "Apply to the outer span."],
+    ],
+    usage:
+      "Use a small avatar beside a team member and a larger one for an account. For an unassigned task, supply a group icon as the fallback.",
+    accessibility:
+      "The avatar has an image role and uses the person’s name. Set aria-hidden on it when the same name is already present beside it. Put account actions on a named button.",
+    states:
+      "Edit the name to see the initials change. Clearing it shows a question mark. A missing or failed photo uses the same fallback.",
+  },
+  Progress: {
+    group: "Information",
+    description: "Show how much of a goal is complete.",
+    anatomy:
+      "A named progress bar contains a continuous track, a row of steps or your own visual. Folio uses a ribbon to mark reading time.",
+    props: [
+      [
+        "value",
+        "number | null",
+        "Required. Clamped between zero and max. Use null for unknown progress.",
+      ],
+      ["max", "number", "Positive total. Defaults to 100."],
+      [
+        "variant",
+        "continuous | segmented",
+        "Defaults to continuous. Segmented draws one step per unit for whole totals up to 16.",
+      ],
+      [
+        "aria-label / aria-labelledby",
+        "string",
+        "Name the goal with a label or a reference to visible text.",
+      ],
+      ["aria-valuetext", "string", "Describe the value in context, such as 24 of 30 minutes."],
+      ["children", "ReactNode", "Optional custom artwork replaces the built-in track."],
+      ["className / ref", "string / Ref<HTMLDivElement>", "Apply to the progress bar."],
+    ],
+    usage:
+      "Use steps for a short task list. Larger or fractional totals use a continuous bar. Show an empty state when there is no work to do.",
+    accessibility:
+      "Pair the bar with a visible count. Keep labels and controls outside the bar. Unknown progress uses a striped track and omits the numeric value.",
+    states:
+      "Complete or reopen a task. Turn off Show steps to see the same value on a continuous track.",
+  },
   Text: {
     group: "Information",
     description: "Choose a reading size and level of emphasis independently.",

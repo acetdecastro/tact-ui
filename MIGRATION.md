@@ -1,8 +1,19 @@
 # Upgrading tact-ui
 
+## Moving from 1.1 to 1.2
+
+Use the [1.2.0 installer](docs/distribution.md) to update both packages together. Existing imports and session data continue to work. Keep the previous vendor folder until the new lockfile passes a clean install and the app’s tests.
+
+| Existing pattern | Optional migration |
+| --- | --- |
+| Initials in an account button | Provide a name to Avatar. Pass an image URL with `src` or supply an icon as `fallback`. Hide the avatar from assistive technology when the same name is adjacent. |
+| Custom completion bar | Give Progress a value, a positive max and an accessible name. Choose `variant="segmented"` for short lists. For a custom visual, pass it as children and remove the old progressbar role. |
+| Expandable section | Pass the existing button as the Collapsible trigger. Remove manual `aria-expanded`, panel IDs and visibility logic. Use `keepMounted` for drafts that should survive closing. |
+| Quick settings dialog | Give Popover a trigger and a title. Use PopoverClose for Done. Keep Dialog for tasks that require focus containment. |
+
 ## Moving from 1.0 to 1.1
 
-Install both packages together with the [1.1.0 installer](docs/distribution.md). Keep the old vendor folder until the new lockfile passes a clean install and the app's tests.
+Install both packages together with the installer bundled with that release.
 
 - Existing Combobox string lists still work. For separate IDs and labels, pass `items={[{ value: "p1", label: "Website launch" }]}`. Set `value` or `defaultValue` to the ID. Form data and `onValueChange` use that ID. Supply descriptions when labels repeat. Autocomplete still accepts free text.
 - Notice and Toast default to `neutral`. Set `tone` to `success`, `information`, `warning` or `error` to add a visual cue. Keep the message clear on its own. Notice uses `role="status"` unless you explicitly request `role="alert"`.

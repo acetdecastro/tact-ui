@@ -1,0 +1,40 @@
+.tact-progress-track {
+  height: var(--tact-space-2);
+}
+.tact-progress[data-variant="segmented"] > .tact-progress-track {
+  display: flex;
+  gap: min(var(--tact-space-1), 2.5%);
+}
+.tact-progress-step {
+  flex: 1;
+}
+.tact-progress[data-variant="continuous"] > .tact-progress-track,
+.tact-progress-step {
+  background: var(--tact-color-border-subtle);
+  border-radius: var(--tact-radius-full);
+}
+.tact-progress-indicator {
+  display: block;
+  height: 100%;
+  background: var(--tact-color-text-primary);
+  border-radius: inherit;
+  transition: width var(--tact-duration-transition) var(--tact-ease-standard);
+}
+/* Unknown work has no implied completion point, including under reduced motion. */
+.tact-progress-indicator[data-indeterminate] {
+  background: repeating-linear-gradient(
+    120deg,
+    var(--tact-color-text-primary) 0 var(--tact-space-1),
+    transparent var(--tact-space-1) var(--tact-space-2)
+  );
+}
+@media (forced-colors: active) {
+  .tact-progress[data-variant="continuous"] > .tact-progress-track,
+  .tact-progress-step {
+    outline: var(--tact-border-width) solid CanvasText;
+  }
+  .tact-progress-indicator {
+    --tact-color-text-primary: CanvasText;
+    forced-color-adjust: none;
+  }
+}

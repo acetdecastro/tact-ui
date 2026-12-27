@@ -95,28 +95,12 @@
 }
 .relay-caret {
   margin-inline-start: auto;
-  transition: transform var(--tact-duration-selection) var(--tact-ease-standard);
-}
-[aria-expanded="true"] > .relay-caret {
-  transform: rotate(90deg);
 }
 .relay-subnav {
-  display: grid;
-  grid-template-rows: 1fr;
-  transition:
-    grid-template-rows var(--tact-duration-selection) var(--tact-ease-standard),
-    visibility var(--tact-duration-selection);
-}
-.relay-subnav[inert] {
-  grid-template-rows: 0fr;
-  visibility: hidden;
-}
-.relay-subnav > ul {
-  min-width: 0;
   overflow: hidden;
   position: relative;
 }
-.relay-subnav > ul::before {
+.relay-subnav::before {
   content: "";
   position: absolute;
   inset-block: var(--tact-space-1);
@@ -129,13 +113,18 @@
   align-items: center;
   margin-inline-start: var(--tact-size-sm);
   padding-inline: var(--tact-space-3);
-  min-height: var(--tact-size-md);
+  min-height: var(--tact-control-height);
   font-size: var(--tact-type-label);
   color: var(--tact-color-text-secondary);
   border-radius: var(--tact-radius-md);
   white-space: nowrap;
   outline-offset: -2px;
   transition: background var(--tact-duration-press);
+}
+@media (pointer: coarse) {
+  .relay-subnav a {
+    min-height: max(var(--tact-size-md), var(--tact-control-height));
+  }
 }
 @media (hover: hover) {
   .relay-subnav a:hover {
@@ -148,16 +137,8 @@
   padding: var(--tact-space-2);
   text-align: start;
 }
-.relay-initials {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  display: grid;
-  place-content: center;
-  flex: none;
-  font-size: var(--tact-type-label);
-  text-transform: uppercase;
-  width: var(--tact-size-sm);
-  aspect-ratio: 1;
-  border-radius: 50%;
+.relay-account .tact-avatar {
+  color: inherit;
 }
 .relay-identity {
   min-width: 0;
@@ -185,7 +166,7 @@
   white-space: nowrap;
   text-align: start;
 }
-.relay-sidebar :is(.relay-nav svg, .relay-initials) {
+.relay-sidebar :is(.relay-nav svg, .tact-avatar) {
   justify-self: center;
 }
 .relay-sidebar .relay-account {
@@ -203,7 +184,7 @@
   :is(
     .relay-brand,
     .relay-nav .tact-button > span,
-    .relay-subnav > ul,
+    .relay-subnav,
     .relay-identity,
     .relay-account > svg
   ) {
@@ -214,7 +195,7 @@
     :is(
       .relay-brand,
       .relay-nav .tact-button > span,
-      .relay-subnav > ul,
+      .relay-subnav,
       .relay-identity,
       .relay-account > svg,
       .relay-caret

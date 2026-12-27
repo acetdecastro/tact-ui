@@ -14,3 +14,7 @@ export * from "./components/choices.js";
 export * from "./components/autocomplete.js";
 export * from "./components/number-field.js";
 export * from "./components/feedback.js";
+export * from "./components/avatar.js";
+export * from "./components/collapsible.js";
+export * from "./components/progress.js";
+export * from "./components/popover.js";

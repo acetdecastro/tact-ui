@@ -6,6 +6,8 @@ import {
   DialogClose,
   Drawer,
   Notice,
+  Popover,
+  PopoverClose,
   ToastProvider,
   useToast,
 } from "@tact-ui/react";
@@ -15,6 +17,66 @@ import { createRef } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(cleanup);
+
+test("a popover forwards panel and trigger refs and closes without submitting a nested form", async () => {
+  const user = userEvent.setup();
+  const submit = vi.fn();
+  const trigger = createRef<HTMLButtonElement>();
+  const panel = createRef<HTMLDivElement>();
+  const field = createRef<HTMLInputElement>();
+  const done = createRef<HTMLButtonElement>();
+  render(
+    <div data-tact-theme="dark">
+      <Popover
+        title="Quick search"
+        description="Search by name"
+        trigger={<Button ref={trigger}>Find</Button>}
+        ref={panel}
+        initialFocus={field}
+      >
+        <form onSubmit={submit}>
+          <input aria-label="Name" ref={field} />
+          <PopoverClose ref={done}>Done</PopoverClose>
+        </form>
+      </Popover>
+    </div>,
+  );
+  await user.click(screen.getByRole("button", { name: "Find" }));
+  const popup = await screen.findByRole("dialog", {
+    name: "Quick search",
+    description: "Search by name",
+  });
+  expect(panel.current).toBe(popup);
+  expect(popup.closest('[data-tact-theme="dark"]')).toBeTruthy();
+  await waitFor(() => expect(document.activeElement).toBe(field.current));
+  const close = screen.getByRole("button", { name: "Done" });
+  expect(done.current).toBe(close);
+  await user.click(close);
+  await waitFor(() => expect(document.activeElement).toBe(trigger.current));
+  expect(submit).not.toHaveBeenCalled();
+});
+
+test("controlled popovers wait for state changes and report Escape", async () => {
+  const user = userEvent.setup();
+  const change = vi.fn();
+  const view = (open: boolean) => (
+    <Popover title="Totals" open={open} onOpenChange={change} trigger={<Button>Reports</Button>}>
+      Six invoices
+    </Popover>
+  );
+  const { rerender } = render(view(false));
+  await user.click(screen.getByRole("button", { name: "Reports" }));
+  expect(change).toHaveBeenCalledWith(true, expect.anything());
+  expect(screen.queryByRole("dialog")).toBeNull();
+  rerender(view(true));
+  const close = await screen.findByRole("button", { name: "Close" });
+  await waitFor(() => expect(document.activeElement).toBe(close));
+  await user.keyboard("{Escape}");
+  expect(change).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: "escape-key" }));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  rerender(view(false));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
 
 test("a nested alert focuses Cancel, closes independently, and confirms only by explicit action", async () => {
   const user = userEvent.setup();

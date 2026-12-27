@@ -5,14 +5,6 @@ const tomorrow = "2027-05-17";
 export type Identity = { name: string; workspace: string };
 export type Member = { id: string; name: string };
 
-export function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => Array.from(part)[0])
-    .join("");
-}
-
 export type Project = { id: string; name: string; description: string };
 export type Task = {
   id: string;

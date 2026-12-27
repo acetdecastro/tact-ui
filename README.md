@@ -1,4 +1,4 @@
-# tact-ui 1.1
+# tact-ui 1.2
 
 A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and five product examples.
 
@@ -33,13 +33,13 @@ See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contribu
 
 ## Install in a separate app
 
-Run `npm run pack:local` here and extract `artifacts/tact-ui-1.1.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
+Run `npm run pack:local` here and extract `artifacts/tact-ui-1.2.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
 
 ```sh
-node "/path/to/tact-ui-1.1.0/install.mjs"
+node "/path/to/tact-ui-1.2.0/install.mjs"
 ```
 
-Keep the two archives under `vendor/tact-ui/1.1.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
+Keep the two archives under `vendor/tact-ui/1.2.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -148,11 +148,11 @@ Start from the public [component exports](packages/react/src/index.ts). Add shar
 
 | Group | Public components |
 | --- | --- |
-| Layout | Container, Stack, Inline, Divider, [Card](http://localhost:3000/components/card), CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, Tabs |
-| Information | Text, Heading, Metric, ListRow, Status, Notice |
+| Layout | Container, Stack, Inline, Divider, [Card](http://localhost:3000/components/card), CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, [Collapsible](http://localhost:3000/components/collapsible), CollapsibleIndicator, Tabs |
+| Information | Text, Heading, Metric, ListRow, [Avatar](http://localhost:3000/components/avatar), [Progress](http://localhost:3000/components/progress), Status, Notice |
 | Actions | Button, IconButton, Link |
 | Forms | Field, Label, TextInput, Textarea, NumberField, Checkbox, Select, Autocomplete, Combobox, SegmentedControl, Switch |
-| Overlays | Dialog, DialogClose, Drawer, AlertDialog, Menu, Tooltip, TooltipProvider, ToastProvider, useToast |
+| Overlays | Dialog, DialogClose, Drawer, AlertDialog, [Popover](http://localhost:3000/components/popover), PopoverClose, Menu, Tooltip, TooltipProvider, ToastProvider, useToast |
 | Data | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableContainer, TableSortHead, EmptyState, Skeleton, Pagination |
 
 ### Stateful actions
@@ -209,7 +209,7 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 
 [CI](.github/workflows/verify.yml) runs the web checks on Linux, builds the release bundle and checks Swift on macOS. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
 
-### Local 1.1.0
+### Local 1.2.0
 
 Next.js 16.5.3, React and React DOM 19.3.1, TypeScript 7.1.2, Base UI 1.10.0, Tailwind CSS, CLI and PostCSS adapter 4.3.5, PostCSS 8.5.35, Sunghyun Sans Std 1.2.0, Kubai Icons React 0.35.2. Tooling uses Biome 2.6.12, Vitest 5.1.2, Playwright 1.66.1 and the axe Playwright adapter 4.14.1.
 

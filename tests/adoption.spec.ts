@@ -90,6 +90,10 @@ test("search indexes grouped props and component helpers", async ({ page }) => {
     ["NumberField max", "NumberField · max"],
     ["TableSortHead onSort", "TableSortHead · onSort"],
     ["CardAction", "Card"],
+    ["CollapsibleIndicator", "Collapsible"],
+    ["PopoverClose", "Popover"],
+    ["initials", "Avatar"],
+    ["progressbar", "Progress"],
     ["scrollbarRef", "Scrollbars"],
   ]) {
     await field.fill(term);

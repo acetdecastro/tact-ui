@@ -1,7 +1,9 @@
 import {
+  Avatar,
   ChevronRightIcon,
   EmptyState,
   Metric,
+  Progress,
   Table,
   TableBody,
   TableCell,
@@ -13,16 +15,8 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { projectsHref, type Report, tasksHref } from "./links";
-import {
-  type Filters,
-  filterTasks,
-  initials,
-  openByDeadline,
-  progress,
-  stats,
-  type Task,
-} from "./model";
-import { Progress } from "./Progress";
+import { type Filters, filterTasks, openByDeadline, progress, stats, type Task } from "./model";
+import { TaskProgress } from "./TaskProgress";
 import { TaskDate, TaskList } from "./Tasks";
 import type { WorkProps } from "./ui";
 import "./work.css";
@@ -67,11 +61,7 @@ function ReportRow({
     <TableRow>
       <TableCell>
         <Link href={href}>
-          {avatar && (
-            <span className="relay-initials" aria-hidden="true">
-              {avatar}
-            </span>
-          )}
+          {avatar}
           {label}
         </Link>
       </TableCell>
@@ -120,7 +110,7 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
                 href={projectsHref(project.id)}
                 next={open.find((task) => task.projectId === project.id)}
               >
-                <Progress done={done} total={total} />
+                <TaskProgress done={done} total={total} />
                 <span>{total ? `${done} of ${total}` : "No tasks"}</span>
               </ReportRow>
             );
@@ -150,11 +140,21 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
               label={name}
               href={tasksHref({ assignee: id, status: "open" })}
               next={tasks[0]}
-              avatar={id === "unassigned" ? <UsersIcon size={16} /> : initials(name)}
+              avatar={
+                <Avatar
+                  name={name}
+                  size="sm"
+                  aria-hidden="true"
+                  fallback={id === "unassigned" ? <UsersIcon size={16} /> : undefined}
+                />
+              }
             >
-              <div className="relay-load" aria-hidden="true">
-                <span style={{ width: `${(tasks.length / maximum) * 100}%` }} />
-              </div>
+              <Progress
+                className="relay-progress"
+                aria-hidden="true"
+                value={tasks.length}
+                max={maximum}
+              />
               <span>{tasks.length} open</span>
             </ReportRow>
           ))}

@@ -3,6 +3,36 @@ import { expect, test } from "@playwright/test";
 // Keep a real page gutter when measuring the drawer against the viewport edge.
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
+test("popover keeps filters in scope and lets the next control respond on first press", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/components/popover");
+  const preview = page.locator(".guide-preview");
+  const trigger = preview.getByRole("button", { name: "Filters" });
+  const compact = page.getByRole("button", { name: "Compact", exact: true });
+  await compact.click();
+  await trigger.press("Enter");
+  const panel = preview.getByRole("dialog", { name: "Task filters" });
+  const toggle = panel.getByRole("switch", { name: "Show completed tasks" });
+  const done = panel.getByRole("button", { name: "Done" });
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await expect(panel).toHaveCSS("transition-duration", "0s");
+  await expect(done).toHaveCSS("min-height", "36px");
+  await expect(toggle).toBeFocused();
+  await toggle.press("Space");
+  await expect(preview.getByRole("status")).toHaveText("5 tasks");
+  await done.click();
+  await expect(trigger).toBeFocused();
+  await trigger.press("Space");
+  await expect(toggle).toBeChecked();
+  await compact.click();
+  await expect(panel).toBeHidden();
+  await expect(compact).toHaveAttribute("aria-pressed", "false");
+  await expect(compact).toBeFocused();
+});
+
 test("dialog footer cancels changes, submits the associated form and returns focus", async ({
   page,
 }) => {

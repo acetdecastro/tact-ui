@@ -67,14 +67,9 @@
   width: clamp(1.5rem, 2.1vw, 2rem);
   height: auto;
 }
-.ledger-avatar {
-  display: grid;
-  place-items: center;
+.ledger-head .ledger-avatar {
   background: color-mix(in srgb, currentColor 9%, transparent);
-  border-radius: 50%;
   width: 2.45em;
-  aspect-ratio: 1;
-  font-weight: var(--tact-weight-medium);
   font-size: var(--unit);
 }
 
@@ -747,7 +742,7 @@
     width: 1.58em;
     height: 1.58em;
   }
-  .ledger-avatar {
+  .ledger-head .ledger-avatar {
     font-size: 0.9rem;
   }
   .ledger-title,

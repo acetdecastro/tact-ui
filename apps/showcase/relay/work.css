@@ -365,26 +365,8 @@
   min-width: 3.75rem;
   text-align: end;
 }
-.relay-measure .relay-progress,
-.relay-load {
+.relay-measure .relay-progress {
   flex: 1;
-}
-.relay-load {
-  height: var(--tact-space-2);
-  border-radius: var(--tact-radius-full);
-  background: var(--tact-color-border-subtle);
-}
-.relay-load span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--tact-color-text-primary);
-}
-@media (forced-colors: active) {
-  .relay-load span {
-    background: CanvasText;
-    forced-color-adjust: none;
-  }
 }
 @container (max-width: 38rem) {
   .relay-breakdown,

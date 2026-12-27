@@ -15,7 +15,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { projectsHref, tasksHref } from "./links";
 import { filterTasks, formatDate, progress, stats, TODAY, type Task } from "./model";
-import { Progress } from "./Progress";
+import { TaskProgress } from "./TaskProgress";
 import type { WorkProps } from "./ui";
 
 const today = { status: "open", due: "today" };
@@ -48,7 +48,7 @@ function Spotlight({ workspace, task, toggleTask, editTask }: WorkProps & { task
         </span>
       </CardHeader>
       <CardContent>
-        <Progress done={done} total={total} />
+        <TaskProgress done={done} total={total} />
         <div className="relay-next">
           <button
             type="button"

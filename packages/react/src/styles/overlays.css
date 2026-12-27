@@ -74,6 +74,34 @@
   }
 }
 
+.tact-popover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tact-space-4);
+  width: 22rem;
+  min-width: 0;
+  padding: var(--tact-space-4);
+  border-radius: var(--tact-radius-lg);
+  overscroll-behavior: contain;
+  transform-origin: var(--transform-origin);
+  transition: scale var(--tact-duration-selection) var(--tact-ease-standard);
+}
+.tact-popover .tact-dialog-title {
+  font-size: var(--tact-type-body);
+}
+.tact-popover[data-starting-style] {
+  scale: 0.98;
+}
+.tact-popover[data-ending-style] {
+  opacity: 0;
+  transition: opacity var(--tact-duration-press) var(--tact-ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tact-popover[data-starting-style] {
+    scale: none;
+  }
+}
+
 .tact-option.tact-menu-item {
   justify-content: flex-start;
   gap: var(--tact-space-2);

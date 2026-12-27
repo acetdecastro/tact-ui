@@ -3,6 +3,7 @@ import {
   AlertDialog,
   ArrowUpRightIcon,
   Autocomplete,
+  Avatar,
   Button,
   CalendarIcon,
   Dialog,
@@ -21,7 +22,7 @@ import {
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Appearance } from "../components/Appearance";
-import { Book } from "./Book";
+import { ReadingProgress } from "./Book";
 import { Brand } from "./Brand";
 import { books, initial, minuteError, readingStorageKey, type Session, useReading } from "./reading";
 
@@ -241,7 +242,7 @@ export function Reader() {
               setView("Today");
             }}
           />
-          <span className="reader-avatar">AD</span>
+          <Avatar className="reader-avatar" name="A. D." />
         </div>
       </header>
       <main id="main" className="reader-main">
@@ -250,17 +251,7 @@ export function Reader() {
             <time dateTime="2027-01-04">Monday, January 4</time>
             <h1 aria-live="polite">{total} min</h1>
             <p>{total >= goal ? `Goal reached · ${goal} min today` : `of ${goal} min today`}</p>
-            <div
-              className="reader-progress"
-              role="progressbar"
-              aria-label="Daily reading"
-              aria-valuemin={0}
-              aria-valuenow={Math.min(goal, total)}
-              aria-valuemax={goal}
-              aria-valuetext={`${total} of ${goal} minutes`}
-            >
-              <Book progress={total / goal} />
-            </div>
+            <ReadingProgress className="reader-progress" minutes={total} goal={goal} />
             <LogReading
               sessions={sessions}
               save={(entry) => {

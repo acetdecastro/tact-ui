@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon, ArrowUpRightIcon, Button, Dialog, Stack, Text } from "@tact-ui/react";
+import { ArrowRightIcon, ArrowUpRightIcon, Button, Popover, Stack, Text } from "@tact-ui/react";
 import { Brand } from "../../../folio/Brand";
 import { Preview } from "../../../folio/Preview";
 import "../../../folio/folio.css";
@@ -22,19 +22,19 @@ export default function Page() {
       <header>
         <Brand />
         <nav aria-label="Folio">
-          <Dialog title="How it works" trigger={<Button variant="ghost">How it works</Button>}>
-            <Stack gap="lg">
+          <Popover title="How it works" trigger={<Button variant="ghost">How it works</Button>}>
+            <Stack>
               <Text as="p">
-                Set a daily goal in Settings. Start with 30 minutes, or choose a pace that suits you.
+                Start with a daily goal of 30 minutes or choose your own in Settings.
               </Text>
               <Text as="p">
-                Log the book and the minutes you read. The ribbon moves with you. Drag it on the preview
-                to see how far 24 minutes takes you.
+                Log a book and your reading time to move the ribbon. Drag the ribbon on the preview
+                to try it.
               </Text>
-              <Text as="p">Open History to revisit a session or remove one you logged by mistake.</Text>
+              <Text as="p">Open History to review or remove a session.</Text>
               <TryFolio />
             </Stack>
-          </Dialog>
+          </Popover>
           <Button
             variant="secondary"
             nativeButton={false}

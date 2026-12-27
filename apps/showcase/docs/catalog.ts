@@ -12,7 +12,9 @@ const adapter = readFileSync(join(root, "packages/react/src/icons.tsx"), "utf8")
 const icons = Array.from(adapter.matchAll(/^export const (\w+Icon)\b/gm), ([, name]) => name).sort();
 const related: Record<string, string[]> = {
   Card: ["CardHeader", "CardTitle", "CardDescription", "CardAction", "CardContent", "CardFooter"],
+  Collapsible: ["CollapsibleIndicator"],
   Dialog: ["DialogClose"],
+  Popover: ["PopoverClose"],
   Table: [
     "TableHeader",
     "TableBody",
@@ -59,6 +61,10 @@ const aliases: Record<string, string> = {
   "Relay · Project management": "SaaS dashboard workspace tasks sign in register sidebar",
   Theming: "theme appearance branding accent color customizer",
   Iconography: "icons kubai",
+  Avatar: "profile photo initials",
+  Progress: "progressbar segmented continuous steps completion",
+  Collapsible: "disclosure expand collapse",
+  Popover: "anchored popup nonmodal",
   TextInput: "text field input search clear",
   SegmentedControl: "radio group",
   "Layout patterns": "layout",
@@ -86,6 +92,8 @@ export const destinations: Destination[] = [
   ...components.flatMap(({ name, href, props }) =>
     props
       .flatMap(([names]) => names.split(" / "))
+      // Exported helpers already lead to the guide through its aliases.
+      .filter((prop) => !related[name]?.includes(prop))
       .map((prop) => ({
         name: prop.includes(".") ? prop.replace(".", " · ") : `${name} · ${prop}`,
         group: "Prop",

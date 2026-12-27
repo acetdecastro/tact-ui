@@ -1,5 +1,13 @@
 # tact-ui changes
 
+## 1.2.0
+
+- Added Avatar with three sizes, optional photos, automatic initials and custom fallbacks. Folio, Ledger and Relay now share it.
+- Added Progress with continuous, segmented and indeterminate tracks. Relay shows one step per task up to 16 tasks. Folio keeps its moving bookmark as the progress visual.
+- Added Collapsible and CollapsibleIndicator. Relay uses them for Reports in the sidebar and navigation drawer.
+- Added Popover and PopoverClose for non-modal panels. Folio’s introduction, Ledger reports and settings, and Relay’s sign-in appearance controls now open beside their triggers.
+- Added four interactive guides, copyable examples, search entries and checks in both packaged React hosts.
+
 ## 1.1.0
 
 - Combobox accepts strings and structured options with a value, label, optional description and disabled state. Relay searches project names and saves project IDs.

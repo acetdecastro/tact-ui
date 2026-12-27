@@ -1,0 +1,29 @@
+.tact-collapsible {
+  min-width: 0;
+}
+.tact-collapsible-panel {
+  display: flow-root;
+  height: var(--collapsible-panel-height);
+  transition: height var(--tact-duration-selection) var(--tact-ease-standard);
+}
+.tact-collapsible-panel[hidden] {
+  display: none;
+}
+.tact-collapsible-panel:not(:focus-within) {
+  overflow: clip;
+}
+.tact-collapsible-panel:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+.tact-collapsible-indicator {
+  transition: transform var(--tact-duration-selection) var(--tact-ease-standard);
+}
+[data-panel-open] .tact-collapsible-indicator {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tact-collapsible-panel,
+  .tact-collapsible-indicator {
+    transition: none;
+  }
+}

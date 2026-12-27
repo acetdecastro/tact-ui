@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 const reader = "/examples/reader";
 const marketing = "/examples/marketing";
 const progress = (page: Page) => page.getByRole("progressbar", { name: "Daily reading" });
-const ribbon = (page: Page) => progress(page).locator("[style*='left']");
+const ribbon = (page: Page) => progress(page).locator("[aria-hidden=true] > span[style*='left']");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 test.afterEach(async ({ page }) => {
@@ -189,9 +189,11 @@ test.describe("on a small touch screen", () => {
 test("marketing explains the product, previews progress and opens the reader", async ({ page }) => {
   await page.goto(marketing);
   await button(page, "How it works").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const help = page.getByRole("dialog", { name: "How it works" });
+  await expect(help).toBeVisible();
+  await expect(page.locator(".tact-backdrop")).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await expect(page.locator(".tact-dialog")).toHaveCount(0);
+  await expect(page.locator(".tact-popover")).toHaveCount(0);
   await expect(button(page, "How it works")).toBeFocused();
   const preview = page.getByRole("slider", { name: "Reading progress preview" });
   await expect(preview).toHaveAttribute("aria-valuetext", "24 of 30 minutes");

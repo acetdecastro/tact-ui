@@ -391,6 +391,11 @@
   min-width: 0;
   max-width: 100%;
 }
+/* Keep the disclosure button in place when its team list folds away. */
+.guide-preview > .tact-collapsible {
+  align-self: flex-start;
+  width: 10rem;
+}
 .guide-preview:not(.theme-sample):has(.tact-card) {
   border: 0;
   padding-block: var(--tact-space-4);

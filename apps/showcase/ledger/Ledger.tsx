@@ -1,5 +1,6 @@
 "use client";
 import {
+  Avatar,
   Button,
   CalendarIcon,
   ChartBarIcon,
@@ -8,6 +9,7 @@ import {
   InvoiceIcon,
   LayoutDashboardIcon,
   Notice,
+  Popover,
   Select,
   SettingsIcon,
   UsersIcon,
@@ -82,7 +84,7 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
               ))}
             </dl>
           </Dialog>
-          <Dialog
+          <Popover
             title="Reports"
             description="Payments received over the last six months"
             trigger={
@@ -102,11 +104,12 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
                   </div>
                 ))}
             </dl>
-          </Dialog>
+          </Popover>
         </nav>
         <div className="ledger-settings">
-          <Dialog
+          <Popover
             title="Ledger settings"
+            align="end"
             trigger={
               <IconButton aria-label="Settings">
                 <SettingsIcon size={24} />
@@ -118,8 +121,8 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
               This demo uses Philippine pesos and a fixed date of {displayDate(today)}. New invoices and
               payments stay in this browser tab.
             </p>
-          </Dialog>
-          <span className="ledger-avatar">AD</span>
+          </Popover>
+          <Avatar className="ledger-avatar" name="A. D." />
         </div>
       </div>
     </header>

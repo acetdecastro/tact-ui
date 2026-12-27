@@ -8,15 +8,20 @@ import {
   DialogClose,
   Drawer,
   Field,
+  FilterIcon,
   IconButton,
   Inline,
+  Label,
   Link,
   Menu,
   MoreHorizontalIcon,
   Notice,
   PlusIcon,
+  Popover,
+  PopoverClose,
   RotateCcwIcon,
   Stack,
+  Switch,
   Text,
   TextInput,
   ToastProvider,
@@ -25,6 +30,32 @@ import {
   TrashIcon,
 } from "@tact-ui/react";
 import { useId, useRef, useState } from "react";
+
+export function PopoverExample() {
+  const [completed, setCompleted] = useState(false);
+  const toggle = useRef<HTMLElement>(null);
+  return (
+    <Inline>
+      <Popover
+        title="Task filters"
+        description="Changes apply immediately."
+        initialFocus={toggle}
+        trigger={
+          <Button variant="secondary">
+            <FilterIcon /> Filters
+          </Button>
+        }
+      >
+        <Label style={{ display: "flex", alignItems: "center", gap: "var(--tact-space-2)" }}>
+          <Switch ref={toggle} checked={completed} onCheckedChange={setCompleted} />
+          Show completed tasks
+        </Label>
+        <PopoverClose variant="primary">Done</PopoverClose>
+      </Popover>
+      <output style={{ minWidth: "10ch" }}>{completed ? "5 tasks" : "2 open tasks"}</output>
+    </Inline>
+  );
+}
 
 export function DialogExample() {
   const form = useId();

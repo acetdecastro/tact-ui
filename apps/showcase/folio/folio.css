@@ -42,14 +42,9 @@
 .reader-head .tact-icon-button {
   font-size: clamp(1.25rem, 1.56vw, 1.5rem);
 }
-.reader-avatar {
-  display: grid;
-  place-items: center;
+.reader-head .reader-avatar {
   background: color-mix(in srgb, currentColor 12%, transparent);
-  border-radius: 50%;
   width: 2.28em;
-  aspect-ratio: 1;
-  font-weight: var(--tact-weight-medium);
   font-size: clamp(1rem, 1.29vw, 1.25rem);
 }
 .reader-main {
@@ -203,7 +198,7 @@
   .reader-head nav .tact-button {
     padding-inline: 1.25rem;
   }
-  .reader-avatar {
+  .reader-head .reader-avatar {
     font-size: 0.93rem;
   }
   .reader-main {

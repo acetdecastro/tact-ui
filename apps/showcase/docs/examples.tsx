@@ -5,6 +5,7 @@ import {
   TableSortHead,
   TableContainer,
   ArrowUpRightIcon,
+  Avatar,
   BookOpenIcon,
   Button,
   Card,
@@ -16,6 +17,8 @@ import {
   CardTitle,
   CheckIcon,
   Checkbox,
+  Collapsible,
+  CollapsibleIndicator,
   Container,
   Divider,
   EmptyState,
@@ -28,8 +31,10 @@ import {
   Link,
   ListRow,
   Metric,
+  MinusIcon,
   Pagination,
   PlusIcon,
+  Progress,
   RotateCcwIcon,
   Skeleton,
   Stack,
@@ -48,6 +53,79 @@ import {
 
 // Each exported function is both the rendered demo and the copyable source.
 // Keep each one independent so it works in an empty React file.
+export function AvatarExample() {
+  const [name, setName] = useState("Mia Santos");
+  return (
+    <Inline style={{ width: "min(100%, 20rem)", flexWrap: "nowrap" }}>
+      <Avatar name={name} size="lg" />
+      <Field label="Display name" style={{ flex: 1, minWidth: 0 }}>
+        <TextInput value={name} onValueChange={setName} clearable placeholder="Full name" />
+      </Field>
+    </Inline>
+  );
+}
+
+export function ProgressExample() {
+  const [done, setDone] = useState(3);
+  const [steps, setSteps] = useState(true);
+  const total = 5;
+  const count = `${done} of ${total}`;
+  return (
+    <Stack style={{ width: "min(100%, 20rem)" }}>
+      <Inline style={{ justifyContent: "space-between" }}>
+        <Text>Website launch</Text>
+        <output>{count}</output>
+      </Inline>
+      <Progress
+        aria-label="Tasks completed"
+        aria-valuetext={count}
+        value={done}
+        max={total}
+        variant={steps ? "segmented" : "continuous"}
+      />
+      <Inline gap="sm" style={{ justifyContent: "space-between" }}>
+        <Label style={{ display: "flex", alignItems: "center", gap: "var(--tact-space-2)" }}>
+          <Switch checked={steps} onCheckedChange={setSteps} /> Show steps
+        </Label>
+        <Inline gap="xs">
+          <IconButton aria-label="Reopen task" disabled={!done} onClick={() => setDone(done - 1)}>
+            <MinusIcon />
+          </IconButton>
+          <IconButton
+            aria-label="Complete task"
+            disabled={done === total}
+            onClick={() => setDone(done + 1)}
+          >
+            <PlusIcon />
+          </IconButton>
+        </Inline>
+      </Inline>
+    </Stack>
+  );
+}
+
+export function CollapsibleExample() {
+  return (
+    <Collapsible
+      defaultOpen
+      trigger={
+        <Button variant="ghost">
+          <CollapsibleIndicator /> Project team
+        </Button>
+      }
+    >
+      <Stack gap="sm" style={{ padding: "var(--tact-space-3) var(--tact-space-4)" }}>
+        {["Mia Santos", "Alex Reyes"].map((name) => (
+          <Inline gap="sm" key={name}>
+            <Avatar name={name} size="sm" aria-hidden="true" />
+            {name}
+          </Inline>
+        ))}
+      </Stack>
+    </Collapsible>
+  );
+}
+
 export function ContainerExample() {
   const [narrow, setNarrow] = useState(true);
   return (

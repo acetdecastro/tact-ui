@@ -25,11 +25,11 @@ import {
   TextInput,
 } from "@tact-ui/react";
 import { useId, useState } from "react";
-import { Book } from "../folio/Book";
+import { ReadingProgress } from "../folio/Book";
 import { initial } from "../folio/reading";
 import { invoices, pesos, statusOf } from "../ledger/data";
 import { createWorkspace, filterTasks, progress } from "../relay/model";
-import { Progress } from "../relay/Progress";
+import { TaskProgress } from "../relay/TaskProgress";
 import { themePreset } from "./accent";
 import { Code } from "./Shared";
 
@@ -61,7 +61,7 @@ function FolioSample() {
   return (
     <Stack gap="lg">
       <Metric label={`Today · ${initial.goal} min goal`} value={<output>{minutes} min</output>} />
-      <Book progress={minutes / initial.goal} />
+      <ReadingProgress minutes={minutes} goal={initial.goal} />
       <Inline>
         <Button onClick={() => setMinutes(minutes + 5)}>
           <PlusIcon />
@@ -120,7 +120,7 @@ function RelaySample() {
       </CardHeader>
       <CardContent>
         <Stack gap="sm">
-          <Progress done={done} total={counts.total} />
+          <TaskProgress done={done} total={counts.total} />
           <Text as="p" id={titleId}>
             {task.title}
           </Text>
