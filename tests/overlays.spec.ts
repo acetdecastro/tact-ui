@@ -44,7 +44,9 @@ test("dialog footer cancels changes, submits the associated form and returns foc
   await expect(input).toBeFocused();
   await input.fill("   ");
   await expect(panel.getByRole("button", { name: "Save name" })).toBeDisabled();
-  await panel.getByRole("button", { name: "Cancel" }).click();
+  const cancel = panel.getByRole("button", { name: "Cancel" });
+  await expect(cancel).toHaveCSS("border-color", "rgba(0, 0, 0, 0)");
+  await cancel.click();
   await expect(trigger).toBeFocused();
   await trigger.press("Enter");
   await expect(input).toHaveValue("Reading list");
@@ -59,7 +61,9 @@ test("alert requires a decision and Escape never resets the goal", async ({ page
   const trigger = page.getByRole("button", { name: "Reset daily goal", exact: true });
   await trigger.click();
   const alert = page.getByRole("alertdialog", { name: "Reset reading goal?" });
-  await expect(alert.getByRole("button", { name: "Cancel" })).toBeFocused();
+  const cancel = alert.getByRole("button", { name: "Cancel" });
+  await expect(cancel).toBeFocused();
+  await expect(cancel).toHaveCSS("border-color", "rgba(0, 0, 0, 0)");
   await page.mouse.click(6, 8);
   await expect(alert).toBeVisible();
   await page.keyboard.press("Escape");

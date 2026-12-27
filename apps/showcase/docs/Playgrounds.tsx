@@ -21,7 +21,6 @@ import {
   Select,
   Stack,
   Switch,
-  scrollbarRef,
 } from "@tact-ui/react";
 import { tokens } from "@tact-ui/tokens";
 import { Code, useCopy } from "./Shared";
@@ -31,11 +30,7 @@ import { sections, slug } from "./routes";
 
 export function ScrollbarSample() {
   return (
-    <nav
-      ref={scrollbarRef}
-      aria-label="Foundation guides"
-      className="guide-results guide-scroll-sample tact-scrollbar"
-    >
+    <nav aria-label="Foundation guides" className="guide-results guide-scroll-sample tact-scrollbar">
       {sections.Foundations.map((name) => (
         <Link key={name} href={`/docs/${slug(name)}`}>
           {name}

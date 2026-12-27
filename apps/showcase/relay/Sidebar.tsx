@@ -16,7 +16,6 @@ import {
   MenuIcon,
   MonitorIcon,
   SidebarIcon,
-  scrollbarRef,
   Tooltip,
   TooltipProvider,
   UndoIcon,
@@ -231,7 +230,7 @@ export function Sidebar(props: SidebarProps) {
   return (
     <>
       <TooltipProvider delay={collapsed ? tokens.light["duration.press"] : undefined}>
-        <aside className="relay-sidebar tact-scrollbar" ref={scrollbarRef}>
+        <aside className="relay-sidebar tact-scrollbar">
           <div className="relay-sidebar-head">
             {!collapsed && <Brand />}
             <Tooltip

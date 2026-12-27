@@ -1,17 +1,8 @@
 "use client";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useRef, useEffect, useState } from "react";
-import {
-  Button,
-  Dialog,
-  Drawer,
-  IconButton,
-  MenuIcon,
-  MonitorIcon,
-  SearchIcon,
-  scrollbarRef,
-} from "@tact-ui/react";
+import { useRef, useEffect, useId, useState } from "react";
+import { Button, Dialog, Drawer, IconButton, MenuIcon, MonitorIcon, SearchIcon } from "@tact-ui/react";
 import { Appearance } from "../components/Appearance";
 import { groups, sections, slug } from "./routes";
 
@@ -27,6 +18,7 @@ const pages = [
 
 export function Navigation({ destinations }: { destinations: Destination[] }) {
   const path = usePathname();
+  const tileCutout = useId();
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [query, setQuery] = useState("");
@@ -85,7 +77,18 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
       <div>
         <Link href="/" className="tact-brand">
           <svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor">
-            <path d="M3 11H13V3H23V11H33V20H23V25Q23 29 32 26V34Q13 38 13 25V20H3Z" />
+            {/* Cut through both tiles as the front tile moves. */}
+            <clipPath id={tileCutout}>
+              <path
+                className="tact-brand-front"
+                clipRule="evenodd"
+                d="M0 0H36V36H0Z M12 15a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"
+              />
+            </clipPath>
+            <g clipPath={`url(#${tileCutout})`}>
+              <rect x="8" y="10" width="22" height="22" rx="6" opacity="0.28" />
+              <rect className="tact-brand-front" x="4" y="4" width="22" height="22" rx="6" />
+            </g>
           </svg>
           tact-ui
         </Link>
@@ -179,11 +182,7 @@ export function GuideLinks({ close }: { close?: () => void }) {
   const source = library ? groups : sections;
   const prefix = library ? "/components/" : "/docs/";
   return (
-    <nav
-      ref={scrollbarRef}
-      aria-label={library ? "Component index" : "Guides"}
-      className="guide-links tact-scrollbar"
-    >
+    <nav aria-label={library ? "Component index" : "Guides"} className="guide-links tact-scrollbar">
       {Object.entries(source).map(([group, names]) => (
         <div key={group}>
           <p>{group}</p>

@@ -4,7 +4,6 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CheckIcon, ChevronDownIcon } from "../icons.js";
 import { cn } from "../lib/utils.js";
 import { usePortalScope } from "../lib/scope.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 export interface SelectOption {
   value: string;
   label: string;
@@ -101,7 +100,7 @@ export function Select({
           sideOffset={6}
           className="tact-float"
         >
-          <SelectPrimitive.Popup ref={scrollbarRef} className="tact-popup tact-scrollbar">
+          <SelectPrimitive.Popup className="tact-popup tact-scrollbar">
             <SelectPrimitive.List>
               {options.map((item) =>
                 "options" in item ? (

@@ -17,7 +17,11 @@ const panelProps: Guide["props"] = [
   ["title", "ReactNode", "Required. Names the task."],
   ["description", "ReactNode", "Optional short explanation."],
   ["children", "ReactNode", "The content of the panel."],
-  ["footer", "ReactNode", "An optional row of actions. Use DialogClose for Cancel or Done."],
+  [
+    "footer",
+    "ReactNode",
+    'An optional row of actions. Use DialogClose with variant="ghost" for Cancel.',
+  ],
   [
     "DialogClose",
     "Button props",

@@ -322,14 +322,11 @@ const pages: Record<string, [string, React.ReactNode]> = {
         Scrollbars
       </h2>
       <p>
-        The page scrollbar stays visible on desktop. Scroll the list below or hover directly over its
-        scrollbar to reveal its thumb. It fades out when idle, even with the pointer over a link.
+        Desktop scrollbars stay visible whenever content overflows. Hover over the thumb in the list
+        below to widen it, then drag it to scroll.
       </p>
       <ScrollbarSample />
-      <Code>{`import { scrollbarRef } from "@tact-ui/react";
-
-<nav
-  ref={scrollbarRef}
+      <Code>{`<nav
   aria-label="Foundation guides"
   className="tact-scrollbar"
   style={{ maxHeight: "12rem", overflow: "auto" }}
@@ -339,8 +336,9 @@ const pages: Record<string, [string, React.ReactNode]> = {
   ))}
 </nav>`}</Code>
       <p>
-        Use <code>scrollbarRef</code> in a client component. Omit the ref for a persistent thumb. Reduced
-        motion skips the fade. Touch and forced colors keep the system scrollbar.
+        Add <code>tact-scrollbar</code> to the scrolling element. If a client component only exposes a
+        ref, pass <code>scrollbarRef</code> to apply the same class. Touch and forced colors keep the
+        system scrollbar.
       </p>
     </>,
   ],

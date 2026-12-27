@@ -24,15 +24,27 @@
 .tact-brand {
   display: flex;
   align-items: center;
-  gap: 0.34em;
+  gap: 0.16em;
   letter-spacing: -0.055em;
   font-weight: var(--tact-weight-semibold);
   font-size: 1.6rem;
   width: fit-content;
 }
 .tact-brand svg {
-  width: 1.15em;
-  margin-top: -0.14em;
+  width: 1.2em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tact-brand-front {
+    transition: transform var(--tact-duration-press) var(--tact-ease-standard);
+  }
+  @media (hover: hover) {
+    .tact-brand:hover .tact-brand-front {
+      transform: translate(0.65px, 1px);
+    }
+  }
+  .tact-brand:active .tact-brand-front {
+    transform: translate(1px, 1.5px);
+  }
 }
 .guide-actions,
 .guide-head nav,

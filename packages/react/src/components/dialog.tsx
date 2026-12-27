@@ -5,7 +5,6 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { useRef } from "react";
 import { XIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 import { cn } from "../lib/utils.js";
 import { Button, type ButtonProps, IconButton } from "./button.js";
 
@@ -115,7 +114,6 @@ function Modal({
       <DialogPrimitive.Portal container={container}>
         <DialogPrimitive.Backdrop ref={backdropRef} className="tact-backdrop" forceRender={alert} />
         <DialogPrimitive.Popup
-          ref={scrollbarRef}
           // Base UI keeps the panel mounted for the fade. Ignore repeat input during that window.
           render={(props, state) => <div {...props} inert={!state.open} />}
           data-size={size}
@@ -159,7 +157,9 @@ export function AlertDialog({
       initialFocus={cancel}
       footer={
         <>
-          <DialogClose ref={cancel}>{cancelLabel}</DialogClose>
+          <DialogClose ref={cancel} variant="ghost">
+            {cancelLabel}
+          </DialogClose>
           <DialogClose variant={destructive ? "destructive" : "primary"} onClick={onConfirm}>
             {confirmLabel}
           </DialogClose>
@@ -197,7 +197,6 @@ export function Drawer({
         <DrawerPrimitive.Backdrop ref={backdropRef} className="tact-backdrop tact-drawer-backdrop" />
         <DrawerPrimitive.Viewport className="tact-drawer-viewport">
           <DrawerPrimitive.Popup
-            ref={scrollbarRef}
             render={(props, state) => <div {...props} inert={!state.open} />}
             className={cn("tact-dialog tact-drawer tact-scrollbar", className)}
             data-size={size}

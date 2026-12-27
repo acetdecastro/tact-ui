@@ -49,7 +49,7 @@ Use the small and medium radii for fields and list selections, large for contain
 
 ## Scrollbars
 
-Keep the desktop page scrollbar visible with `tact-scrollbar` on `html`. For nested regions, apply [`tact-scrollbar` and `scrollbarRef`](http://localhost:3000/docs/layout-patterns#scrollbars) to the scrolling element. Keep its track transparent and leave room at rounded corners. The thumb fades in over 120ms while scrolling or hovering directly over the scrollbar. Keep it visible during a drag or while the pointer remains on the track. After the last scroll, allow 700ms before fading out over 280ms. A pointer over content and focus changes alone leave the thumb hidden. Skip both fades with reduced motion. On desktop browsers that expose scrollbar parts, the rounded thumb has a 12px hit area. Its visible width grows from 4px to 6px when hovered directly and 8px during a drag without moving content. Use the `color.scrollbar` roles for contrast on each surface. Retain native scrolling, focus behavior and system controls for touch and forced colors.
+Keep desktop scrollbars visible whenever content overflows, including while idle. Apply [`tact-scrollbar`](http://localhost:3000/docs/layout-patterns#scrollbars) to `html` and each nested scrolling element. Keep the track transparent and leave room at rounded corners. On desktop browsers that expose scrollbar parts, the rounded thumb has a 12px hit area. Its visible width grows from 4px to 6px when hovered directly and 8px during a drag without moving content. Use the `color.scrollbar` roles for contrast on each surface. Retain native scrolling, focus behavior and system controls for touch and forced colors.
 
 ## Components and behavior
 

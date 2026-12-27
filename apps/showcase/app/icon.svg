@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><title>tact-ui</title><rect width="40" height="40" rx="11" fill="#151516"/><path d="M16 8v15q0 9 11 6M10 15h17" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" color="#ffffff">
+  <title>tact-ui</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { color: #151516; }
+      .plate { fill: #ffffff; }
+    }
+  </style>
+  <rect class="plate" width="36" height="36" rx="11" fill="#151516"/>
+  <clipPath id="cutout">
+    <path clip-rule="evenodd" d="M0 0H36V36H0Z M12 15a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/>
+  </clipPath>
+  <g fill="currentColor" clip-path="url(#cutout)">
+    <rect x="8" y="10" width="22" height="22" rx="6" opacity="0.28"/>
+    <rect x="4" y="4" width="22" height="22" rx="6"/>
+  </g>
+</svg>

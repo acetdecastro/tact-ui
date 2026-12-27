@@ -14,12 +14,11 @@ const thumb = (area: Locator) =>
     return {
       width: bar.width,
       inset: grip.borderLeftWidth,
-      color: getComputedStyle(element).getPropertyValue("--tact-color-scrollbar-thumb").trim(),
+      color: grip.backgroundColor,
       track: getComputedStyle(element, "::-webkit-scrollbar-track").backgroundColor,
     };
   });
 const offset = (area: Locator) => area.evaluate((element) => element.scrollTop);
-const opacity = "--tact-scrollbar-opacity";
 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the ${colorScheme} dialog backdrop covers the page scrollbar without moving content`, async ({
@@ -71,24 +70,20 @@ for (const colorScheme of ["light", "dark"] as const) {
     const resting = {
       width: "12px",
       inset: "4px",
-      color: colorScheme === "dark" ? "#6e6e6e" : "#858585",
+      color: colorScheme === "dark" ? "rgb(110, 110, 110)" : "rgb(133, 133, 133)",
       track: "rgba(0, 0, 0, 0)",
     };
     expect(await thumb(rail)).toEqual(resting);
-    await expect(rail).toHaveCSS(opacity, "0");
     await rail.hover();
-    await expect(rail).toHaveCSS(opacity, "0");
+    expect(await thumb(rail)).toEqual(resting);
     await action.click();
     const selected = page.getByRole("option", { name: "Button", exact: true });
     await expect(selected).toBeFocused();
-    // The browser scrolls the selected item into view on open. Let its scroll
-    // event reach the thumb before checking for the idle state.
+    // Let the browser scroll the selected item into view before locating the thumb.
     await expect(selected).toBeInViewport({ ratio: 1 });
     await menu.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
-    await expect(rail).toHaveCSS(opacity, "0");
-    await expect(menu).toHaveCSS(opacity, "0");
     expect(await thumb(menu)).toEqual(resting);
 
     const bounds = await menu.boundingBox();
@@ -102,24 +97,21 @@ for (const colorScheme of ["light", "dark"] as const) {
     const y = bounds.y + Math.round(thumbCenter);
     // Chromium can return the resting pseudo-style while painting a hovered thumb.
     // Compare a slice through the actual grip before moving the scroll position.
-    const grip = () => page.screenshot({ clip: { x: x - 6, y, width: 12, height: 4 } });
-    const hidden = await grip();
+    const grip = (top = y) => page.screenshot({ clip: { x: x - 6, y: top, width: 12, height: 4 } });
+    const trackY = bounds.y + Math.round(bounds.height) - 36;
+    const visible = await grip();
+    expect(visible).not.toEqual(await grip(trackY));
     await menu.hover();
     await page.keyboard.press("ArrowDown");
-    await expect(menu).toHaveCSS(opacity, "0");
     // Hover the track below the thumb, then move back to the list without leaving the popup.
-    await page.mouse.move(x, bounds.y + bounds.height - 36);
-    await expect(menu).toHaveCSS(opacity, "1");
-    const visible = await grip();
-    expect(visible).not.toEqual(hidden);
+    await page.mouse.move(x, trackY);
+    expect(await grip()).toEqual(visible);
     await page.screenshot({
       path: resolve(import.meta.dirname, `../docs/screenshots/scrollbar-${colorScheme}.png`),
     });
     await menu.hover();
-    await expect(menu).toHaveCSS(opacity, "0");
-    expect(await grip()).toEqual(hidden);
+    expect(await grip()).toEqual(visible);
     await page.mouse.move(x, y);
-    await expect(menu).toHaveCSS(opacity, "1");
     const hovered = await grip();
     expect(hovered).not.toEqual(visible);
     const beforeDrag = await offset(menu);
@@ -131,10 +123,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect.poll(() => offset(menu)).toBeGreaterThan(beforeDrag);
     expect(await offset(rail)).toBe(0);
     await menu.hover();
-    await expect(menu).toHaveCSS(opacity, "0");
     await page.keyboard.press("End");
     await expect(page.getByRole("option", { name: "Pagination" })).toBeInViewport({ ratio: 1 });
-    await expect(menu).toHaveCSS(opacity, "1");
+    expect(await grip(trackY)).toEqual(visible);
     await page.keyboard.press("Home");
     await expect(page.getByRole("option", { name: "Container" })).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
@@ -143,8 +134,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.mouse.wheel(0, 200);
     await expect.poll(() => offset(rail)).toBeGreaterThan(0);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await expect(rail).toHaveCSS(opacity, "1");
-    await expect(rail).toHaveCSS(opacity, "0");
+    expect(await thumb(rail)).toEqual(resting);
     expect(await rail.evaluate((el) => el.matches(":hover"))).toBe(true);
   });
 }
@@ -211,16 +201,12 @@ test("a dialog opened from a menu covers the inherited gutter and preserves scro
   expect(await action.boundingBox()).toEqual(position);
 });
 
-test("the viewport thumb stays visible at rest while the sidebar fades independently", async ({
-  page,
-}) => {
+test("the viewport thumb stays visible at rest and after scrolling", async ({ page }) => {
   await page.goto("/components");
   await page.evaluate(() => document.fonts.ready);
   const root = page.locator("html");
-  const nav = page.getByRole("navigation", { name: "Component index" });
   const sample = (y: number) => page.screenshot({ clip: { x: 1192, y, width: 4, height: 4 } });
   await page.mouse.move(690, 123);
-  await expect(root).toHaveCSS(opacity, "1");
   const idle = await sample(20);
   const track = await sample(785);
   expect(idle).not.toEqual(track);
@@ -230,35 +216,40 @@ test("the viewport thumb stays visible at rest while the sidebar fades independe
   expect(await sample(20)).toEqual(idle);
 
   await page.keyboard.press("End");
-  await expect.poll(() => offset(root)).toBeGreaterThan(0);
-  await expect(nav).toHaveCSS(opacity, "0");
-  // Let a nested scrollbar complete its idle fade, then compare the painted
-  // viewport thumb at its new position with its original resting color.
-  await nav.evaluate((el) => el.scrollBy(0, 150));
-  await expect(nav).toHaveCSS(opacity, "1");
-  await expect(nav).toHaveCSS(opacity, "0");
-  await expect(root).toHaveCSS(opacity, "1");
+  await expect
+    .poll(() => root.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+    .toBeLessThan(1);
   expect(await sample(20)).toEqual(track);
   expect(await sample(785)).toEqual(idle);
 });
 
-test("scrolling without hover reveals the region and reduced motion skips the fade", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/components");
-  const nav = page.getByRole("navigation", { name: "Component index" });
-  await expect(nav).toHaveCSS(opacity, "0");
-  const box = await nav.boundingBox();
-  if (!box) throw new Error("The sidebar is missing");
-  await page.mouse.move(box.x + box.width - 6, box.y + 90);
-  expect(await nav.evaluate((el, prop) => el.style.getPropertyValue(prop), opacity)).toBe("1");
-  await page.mouse.move(box.x + box.width - 14, box.y + 90);
-  expect(await nav.evaluate((el, prop) => el.style.getPropertyValue(prop), opacity)).toBe("0");
-  await nav.evaluate((el) => el.scrollBy(0, 150));
-  await expect(nav).toHaveCSS(opacity, "1");
-  await expect(nav).toHaveCSS(opacity, "0");
-});
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the sidebar thumb stays visible when idle with reduced motion set to ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/components");
+    await page.evaluate(() => document.fonts.ready);
+    const nav = page.getByRole("navigation", { name: "Component index" });
+    const box = await nav.boundingBox();
+    if (!box) throw new Error("The sidebar is missing");
+    const x = box.x + box.width - 8;
+    const sample = (y: number) => page.screenshot({ clip: { x, y, width: 4, height: 4 } });
+    const top = box.y + 20;
+    const bottom = box.y + box.height - 20;
+    const idle = await sample(top);
+    const track = await sample(bottom);
+    expect(idle).not.toEqual(track);
+
+    await nav.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expect.poll(() => offset(nav)).toBeGreaterThan(0);
+    // Advance past the former idle delay and fade without hovering the scrollbar.
+    await page.clock.runFor(1500);
+    expect(await sample(top)).toEqual(track);
+    expect(await sample(bottom)).toEqual(idle);
+  });
+}
 
 test("forced colors and touch retain system scrollbars", async ({ page, browser }) => {
   await page.emulateMedia({ forcedColors: "active" });

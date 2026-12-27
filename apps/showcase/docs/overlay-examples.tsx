@@ -79,7 +79,7 @@ export function DialogExample() {
         }}
         footer={
           <>
-            <DialogClose>Cancel</DialogClose>
+            <DialogClose variant="ghost">Cancel</DialogClose>
             <Button type="submit" form={form} disabled={!draft.trim()}>
               Save name
             </Button>

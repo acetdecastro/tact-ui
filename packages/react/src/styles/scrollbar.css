@@ -1,14 +1,5 @@
 /* Keep the native scroll container, including its keyboard and drag behavior. */
 @media (pointer: fine) and (forced-colors: none) {
-  .tact-scrollbar {
-    /* Each nested region is independent. Keep the thumb visible without JS. */
-    --tact-scrollbar-opacity: 1;
-    --tact-scrollbar-ink: color-mix(
-      in srgb,
-      var(--tact-color-scrollbar-thumb) calc(100% * var(--tact-scrollbar-opacity)),
-      transparent
-    );
-  }
   @supports selector(::-webkit-scrollbar) {
     .tact-scrollbar {
       /* Non-auto standard values would override the individual scrollbar parts. */
@@ -35,7 +26,7 @@
       /* A 4px pill inside a 12px grab area. Only the paint changes on hover. */
       border: var(--tact-space-1) solid transparent;
       border-radius: var(--tact-radius-full);
-      background: var(--tact-scrollbar-ink) padding-box;
+      background: var(--tact-color-scrollbar-thumb) padding-box;
       min-height: var(--tact-size-sm);
       min-width: var(--tact-size-sm);
     }
@@ -51,7 +42,7 @@
   @supports not selector(::-webkit-scrollbar) {
     .tact-scrollbar {
       scrollbar-width: thin;
-      scrollbar-color: var(--tact-scrollbar-ink) transparent;
+      scrollbar-color: var(--tact-color-scrollbar-thumb) transparent;
     }
   }
 }

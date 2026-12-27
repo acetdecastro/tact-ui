@@ -2,7 +2,6 @@
 
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { ArrowDownIcon, ArrowUpIcon } from "../icons.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 import { cn } from "../lib/utils.js";
 
 export interface TableContainerProps extends ComponentProps<"section"> {
@@ -12,7 +11,6 @@ export interface TableContainerProps extends ComponentProps<"section"> {
 export function TableContainer({ className, ref, tabIndex, ...props }: TableContainerProps) {
   const viewport = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => viewport.current as HTMLElement, []);
-  useLayoutEffect(() => scrollbarRef(viewport.current), []);
   // A table that fits should not add an extra keyboard stop.
   useLayoutEffect(() => {
     const element = viewport.current;

@@ -2,7 +2,6 @@
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { XIcon } from "../icons.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 import { cn } from "../lib/utils.js";
 import { IconButton } from "./button.js";
 
@@ -86,7 +85,6 @@ export function Textarea({
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange}
-      ref={scrollbarRef}
       render={<textarea rows={rows} {...props} />}
     />
   );

@@ -3,7 +3,6 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { useId, useState } from "react";
 import { usePortalScope } from "../lib/scope.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 
 type Command = {
   type?: "item";
@@ -99,7 +98,7 @@ export function Menu({ trigger, items, align = "end", side = "bottom", sideOffse
           align={align}
           side={side}
         >
-          <MenuPrimitive.Popup ref={scrollbarRef} className="tact-popup tact-scrollbar">
+          <MenuPrimitive.Popup className="tact-popup tact-scrollbar">
             <MenuContents items={items} />
           </MenuPrimitive.Popup>
         </MenuPrimitive.Positioner>

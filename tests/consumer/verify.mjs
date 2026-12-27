@@ -110,6 +110,11 @@ async function checkPage(page, tailwind, tokens) {
   const before = await styles();
   const scrollbar = (element) =>
     element.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar").width);
+  const restingThumbColor = async (element) => {
+    // Keep the pointer outside the scroller when Chromium resolves the thumb's hover style.
+    await page.mouse.move(1, 1);
+    return element.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor);
+  };
   const originalScrollbar = await scrollbar(page.locator("html"));
   if (tailwind) assert.equal(before[0].padding, "8px");
   await page.getByRole("button", { name: "Host control" }).click();
@@ -133,12 +138,12 @@ async function checkPage(page, tailwind, tokens) {
     await expect(card).toHaveCSS("border-top-left-radius", `${tokens["radius.lg"][theme]}px`);
     await expect(card).toHaveCSS("box-shadow", "none");
     const stack = section.locator(".tact-scrollbar");
-    await expect(stack).toHaveCSS("--tact-scrollbar-opacity", "0");
-    await stack.evaluate((el) => {
-      el.style.maxHeight = "4rem";
-      el.scrollTop = 24;
-    });
-    await expect(stack).toHaveCSS("--tact-scrollbar-opacity", "1");
+    const thumb = rgb(tokens["color.scrollbar.thumb"][theme]);
+    await stack.evaluate((el) => el.style.setProperty("max-height", "4rem"));
+    assert.equal(await restingThumbColor(stack), thumb);
+    await stack.evaluate((el) => el.scrollBy(0, 24));
+    await expect(stack).toHaveJSProperty("scrollTop", 24);
+    assert.equal(await restingThumbColor(stack), thumb);
     await stack.evaluate((el) => el.style.removeProperty("max-height"));
     const action = section.getByRole("button", { name: "New invoice" });
     const density = theme === "light" ? "comfortable" : "compact";
@@ -181,7 +186,7 @@ async function checkPage(page, tailwind, tokens) {
     await expect(save).toHaveCSS("min-height", height);
     await expect(save).toHaveCSS("font-family", family);
     assert.equal(await scrollbar(dialog), "12px");
-    await expect(dialog).toHaveCSS("--tact-scrollbar-opacity", "0");
+    assert.equal(await restingThumbColor(dialog), thumb);
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveText("Prices include tax.");
     await expect(dialog.locator(".tact-notice")).toHaveAttribute("data-tone", "information");

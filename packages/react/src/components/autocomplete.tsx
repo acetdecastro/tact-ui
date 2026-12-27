@@ -5,7 +5,6 @@ import { Combobox as Picker } from "@base-ui/react/combobox";
 import { useId, useMemo } from "react";
 import { CheckIcon, ChevronDownIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 import { cn } from "../lib/utils.js";
 import type { SelectOption } from "./select.js";
 
@@ -83,7 +82,6 @@ function Suggestions({ emptyMessage }: { emptyMessage?: string }) {
       <Picker.Portal container={container}>
         <Picker.Positioner className="tact-float" align="start" sideOffset={6}>
           <Picker.Popup
-            ref={scrollbarRef}
             className={cn(
               "tact-popup tact-scrollbar tact-suggestions",
               !emptyMessage && "tact-free-entry",

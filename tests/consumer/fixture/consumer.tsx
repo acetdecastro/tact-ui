@@ -40,7 +40,7 @@ function Consumer() {
       data-tact-density={theme === "dark" ? "compact" : "comfortable"}
       style={{ background: "var(--tact-color-canvas)" }}
     >
-      <Stack ref={scrollbarRef} className="tact-scrollbar" gap="lg" style={{ overflow: "auto" }}>
+      <Stack ref={scrollbarRef} gap="lg" style={{ overflow: "auto" }}>
         <Card size={theme === "light" ? "default" : "sm"}>
           <CardHeader>
             <CardTitle>

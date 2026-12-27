@@ -111,18 +111,16 @@ A Tailwind v4 host may add `@import "@tact-ui/tokens/theme.css";` after its Tail
 
 ### Scrollable regions
 
-Select, Menu and Dialog reveal their scrollbars while scrolling or hovering directly over the scrollbar. The thumb fades out when the list is idle, even with the pointer over an item. In a React 19 client component, add the `tact-scrollbar` class and [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) to the element that scrolls. Use the class alone to keep a persistent thumb. Set dimensions and overflow where the content is laid out.
+Desktop scrollbars stay visible whenever content overflows, including in Select, Menu and Dialog. Add `tact-scrollbar` to the scrolling element and set its dimensions and overflow in your layout.
 
 ```tsx
-import { scrollbarRef } from "@tact-ui/react"
-
-<nav ref={scrollbarRef} className="tact-scrollbar" aria-label="Chapters"
+<nav className="tact-scrollbar" aria-label="Chapters"
   style={{ maxHeight: "12rem", overflow: "auto" }}>
   {chapterLinks}
 </nav>
 ```
 
-The [showcase layout](apps/showcase/app/layout.tsx) uses `tact-scrollbar` on `html` without the ref so the desktop page thumb stays visible while idle. Short pages reserve the same space. Nested regions track their own activity, and reduced motion removes the fade.
+The [showcase layout](apps/showcase/app/layout.tsx) uses `tact-scrollbar` on `html` and reserves the same space on short pages. If a React 19 client component only exposes a ref, [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) applies the same class.
 
 The [stylesheet](packages/react/src/styles/scrollbar.css) uses the current theme’s `--tact-color-scrollbar-thumb`, `--tact-color-scrollbar-hover` and `--tact-color-scrollbar-pressed`. Firefox uses a thin native scrollbar with a themed thumb. Touch and forced-color modes retain system styling.
 

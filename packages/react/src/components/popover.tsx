@@ -3,7 +3,6 @@
 import { Popover as Primitive } from "@base-ui/react/popover";
 import { XIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
-import { scrollbarRef } from "../lib/scrollbar.js";
 import { cn } from "../lib/utils.js";
 import { Button, type ButtonProps, IconButton } from "./button.js";
 
@@ -60,7 +59,6 @@ export function Popover({
         >
           <Primitive.Popup
             ref={ref}
-            render={<div ref={scrollbarRef} />}
             className={cn("tact-popup tact-popover tact-scrollbar", className)}
             initialFocus={initialFocus}
             finalFocus={finalFocus}

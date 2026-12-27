@@ -3,14 +3,7 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useRouter } from "next/navigation";
 import { useMemo, type Ref } from "react";
-import {
-  ArrowRightIcon,
-  MonitorIcon,
-  MoonIcon,
-  SearchIcon,
-  SunIcon,
-  scrollbarRef,
-} from "@tact-ui/react";
+import { ArrowRightIcon, MonitorIcon, MoonIcon, SearchIcon, SunIcon } from "@tact-ui/react";
 import { chooseTheme } from "../components/Appearance";
 import type { Destination } from "./catalog";
 
@@ -105,7 +98,7 @@ export function Search({ destinations, field, query, setQuery, close }: SearchPr
           }}
         />
       </div>
-      <div className="guide-results tact-scrollbar" ref={scrollbarRef}>
+      <div className="guide-results tact-scrollbar">
         <Autocomplete.Empty className="guide-search-empty">
           No matches. Try “Button” or “Folio”.
         </Autocomplete.Empty>
