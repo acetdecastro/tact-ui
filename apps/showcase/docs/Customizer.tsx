@@ -24,7 +24,7 @@ import {
   Text,
   TextInput,
 } from "@tact-ui/react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ReadingProgress } from "../folio/Book";
 import { initial } from "../folio/reading";
 import { invoices, pesos, statusOf } from "../ledger/data";
@@ -153,6 +153,9 @@ const options = (...values: string[]) =>
   values.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 
 export function Customizer() {
+  // A native color picker can accept changes before React can record them.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [accent, setAccent] = useState(defaultAccent);
   const [radius, setRadius] = useState("round");
   const [density, setDensity] = useState("comfortable");
@@ -182,6 +185,7 @@ export function Customizer() {
           <span>
             <input
               type="color"
+              disabled={!ready}
               aria-label="Accent"
               value={accent}
               onChange={(e) => setAccent(e.target.value)}

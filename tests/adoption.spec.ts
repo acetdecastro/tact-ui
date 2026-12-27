@@ -168,11 +168,15 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/docs/theming");
-  await page.getByLabel("Accent", { exact: true }).fill("#ffffff");
+  const accent = page.getByLabel("Accent", { exact: true });
+  await expect(accent).toBeEnabled();
+  await accent.fill("#ffffff");
+  await expect(page.locator(".theme-controls")).toContainText("#ffffff");
   const preview = page.locator(".theme-sample");
   await page.getByRole("radio", { name: "Dark" }).click();
   await page.getByRole("radio", { name: "Crisp" }).click();
   await page.getByRole("radio", { name: "Compact" }).click();
+  await expect(preview).toHaveCSS("--tact-color-action-primary-background", "#ffffff");
   await page.getByRole("button", { name: "Preview list" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveCSS("--tact-color-action-primary-background", "#ffffff");
