@@ -38,6 +38,7 @@ for (const route of routes) {
       for (const width of widths) {
         await page.setViewportSize({ width, height: width < 400 ? 844 : 900 });
         await page.goto(`/examples/${route}`);
+        await expect(page.locator(".data-preview")).toHaveCount(0);
         await settle(page);
         await page.screenshot({
           path: resolve(captures, `${route}-${width}-${colorScheme}.png`),

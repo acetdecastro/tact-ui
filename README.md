@@ -36,7 +36,7 @@ Open **How it works** on Folio’s landing page or **Settings** in the reader an
 
 Expand **Simulate failure** and choose **Error** or **Warning**. **Retry** shows a successful sync. Dismiss the notice or collapse the panel to clear it. These previews run inside the panel and leave your data and real actions unchanged.
 
-Expand **Demo controls** to exercise real saves within the demo. Choose Slow to test navigation during a write or set Next action to Warning or Error to test recovery. Empty data opens an isolated sandbox.
+Expand **Demo controls** to exercise real saves within the demo. **Preview loading** adds one second of animated placeholders when the reader, a Ledger view or a Relay workspace opens. Turn it off to skip the delay for that product in this tab. [Replay the Skeleton example](http://localhost:3000/components/skeleton). Choose Slow to test navigation during a write or set Next action to Warning or Error to test recovery. Empty data opens an isolated sandbox.
 
 ## Workspace features
 

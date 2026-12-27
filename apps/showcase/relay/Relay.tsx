@@ -1,6 +1,7 @@
 "use client";
 
 import { useSave } from "../components/useSave";
+import { usePreviewLoad, WorkspacePreview } from "../components/ExampleLoading";
 import { useDemo } from "../components/demo";
 import { DemoIndicator } from "../components/FailureSimulator";
 import {
@@ -302,6 +303,7 @@ function RelayContent({ fallback }: { fallback: React.ReactNode }) {
   const actions = useRelaySession();
   const lastToast = useRef<ChangeToast | null>(null);
   const { ready, session, signIn } = actions;
+  const loading = usePreviewLoad("relay", { active: !!session });
   const query = useSearchParams();
   const [registration, setRegistration] = useState<Identity | null>(null);
 
@@ -324,16 +326,17 @@ function RelayContent({ fallback }: { fallback: React.ReactNode }) {
   const previous = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || loading) return;
     if (invalid) window.history.replaceState(null, "", relayHref);
     if (previous.current && previous.current !== current) {
       window.scrollTo(0, 0);
       document.getElementById("relay-heading")?.focus({ preventScroll: true });
     }
     previous.current = current;
-  }, [current, invalid, ready]);
+  }, [current, invalid, ready, loading]);
 
   if (!ready) return fallback;
+  if (loading) return <WorkspacePreview collapsed={session?.collapsed} />;
   if (!session)
     return (
       <Auth

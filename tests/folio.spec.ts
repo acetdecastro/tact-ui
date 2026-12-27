@@ -18,6 +18,7 @@ test("skip navigation reaches the main action, with visible focus trapped in the
   page,
 }) => {
   await page.goto(reader);
+  await expect(button(page, "Log reading")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");

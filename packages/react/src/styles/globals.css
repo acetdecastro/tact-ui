@@ -547,6 +547,16 @@
   width: 100%;
   border-radius: var(--tact-radius-sm);
 }
+@keyframes tact-skeleton-pulse {
+  50% {
+    opacity: 0.54;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .tact-skeleton {
+    animation: tact-skeleton-pulse calc(5 * var(--tact-duration-transition)) ease-in-out infinite;
+  }
+}
 .tact-page {
   display: flex;
   align-items: center;

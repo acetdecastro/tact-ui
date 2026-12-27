@@ -7,6 +7,7 @@ export type Options = {
   latency: string;
   offline: boolean;
   sandbox: boolean;
+  previewLoads: boolean;
 };
 export const normal: Options = {
   mode: "normal",
@@ -14,6 +15,7 @@ export const normal: Options = {
   latency: "500",
   offline: false,
   sandbox: false,
+  previewLoads: true,
 };
 function config(product: Product) {
   return createDemoStore("sessionStorage", `tact.demo.${product}`, normal, (raw) => {
@@ -27,6 +29,7 @@ function config(product: Product) {
       latency: value?.latency === "1500" || value?.latency === "3000" ? value.latency : normal.latency,
       offline: value?.offline === true,
       sandbox: value?.sandbox === true,
+      previewLoads: value?.previewLoads !== false,
     };
   });
 }

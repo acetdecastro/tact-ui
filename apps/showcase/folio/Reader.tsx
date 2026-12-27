@@ -1,5 +1,6 @@
 "use client";
 import { useSave } from "../components/useSave";
+import { DataPreview } from "../components/ExampleLoading";
 import { useDemo } from "../components/demo";
 import { DemoIndicator } from "../components/FailureSimulator";
 import { useSearchShortcut } from "../components/useSearchShortcut";
@@ -390,6 +391,7 @@ function ReaderContent() {
         </div>
       </header>
       <main id="main" className="reader-main">
+        <DataPreview view="reader" skip={!today} />
         <DemoIndicator product="folio" />
         {today && (
           <section className="reader-hero" aria-label="Reading goal">

@@ -121,7 +121,7 @@ export function FailureSimulator({ product }: { product: Product }) {
       >
         <Stack gap="sm" className="p-2">
           <Text size="label" tone="secondary">
-            Applies to saves in this demo and tab.
+            Settings apply to this demo in the current tab.
           </Text>
           <Label className="grid gap-2">
             Response behavior
@@ -158,6 +158,17 @@ export function FailureSimulator({ product }: { product: Product }) {
               onValueChange={(next) => change({ next: next as Options["next"] })}
             />
           </Label>
+          <Inline>
+            <Switch
+              aria-label="Preview loading"
+              checked={state.previewLoads}
+              onCheckedChange={(previewLoads) => change({ previewLoads })}
+            />
+            Preview loading
+          </Inline>
+          <Text size="label" tone="secondary">
+            Show placeholders for one second when opening data.
+          </Text>
           <Inline>
             <Switch
               aria-label="Empty data"

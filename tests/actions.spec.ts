@@ -93,7 +93,7 @@ test("a copy confirms success only, announces failures and restores the original
 for (const [component, before, after] of [
   ["divider", "Hide sessions", "Show sessions"],
   ["metric", "Hide amount", "Show amount"],
-  ["skeleton", "Show content", "Show placeholder"],
+  ["skeleton", "Replay loading", "Show content"],
 ] as const) {
   test(`${component} keeps its button in place and exposes only the current action`, async ({
     page,

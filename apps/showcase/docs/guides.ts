@@ -486,7 +486,7 @@ export const coreGuides = {
     accessibility:
       "Skeleton is hidden from assistive technology. Set aria-busy on the region while waiting and clear it when the content arrives.",
     states:
-      "Switch between the loading and resolved layouts to check for movement. The placeholder stays still.",
+      "Replay the loading preview or show the content immediately. A soft pulse stops for reduced motion and forced colors.",
   },
   Pagination: {
     group: "Data",

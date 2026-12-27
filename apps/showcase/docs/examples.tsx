@@ -704,9 +704,14 @@ export function EmptyStateExample() {
 
 export function SkeletonExample() {
   const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = window.setTimeout(() => setLoading(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
   return (
     <Stack style={{ width: "11rem" }}>
-      <div aria-busy={loading} style={{ minHeight: "3.5rem" }}>
+      <div aria-busy={loading} aria-live="polite" style={{ minHeight: "3.5rem" }}>
         {loading ? (
           <Stack gap="sm">
             <Skeleton width="7rem" height="1rem" />
@@ -727,7 +732,7 @@ export function SkeletonExample() {
         onClick={() => setLoading(!loading)}
         alternate={{ when: loading, content: "Show content" }}
       >
-        Show placeholder
+        Replay loading
       </Button>
     </Stack>
   );

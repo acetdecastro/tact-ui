@@ -71,3 +71,22 @@ select {
   flex: 1 1 auto;
   padding-inline: 0.5rem;
 }
+
+/* Reserve the real records' layout and keep the server page readable without JS. */
+.data-preview {
+  display: none;
+}
+@media (scripting: enabled) {
+  .data-preview {
+    display: block;
+    position: relative;
+  }
+  .data-preview-content {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+  }
+  .data-preview ~ * {
+    visibility: hidden;
+  }
+}

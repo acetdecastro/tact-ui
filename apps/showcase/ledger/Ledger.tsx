@@ -20,7 +20,7 @@ import {
   SettingsIcon,
   UsersIcon,
 } from "@tact-ui/react";
-import { ExampleLink as Link } from "../components/ExampleLoading";
+import { DataPreview, ExampleLink as Link } from "../components/ExampleLoading";
 import { useEffect, useRef, useState } from "react";
 import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
@@ -243,6 +243,7 @@ function LedgerContent({ view, paidIn }: { view: View; paidIn?: string }) {
             message="Storage is unavailable. Changes only last until you reload."
           />
         )}
+        <DataPreview view={overview ? "dashboard" : "invoices"} skip={!!createdNotice} />
         <Metrics rows={rows} month={month} />
         {overview ? (
           <Dashboard rows={rows} month={month} show={showDetail} />
