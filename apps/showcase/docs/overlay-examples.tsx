@@ -248,7 +248,7 @@ export function NoticeExample() {
 export function ToastExample() {
   const [details, setDetails] = useState(false);
   return (
-    <ToastProvider timeout={5000}>
+    <ToastProvider countdown timeout={5000}>
       {(toast) => {
         function showSync() {
           setDetails(false);

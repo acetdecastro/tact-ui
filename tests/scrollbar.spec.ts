@@ -177,7 +177,7 @@ for (const width of [1200, 320]) {
   });
 }
 
-test("a dialog opened from a menu covers the inherited gutter and preserves scroll", async ({
+test("a drawer opened from a menu covers the inherited gutter and preserves scroll", async ({
   page,
 }) => {
   await page.goto("/examples/invoices");
@@ -191,9 +191,19 @@ test("a dialog opened from a menu covers the inherited gutter and preserves scro
   await page.getByRole("menuitem", { name: "View details" }).click();
   const backdrop = page.locator(".tact-backdrop");
   await expect(backdrop).toHaveCSS("opacity", "1");
-  expect(
-    await backdrop.evaluate((el) => document.elementFromPoint(window.innerWidth - 1, 250) === el),
-  ).toBe(true);
+  await expect
+    .poll(() => backdrop.evaluate((el) => el.getBoundingClientRect().right === window.innerWidth))
+    .toBe(true);
+  const drawer = page.getByRole("dialog", { name: /INV-/ });
+  await expect
+    .poll(() =>
+      drawer.evaluate(
+        (el) =>
+          el.getBoundingClientRect().right === window.innerWidth &&
+          el.contains(document.elementFromPoint(window.innerWidth - 1, 250)),
+      ),
+    )
+    .toBe(true);
   await page.keyboard.press("Escape");
   await expect(backdrop).toHaveCount(0);
   await expect(action).toBeFocused();

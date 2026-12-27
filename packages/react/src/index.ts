@@ -24,3 +24,4 @@ export * from "./components/action-bar.js";
 export * from "./components/navigation.js";
 export * from "./components/advanced-forms.js";
 export * from "./components/charts.js";
+export * from "./components/data-table.js";

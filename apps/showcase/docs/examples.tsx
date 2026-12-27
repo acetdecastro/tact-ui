@@ -638,7 +638,7 @@ export function TableExample() {
   );
   return (
     <TableContainer aria-label="Payment history">
-      <Table aria-label="Recent payments in pesos">
+      <Table stickyHeader aria-label="Recent payments in pesos">
         <TableHeader>
           <TableRow>
             <TableSortHead
@@ -648,7 +648,7 @@ export function TableExample() {
               Customer
             </TableSortHead>
             <TableSortHead
-              style={{ textAlign: "end" }}
+              align="end"
               direction={column === "paid" ? direction : undefined}
               onSort={() => sort("paid")}
             >
@@ -660,7 +660,7 @@ export function TableExample() {
           {rows.map((row) => (
             <TableRow key={row.name}>
               <TableCell>{row.name}</TableCell>
-              <TableCell style={{ textAlign: "end" }}>₱{row.paid.toLocaleString("en-PH")}</TableCell>
+              <TableCell align="end">₱{row.paid.toLocaleString("en-PH")}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -710,7 +710,7 @@ export function SkeletonExample() {
         {loading ? (
           <Stack gap="sm">
             <Skeleton width="7rem" height="1rem" />
-            <Skeleton width="11rem" height="1.5rem" />
+            <Skeleton shape="block" width="11rem" height="1.5rem" />
           </Stack>
         ) : (
           <Stack gap="sm">

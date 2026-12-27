@@ -1,3 +1,4 @@
+import { useDemo, sandboxStore, resetDemo } from "../components/demo";
 import { relayViews } from "../components/SavedViews";
 import { useSyncExternalStore } from "react";
 import { createDemoStore, useDemoState } from "../components/demo-storage";
@@ -34,7 +35,6 @@ function validWorkspace(workspace: Workspace) {
     members.length > 0 &&
     members.every((member) => member.id !== "unassigned" && validText(member.name, 60)) &&
     validRows(projects) &&
-    projects.length > 0 &&
     projects.every(
       (project) =>
         validText(project.name, 72) &&
@@ -74,6 +74,7 @@ function readSession(raw: unknown): Session | null {
 
 const store = createDemoStore<Session | null>("sessionStorage", key, null, readSession);
 
+const sandboxStoreRelay = sandboxStore<Session | null>("relay", "relay.session", null, readSession);
 // Distinguish the server snapshot from a signed-out tab without flashing the entry form.
 const subscribeToHydration = () => () => {};
 
@@ -83,18 +84,35 @@ export function useRelaySession() {
     () => true,
     () => false,
   );
-  const [session, write, temporary] = useDemoState(store);
+  const sandbox = useDemo("relay").sandbox;
+  const [original, saveOriginal, temporary] = useDemoState(store);
+  const [draft, saveDraft] = useDemoState(sandboxStoreRelay);
+  const write = sandbox ? saveDraft : saveOriginal;
+  const session = sandbox
+    ? (draft ??
+      (original
+        ? { ...original, undo: null, workspace: { ...original.workspace, projects: [], tasks: [] } }
+        : null))
+    : original;
   return {
     ready,
     session,
     temporary,
     signIn(identity: Identity) {
-      write({ workspace: createWorkspace(identity), collapsed: false, undo: null });
+      const workspace = createWorkspace(identity);
+      saveOriginal({ workspace, collapsed: false, undo: null });
+      if (sandbox)
+        saveDraft({
+          workspace: { ...workspace, projects: [], tasks: [] },
+          collapsed: false,
+          undo: null,
+        });
     },
     signOut() {
       relayViews.write([]);
       // Clear the store's memory fallback and notify subscribers even if storage is blocked.
-      write(null);
+      resetDemo("relay");
+      saveOriginal(null);
       try {
         window.sessionStorage.removeItem(key);
       } catch {
@@ -113,14 +131,14 @@ export function useRelaySession() {
     change(change: Change, message: string, target: string) {
       if (!session) return;
       write({
-        ...session,
+        ...((sandbox ? sandboxStoreRelay : store).snapshot() ?? session),
         workspace: applyChange(session.workspace, change),
         undo: { before: session.workspace, message, target },
       });
     },
     undo() {
       // The toast can outlive the view that created it and any sidebar changes since.
-      const latest = store.snapshot();
+      const latest = (sandbox ? sandboxStoreRelay : store).snapshot();
       if (!latest?.undo) return;
       write({ ...latest, workspace: latest.undo.before, undo: null });
       return latest.undo.target;

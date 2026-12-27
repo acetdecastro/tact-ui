@@ -1,6 +1,13 @@
 "use client";
+import { useSave } from "../components/useSave";
+import { useDemo } from "../components/demo";
+import { DemoIndicator } from "../components/FailureSimulator";
 import { useSearchShortcut } from "../components/useSearchShortcut";
 import {
+  DateRangePicker,
+  DateField,
+  Popover,
+  Stack,
   InlineEdit,
   Sparkline,
   ActionBar,
@@ -12,6 +19,10 @@ import {
   CalendarIcon,
   DuotoneCalendarIcon,
   Dialog,
+  Drawer,
+  Timeline,
+  FilterBar,
+  FilterChip,
   EmptyState,
   Field,
   HistoryIcon,
@@ -35,7 +46,18 @@ import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
 import { ReadingProgress } from "./Book";
 import { Brand } from "./Brand";
-import { books, initial, minuteError, readingStorageKey, type Session, useReading } from "./reading";
+import {
+  dayLabel,
+  migrate,
+  validDay,
+  books,
+  initial,
+  minuteError,
+  readingStorageKey,
+  type Session,
+  useReading,
+  mergeSessions,
+} from "./reading";
 
 const nav = [
   ["Today", CalendarIcon, DuotoneCalendarIcon],
@@ -52,12 +74,17 @@ function Settings({
   reset: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const attempt = useSave("folio", () => setOpen(false));
   const [error, setError] = useState("");
   return (
     <Dialog
       title="Reading settings"
       open={open}
       onOpenChange={(next) => {
+        if (!next) {
+          attempt.dismiss();
+          return;
+        }
         setOpen(next);
         if (next) setError("");
       }}
@@ -69,6 +96,8 @@ function Settings({
     >
       <Appearance />
       <form
+        ref={attempt.bind}
+        inert={attempt.pending}
         className="grid gap-5"
         noValidate
         onSubmit={(event) => {
@@ -79,8 +108,10 @@ function Settings({
             setError(message);
             return;
           }
-          save(minutes);
-          setOpen(false);
+          attempt.submit(() => {
+            save(minutes);
+            setOpen(false);
+          });
         }}
       >
         <Field label="Daily goal in minutes" error={error}>
@@ -94,8 +125,11 @@ function Settings({
             required
           />
         </Field>
-        <Button type="submit">Save goal</Button>
+        <Button loading={attempt.pending} type="submit">
+          Save goal
+        </Button>
       </form>
+      {attempt.feedback}
       <AlertDialog
         title="Reset reading data?"
         description="Replace this device’s reading history with three sample sessions and reset the daily goal to 30 minutes. This cannot be undone."
@@ -103,6 +137,7 @@ function Settings({
         confirmLabel="Reset"
         destructive
         onConfirm={() => {
+          attempt.cancel();
           reset();
           setOpen(false);
         }}
@@ -113,15 +148,18 @@ function Settings({
 }
 
 function LogReading({
+  date,
   sessions,
   save,
 }: {
+  date: string;
   sessions: Session[];
-  save: (session: Omit<Session, "id" | "time" | "day">) => void;
+  save: (session: Omit<Session, "id" | "time">) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const attempt = useSave("folio", () => setOpen(false));
   const [title, setTitle] = useState(books[0].title);
-  const [error, setError] = useState({ title: "", minutes: "" });
+  const [error, setError] = useState({ title: "", minutes: "", date: "" });
   const known = books.find((b) => b.title === title.trim());
   const previous = sessions.find((session) => session.title === title.trim());
   const titles = Array.from(new Set([...books, ...sessions].map((book) => book.title)));
@@ -129,10 +167,14 @@ function LogReading({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (!next) {
+          attempt.dismiss();
+          return;
+        }
         setOpen(next);
         if (next) {
           setTitle(sessions[0]?.title ?? books[0].title);
-          setError({ title: "", minutes: "" });
+          setError({ title: "", minutes: "", date: "" });
         }
       }}
       title="Log reading"
@@ -144,27 +186,34 @@ function LogReading({
       }
     >
       <form
+        ref={attempt.bind}
+        inert={attempt.pending}
         className="grid gap-5"
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
           const minutes = Number(data.get("minutes"));
+          const day = String(data.get("day"));
           const next = {
+            date: validDay(day) && day <= date ? "" : "Choose today or an earlier date.",
             title: title.trim() ? "" : "Enter a book title.",
             minutes: minuteError(minutes),
           };
-          if (next.title || next.minutes) {
+          if (next.title || next.minutes || next.date) {
             setError(next);
             return;
           }
-          save({
-            ...known,
-            title: title.trim(),
-            author: known?.author || String(data.get("author") || "").trim(),
-            minutes,
+          attempt.submit(() => {
+            save({
+              ...known,
+              day,
+              title: title.trim(),
+              author: known?.author || String(data.get("author") || "").trim(),
+              minutes,
+            });
+            setOpen(false);
           });
-          setOpen(false);
         }}
       >
         <Field label="Book title" error={error.title}>
@@ -199,8 +248,25 @@ function LogReading({
             required
           />
         </Field>
-        <Button type="submit">Save session</Button>
+        <Field label="Reading date" error={error.date}>
+          <DateField
+            presets={[
+              { label: "Today", days: 0 },
+              { label: "Yesterday", days: -1 },
+              { label: "7 days ago", days: -7 },
+            ]}
+            name="day"
+            max={date}
+            today={date}
+            defaultValue={date}
+            required
+          />
+        </Field>
+        <Button loading={attempt.pending} type="submit">
+          Save session
+        </Button>
       </form>
+      {attempt.feedback}
     </Dialog>
   );
 }
@@ -208,10 +274,17 @@ function LogReading({
 type ReadingChange = { message: string; tone: "success" | "information"; before: Session[] };
 
 export function Reader() {
+  const { sandbox } = useDemo("folio");
+  return <ReaderContent key={String(sandbox)} />;
+}
+function ReaderContent() {
   const [view, setView] = useState<"Today" | "History">("Today");
+  const [book, setBook] = useState<Session | null>(null);
+  const [showBook, setShowBook] = useState(false);
+  const bookTrigger = useRef<HTMLButtonElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
   const listTitle = useRef<HTMLHeadingElement>(null);
-  const [{ sessions, goal }, saveReading, temporary] = useReading();
+  const [{ sessions, goal }, saveReading, temporary, date, latest] = useReading();
   const [change, setChange] = useState<ReadingChange | null>(null);
   // A local Undo must never replace a newer history saved in another tab.
   useEffect(() => {
@@ -221,17 +294,48 @@ export function Reader() {
     window.addEventListener("storage", clearUndo);
     return () => window.removeEventListener("storage", clearUndo);
   }, []);
-  const total = sessions.reduce((sum, entry) => (entry.day === "Today" ? sum + entry.minutes : sum), 0);
+  const total = sessions.reduce((sum, entry) => (entry.day === date ? sum + entry.minutes : sum), 0);
   const today = view === "Today";
   const searchInput = useSearchShortcut();
   const [search, setSearch] = useState("");
   const [order, setOrder] = useState("recent");
   const query = search.trim().toLowerCase();
+  const [author, setAuthor] = useState("");
+  const [duration, setDuration] = useState("");
+  const [range, setRange] = useState({ start: "", end: "" });
+  const authors = Array.from(new Set(sessions.map((s) => s.author).filter(Boolean)));
+  const chips = [
+    { id: "search", label: search, remove: () => setSearch("") },
+    { id: "author", label: author, remove: () => setAuthor("") },
+    { id: "duration", label: duration, remove: () => setDuration("") },
+    {
+      id: "range.start",
+      label: range.start && `From ${range.start}`,
+      remove: () => setRange({ ...range, start: "" }),
+    },
+    {
+      id: "range.end",
+      label: range.end && `Through ${range.end}`,
+      remove: () => setRange({ ...range, end: "" }),
+    },
+  ].filter((item) => item.label);
+  function clear() {
+    setSearch("");
+    setAuthor("");
+    setDuration("");
+    setRange({ start: "", end: "" });
+    searchInput.current?.focus();
+  }
+  const chronological = [...sessions].sort((a, b) => b.day.localeCompare(a.day));
   const visible = today
-    ? sessions.slice(0, 3)
-    : sessions.filter(
-        ({ title, author }) =>
-          title.toLowerCase().includes(query) || author.toLowerCase().includes(query),
+    ? chronological.slice(0, 3)
+    : chronological.filter(
+        (row) =>
+          (!author || row.author === author) &&
+          (!duration || (duration === "Under 15 min" ? row.minutes < 15 : row.minutes >= 15)) &&
+          (!range.start || row.day >= range.start) &&
+          (!range.end || row.day <= range.end) &&
+          (row.title.toLowerCase().includes(query) || row.author.toLowerCase().includes(query)),
       );
   const recentMinutes = today
     ? []
@@ -241,9 +345,15 @@ export function Reader() {
         .reverse();
   if (!today && order === "longest") visible.sort((a, b) => b.minutes - a.minutes);
   const selection = useSelection(today ? [] : visible.map((entry) => entry.id), "sessions");
+  const historySave = useSave("folio");
   function update(next: Session[], message: string, tone: ReadingChange["tone"]) {
-    setChange({ message, tone, before: sessions });
-    saveReading({ sessions: next, goal });
+    historySave.submit(() => commit(next, message, tone));
+  }
+  function commit(next: Session[], message: string, tone: ReadingChange["tone"]) {
+    historySave.cancel();
+    const current = latest();
+    setChange({ message, tone, before: current.sessions });
+    saveReading({ ...current, sessions: mergeSessions(sessions, next, current.sessions) });
   }
   return (
     <>
@@ -265,9 +375,13 @@ export function Reader() {
         <div className="flex items-center gap-4 justify-end">
           <Settings
             goal={goal}
-            save={(goal) => saveReading({ sessions, goal })}
+            save={(goal) => {
+              historySave.cancel();
+              saveReading({ ...latest(), goal });
+            }}
             reset={() => {
-              saveReading(initial);
+              historySave.cancel();
+              saveReading(migrate(initial, date));
               setChange(null);
               setView("Today");
             }}
@@ -276,28 +390,35 @@ export function Reader() {
         </div>
       </header>
       <main id="main" className="reader-main">
+        <DemoIndicator product="folio" />
         {today && (
           <section className="reader-hero" aria-label="Reading goal">
-            <time dateTime="2027-01-04">Monday, January 4</time>
+            <time dateTime={date}>
+              {new Date(date).toLocaleDateString("en-US", {
+                month: "long",
+                weekday: "long",
+                day: "numeric",
+                timeZone: "UTC",
+              })}
+            </time>
             <h1 aria-live="polite">{total} min</h1>
             <p>{total >= goal ? `Goal reached · ${goal} min today` : `of ${goal} min today`}</p>
             <ReadingProgress className="reader-progress" minutes={total} goal={goal} />
             <LogReading
+              date={date}
               sessions={sessions}
               save={(entry) => {
                 const id = sessions.reduce((max, session) => Math.max(max, session.id), 0) + 1;
-                const clock = new Date(Date.UTC(2027, 0, 4, 14, 10 + id));
-                update(
+                const clock = new Date();
+                commit(
                   [
                     {
                       ...entry,
                       id,
                       time: clock.toLocaleTimeString("en-US", {
-                        timeZone: "UTC",
                         hour: "numeric",
                         minute: "2-digit",
                       }),
-                      day: "Today",
                     },
                     ...sessions,
                   ],
@@ -325,6 +446,7 @@ export function Reader() {
               </h1>
             )}
           </div>
+          {historySave.feedback}
           <Notice
             className="reader-notice"
             tone={change?.tone}
@@ -336,7 +458,8 @@ export function Reader() {
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    saveReading({ sessions: change.before, goal });
+                    historySave.cancel();
+                    saveReading({ ...latest(), sessions: change.before });
                     setChange(null);
                     listTitle.current?.focus();
                   }}
@@ -379,12 +502,81 @@ export function Reader() {
               />
             </div>
           )}
+          {!today && sessions.length > 0 && (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span aria-live="polite" className="tact-hint">
+                  {visible.length} {visible.length === 1 ? "session" : "sessions"}
+                </span>
+                <Popover
+                  title="History filters"
+                  trigger={
+                    <Button variant="secondary" size="sm">
+                      Filters
+                    </Button>
+                  }
+                >
+                  <Stack>
+                    <Select
+                      aria-label="Author filter"
+                      value={author}
+                      options={["", ...authors].map((value) => ({
+                        value,
+                        label: value || "All authors",
+                      }))}
+                      onValueChange={setAuthor}
+                    />
+                    <Select
+                      aria-label="Duration"
+                      value={duration}
+                      options={["", "Under 15 min", "15 min or more"].map((value) => ({
+                        value,
+                        label: value || "All durations",
+                      }))}
+                      onValueChange={setDuration}
+                    />
+                    <DateRangePicker
+                      presets={[
+                        { label: "Today", days: 0 },
+                        { label: "Yesterday", days: -1 },
+                        { label: "7 days ago", days: -7 },
+                      ]}
+                      label="Reading dates"
+                      value={range}
+                      onValueChange={setRange}
+                      max={date}
+                      today={date}
+                    />
+                  </Stack>
+                </Popover>
+              </div>
+              {!!chips.length && (
+                <FilterBar onClear={clear}>
+                  {chips.map(({ id, label, remove }) => (
+                    <FilterChip
+                      key={id}
+                      label={label}
+                      onRemove={() => {
+                        remove();
+                        searchInput.current?.focus();
+                      }}
+                    />
+                  ))}
+                </FilterBar>
+              )}
+            </>
+          )}
           {!today && sessions.length > 0 && !visible.length && (
             <EmptyState
+              state="filtered"
               title="No matching sessions"
               description="Clear the search or try another title or author."
               role="status"
-            />
+            >
+              <Button variant="ghost" onClick={clear}>
+                Reset filters
+              </Button>
+            </EmptyState>
           )}
           {!sessions.length && (
             <EmptyState
@@ -418,17 +610,40 @@ export function Reader() {
                     let id = 1;
                     const added = entries.map((entry) => {
                       while (used.has(id)) id++;
-                      return { ...entry, id: id++, time, day: "Today" as const };
+                      return { ...entry, id: id++, time, day: entry.day ?? date };
                     });
-                    setSearch("");
+                    clear();
                     setOrder("recent");
-                    update([...added, ...sessions], `${added.length} imported`, "success");
+                    commit([...added, ...sessions], `${added.length} imported`, "success");
                   }}
                 />
               )}
               {visible.length > 0 && selection.controls}
             </div>
           )}
+          <Drawer
+            title={book?.title}
+            description={book?.author || undefined}
+            open={showBook}
+            onOpenChange={setShowBook}
+            finalFocus={bookTrigger}
+          >
+            <Timeline
+              aria-label="Reading history"
+              items={chronological
+                .filter((row) => row.title === book?.title && row.author === book?.author)
+                .map((row) => ({
+                  id: String(row.id),
+                  title: `${row.minutes} min`,
+                  time: new Date(row.day).toLocaleDateString("en-US", {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  }),
+                  dateTime: row.day,
+                  detail: row.time,
+                }))}
+            />
+          </Drawer>
           <ul>
             {visible.map((entry) => (
               <li key={entry.id} data-selected={selection.selected.has(entry.id)}>
@@ -440,7 +655,23 @@ export function Reader() {
                   </span>
                 )}
                 <div className="session-copy">
-                  <h3>{entry.title}</h3>
+                  <h3>
+                    {selection.mode ? (
+                      entry.title
+                    ) : (
+                      <button
+                        type="button"
+                        className="session-title"
+                        onClick={(event) => {
+                          bookTrigger.current = event.currentTarget;
+                          setBook(entry);
+                          setShowBook(true);
+                        }}
+                      >
+                        {entry.title}
+                      </button>
+                    )}
+                  </h3>
                   {entry.author &&
                     (today || selection.mode ? (
                       <p>{entry.author}</p>
@@ -461,10 +692,10 @@ export function Reader() {
                 </div>
                 <span className="session-time">
                   {today
-                    ? entry.day === "Today"
+                    ? entry.day === date
                       ? entry.time
-                      : entry.day
-                    : `${entry.day}, ${entry.time}`}
+                      : dayLabel(entry.day, date)
+                    : `${dayLabel(entry.day, date)}, ${entry.time}`}
                 </span>
                 <strong>{entry.minutes} min</strong>
                 {!today &&

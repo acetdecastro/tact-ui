@@ -84,7 +84,7 @@ export const overlayGuides = {
       ...panelProps,
     ],
     usage:
-      "Use a drawer for navigation and contextual details. Keep the route and scroll position intact on dismissal.",
+      "Use a drawer for navigation and contextual details. Keep the route and scroll position intact on dismissal. Footer actions sit at the bottom and follow long content when scrolling.",
     accessibility:
       "Focus stays inside until dismissal. Always provide a visible close control. Escape and Close remain available without a swipe.",
     states:
@@ -229,8 +229,13 @@ export const overlayGuides = {
       "ToastProvider shows the newest message at the bottom of the stack, in front of earlier messages. Call useToast() to add, update or close a message.",
     props: [
       [
+        "countdown",
+        "boolean",
+        "Show remaining time on actionable toasts. Pauses on hover and focus. Hidden for reduced motion and persistent messages.",
+      ],
+      [
         "ToastProvider",
-        "children, timeout?, limit?",
+        "children, timeout?, limit?, countdown?",
         "Wrap the part of the app that sends notifications. Pass children or a function that receives the same controls as useToast().",
       ],
       [

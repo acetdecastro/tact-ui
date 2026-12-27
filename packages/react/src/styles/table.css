@@ -47,11 +47,13 @@
 .tact-table-sort:is(:hover, :focus-visible) .tact-table-sort-hint {
   color: var(--tact-color-text-primary);
 }
-.tact-table tbody tr:has(:focus-visible) {
+.tact-table tbody tr:not([data-selected="true"]):has(:focus-visible) {
   background-color: var(--tact-color-surface-subtle);
 }
 @media (hover: hover) {
-  .tact-table tbody tr:hover:has(a[href], button:enabled, input:enabled, [role="checkbox"]) {
+  .tact-table
+    tbody
+    tr:not([data-selected="true"]):hover:has(a[href], button:enabled, input:enabled, [role="checkbox"]) {
     background-color: var(--tact-color-surface-subtle);
   }
 }
@@ -126,4 +128,143 @@
   .tact-action-buttons .tact-button[data-size="sm"] {
     padding-inline: var(--tact-space-2);
   }
+}
+
+.tact-table thead th {
+  padding-block: var(--tact-space-2);
+  border-bottom-color: color-mix(
+    in srgb,
+    var(--tact-color-border-control) 45%,
+    var(--tact-color-border-subtle)
+  );
+}
+.tact-table[data-sticky-header] thead th {
+  position: sticky;
+  top: 0;
+  background: var(--tact-color-canvas);
+  z-index: 1;
+  box-shadow: inset 0 -1px var(--tact-color-border-subtle);
+}
+.tact-table [data-align="end"] {
+  text-align: end;
+}
+.tact-table [data-align="center"] {
+  text-align: center;
+}
+.tact-table [data-align="start"] {
+  text-align: start;
+}
+.tact-table [data-align="end"] .tact-table-sort {
+  width: 100%;
+  justify-content: flex-end;
+}
+.tact-table [data-align="center"] .tact-table-sort {
+  width: 100%;
+  justify-content: center;
+}
+.tact-table tbody tr[data-selected="true"] {
+  background: color-mix(in srgb, var(--tact-color-text-primary) 10%, var(--tact-color-canvas));
+}
+.tact-table-container {
+  --edge: color-mix(in srgb, var(--tact-color-text-primary) 12%, transparent);
+  --left: transparent;
+  --right: transparent;
+  box-shadow:
+    inset 12px 0 12px -12px var(--left),
+    inset -12px 0 12px -12px var(--right);
+}
+.tact-table-container[data-overflow-start]:dir(ltr),
+.tact-table-container[data-overflow-end]:dir(rtl) {
+  --left: var(--edge);
+}
+.tact-table-container[data-overflow-end]:dir(ltr),
+.tact-table-container[data-overflow-start]:dir(rtl) {
+  --right: var(--edge);
+}
+@media (forced-colors: active) {
+  .tact-table tr[data-selected="true"] {
+    outline: 1px solid Highlight;
+  }
+  .tact-table-container[data-overflow-start] {
+    border-inline-start: 2px solid CanvasText;
+  }
+  .tact-table-container[data-overflow-end] {
+    border-inline-end: 2px solid CanvasText;
+  }
+}
+.tact-filter-bar {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tact-space-2);
+  margin-block: var(--tact-space-2);
+  min-width: 0;
+}
+.tact-filter-bar .tact-button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.tact-table-container.tact-data-fit {
+  overflow: visible;
+}
+.tact-data-pinned {
+  max-height: 70vh;
+}
+.tact-data-pinned .tact-table {
+  min-width: 70rem;
+}
+.tact-table[data-density]:not([data-sticky-header]) thead th:not([data-pinned]) {
+  position: relative;
+}
+.tact-table[data-density="compact"] tbody tr td {
+  padding-block: var(--tact-space-1);
+}
+.tact-table[data-density] tr [data-pinned] {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--tact-color-canvas);
+  z-index: 1;
+  border-inline-end: 1px solid var(--tact-color-border-subtle);
+}
+.tact-table[data-density] thead tr th[data-pinned] {
+  z-index: 2;
+}
+.tact-table[data-density] tr[data-selected] td[data-pinned] {
+  background: color-mix(in srgb, var(--tact-color-text-primary) 10%, var(--tact-color-canvas));
+}
+.tact-grip {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 15%;
+  height: 70%;
+  min-height: 24px;
+  width: 24px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+  color: var(--tact-color-border-subtle);
+}
+/* Leave room for the full hit target while keeping the divider optically thin. */
+.tact-table[data-density] thead th:has(> .tact-grip) {
+  padding-inline-end: var(--tact-space-6);
+}
+.tact-table[data-density] tbody td[data-align="end"] {
+  padding-inline-end: var(--tact-space-6);
+}
+.tact-grip::after {
+  content: "";
+  display: block;
+  width: 1px;
+  margin: auto;
+  height: 65%;
+  background: currentColor;
+}
+.tact-grip:is(:hover, :focus-visible, :active) {
+  color: var(--tact-color-text-primary);
 }

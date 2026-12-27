@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ExampleLink as Link } from "../components/ExampleLoading";
 export function Brand() {
   return (
     <Link className="folio-brand" href="/examples/marketing" aria-label="Folio home">

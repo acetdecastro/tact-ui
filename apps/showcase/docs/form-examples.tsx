@@ -16,7 +16,7 @@ import {
   Textarea,
   TextInput,
 } from "@tact-ui/react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export function TextInputExample() {
   const [query, setQuery] = useState("");
@@ -106,6 +106,12 @@ export function ComboboxExample() {
     { value: "c-42", label: "Makati Press", description: "Archived", disabled: true },
     { value: "c-53", label: "Sinta Design" },
   ];
+  const [query, setQuery] = useState("");
+  const [ready, setReady] = useState("");
+  useEffect(() => {
+    const request = setTimeout(() => setReady(query), 180);
+    return () => clearTimeout(request);
+  }, [query]);
   const [customerId, setCustomerId] = useState<string | null>(null);
   const customer = customers.find((item) => item.value === customerId);
   return (
@@ -122,6 +128,9 @@ export function ComboboxExample() {
         name="customer"
         placeholder="Search customers"
         items={customers}
+        groupBy={(item) => (item.disabled ? "Archived customers" : "Active customers")}
+        onQueryChange={setQuery}
+        loading={query !== ready && !customers.some((item) => item.label === query)}
         value={customerId}
         onValueChange={setCustomerId}
       />
@@ -209,7 +218,17 @@ export function DateFieldExample() {
   return (
     <Stack style={{ width: "min(100%, 18rem)" }}>
       <Field label="Due date">
-        <DateField name="due" value={due} onValueChange={setDue} today="2027-05-16" />
+        <DateField
+          presets={[
+            { label: "Today", days: 0 },
+            { label: "Tomorrow", days: 1 },
+            { label: "In a week", days: 7 },
+          ]}
+          name="due"
+          value={due}
+          onValueChange={setDue}
+          today="2027-05-16"
+        />
       </Field>
       <output>{due || "No deadline"}</output>
     </Stack>

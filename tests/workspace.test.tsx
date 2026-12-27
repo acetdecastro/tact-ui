@@ -1,5 +1,29 @@
 // @vitest-environment jsdom
-import { DateRangePicker, InlineEdit, MultiSelect, Sparkline, Trend } from "@tact-ui/react";
+import {
+  mergeSessions,
+  initial,
+  migrate,
+  validDay,
+  dayLabel,
+  localDay,
+} from "../apps/showcase/folio/reading";
+import {
+  Table,
+  AvatarGroup,
+  Timeline,
+  Skeleton,
+  EmptyState,
+  TableRow,
+  TableCell,
+  TableHead,
+  FilterBar,
+  FilterChip,
+  DateRangePicker,
+  InlineEdit,
+  MultiSelect,
+  Sparkline,
+  Trend,
+} from "@tact-ui/react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
@@ -41,6 +65,8 @@ test("date boundaries include payment day even if issued earlier", () => {
 test("import rejects a partially valid file without changing any sessions", () => {
   const row = { title: "Book", minutes: 8 };
   expect(readEntries(JSON.stringify([row]))).toEqual([{ ...row, author: "" }]);
+  expect(readEntries(JSON.stringify([{ ...row, date: "2024-02-29" }]))[0].day).toBe("2024-02-29");
+  expect(() => readEntries(JSON.stringify([row, { ...row, date: "2025-02-29" }]))).toThrow();
   for (const minutes of [0, -1, 1441, 0.5, "9"])
     expect(() => readEntries(JSON.stringify([row, { ...row, minutes }]))).toThrow();
 });
@@ -64,4 +90,98 @@ test("flat and single-point charts stay finite", () => {
   );
   expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
   expect(screen.getByText("No change vs last month")).toBeTruthy();
+});
+
+test("date-only sessions migrate once and retain the leap day after midnight", () => {
+  const today = localDay(new Date(2028, 2, 1, 0, 1));
+  const data = migrate(initial, today);
+  expect(data.sessions[2]).toEqual({ ...initial.sessions[2], day: "2028-02-29" });
+  expect(dayLabel(data.sessions[2].day, today)).toBe("Yesterday");
+  expect(migrate(data, "2028-03-02")).toEqual(data);
+  expect(validDay("2027-02-29")).toBe(false);
+});
+test("native table cells preserve alignment, selection and sticky headers", () => {
+  render(
+    <Table stickyHeader>
+      <thead>
+        <TableRow>
+          <TableHead align="center" scope="col">
+            Cost
+          </TableHead>
+        </TableRow>
+      </thead>
+      <tbody>
+        <TableRow selected>
+          <TableCell align="end">12</TableCell>
+        </TableRow>
+      </tbody>
+    </Table>,
+  );
+  expect(screen.getByRole("table").dataset.stickyHeader).toBe("true");
+  expect(screen.getByRole("columnheader").dataset.align).toBe("center");
+  expect(screen.getByRole("cell").dataset.align).toBe("end");
+  expect(screen.getByRole("cell").closest("tr")?.dataset.selected).toBe("true");
+});
+test("filter actions distinguish clearing one from clearing all", async () => {
+  const remove = vi.fn(),
+    clear = vi.fn();
+  render(
+    <FilterBar onClear={clear}>
+      <FilterChip label="Paid" onRemove={remove} />
+    </FilterBar>,
+  );
+  await userEvent.click(screen.getByRole("button", { name: /Remove.*Paid/ }));
+  expect(remove).toHaveBeenCalledOnce();
+  expect(clear).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+  expect(clear).toHaveBeenCalledOnce();
+});
+
+test("timelines keep caller order and machine-readable dates", () => {
+  render(
+    <Timeline
+      aria-label="Activity"
+      items={[
+        { id: "a", title: "Payment", time: "Today", dateTime: "2027-05-16" },
+        { id: "b", title: "Issued" },
+      ]}
+    />,
+  );
+  const rows = screen.getAllByRole("listitem");
+  expect(rows.map((row) => row.textContent)).toEqual(["PaymentToday", "Issued"]);
+  expect(rows[0].querySelector("time")?.dateTime).toBe("2027-05-16");
+});
+test("avatar groups hide empty rosters and expose overflow only when needed", () => {
+  const members = [
+    { id: "1", name: "Mia Santos" },
+    { id: "2", name: "Theo Tan" },
+  ];
+  const view = render(<AvatarGroup members={[]} />);
+  expect(screen.queryByRole("group")).toBeNull();
+  view.rerender(<AvatarGroup members={members} max={1} />);
+  expect(screen.getAllByRole("img")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "+1 · Show all 2 members" }).textContent).toBe("+1");
+  view.rerender(<AvatarGroup members={members} />);
+  expect(screen.getAllByRole("img")).toHaveLength(2);
+  expect(screen.queryByRole("button")).toBeNull();
+});
+test("loading, unavailable and recovery states expose semantics", () => {
+  const view = render(<EmptyState state="loading" title="Opening" />);
+  expect(
+    view.container.querySelector('[aria-busy="true"] [data-shape="block"]')?.getAttribute("aria-hidden"),
+  ).toBe("true");
+  view.rerender(
+    <EmptyState state="unavailable" title="Unavailable">
+      <button type="button">Retry</button>
+    </EmptyState>,
+  );
+  expect(screen.getByRole("alert").textContent).toContain("Retry");
+  view.rerender(<Skeleton shape="circle" />);
+  expect(view.container.querySelector("[data-shape=circle]")?.getAttribute("aria-hidden")).toBe("true");
+});
+test("Folio reconciles changes without resurrecting removed sessions", () => {
+  const before = initial.sessions;
+  const newer = [{ ...before[0], author: "Updated" }, before[1]];
+  const result = mergeSessions(before, [before[0], before[2]], newer);
+  expect(result).toEqual([newer[0]]);
 });

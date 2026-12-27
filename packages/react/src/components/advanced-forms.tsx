@@ -3,7 +3,7 @@ import { useId, useRef, useState, type ComponentProps, type ReactNode } from "re
 import { ChevronDownIcon, CheckIcon, XIcon } from "../icons.js";
 import { cn } from "../lib/utils.js";
 import { Button, IconButton } from "./button.js";
-import { DateField } from "./date-field.js";
+import { DateField, type DateFieldProps } from "./date-field.js";
 import { TextInput } from "./input.js";
 import { Popover } from "./popover.js";
 import { Checkbox } from "./toggles.js";
@@ -26,6 +26,7 @@ export function InputGroup({
 
 export type DateRange = { start: string; end: string };
 export interface DateRangePickerProps {
+  presets?: DateFieldProps["presets"];
   value: DateRange;
   onValueChange: (value: DateRange) => void;
   label?: string;
@@ -36,6 +37,7 @@ export interface DateRangePickerProps {
   name?: string;
 }
 export function DateRangePicker({
+  presets,
   value,
   onValueChange,
   label = "Date range",
@@ -57,6 +59,7 @@ export function DateRangePicker({
             <div key={key}>
               <span className="tact-hint">{title}</span>
               <DateField
+                presets={presets}
                 aria-label={title}
                 name={name ? `${name}.${key}` : undefined}
                 calendarLabel={first ? "Choose start date" : "Choose end date"}
@@ -215,5 +218,40 @@ export function InlineEdit({
         <XIcon />
       </IconButton>
     </form>
+  );
+}
+
+export function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="secondary"
+      aria-label={`Remove filter: ${label}`}
+      onClick={onRemove}
+    >
+      {label}
+      <XIcon size={16} />
+    </Button>
+  );
+}
+export function FilterBar({
+  children,
+  onClear,
+  label = "Active filters",
+  clearLabel = "Clear all",
+}: {
+  children: ReactNode;
+  onClear: () => void;
+  label?: string;
+  clearLabel?: string;
+}) {
+  return (
+    <fieldset className="tact-filter-bar" aria-label={label}>
+      {children}
+      <Button type="button" size="sm" variant="ghost" onClick={onClear}>
+        {clearLabel}
+      </Button>
+    </fieldset>
   );
 }

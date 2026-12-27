@@ -30,7 +30,7 @@ export function MoreFilters({
         setOpen(next);
       }}
       trigger={
-        <Button size="sm" variant="ghost">
+        <Button size="sm" variant="secondary">
           Filters{count ? ` (${count})` : ""}
         </Button>
       }
@@ -69,6 +69,11 @@ export function MoreFilters({
             onValueChange={setCustomers}
           />
           <DateRangePicker
+            presets={[
+              { label: "Today", days: 0 },
+              { label: "Yesterday", days: -1 },
+              { label: "7 days ago", days: -7 },
+            ]}
             label={filters.status === "Paid" ? "Payment dates" : "Issue dates"}
             value={range}
             onValueChange={setRange}

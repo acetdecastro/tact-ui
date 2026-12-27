@@ -1,5 +1,8 @@
 import {
   Breadcrumbs,
+  AvatarGroup,
+  Drawer,
+  Timeline,
   Button,
   Card,
   CardAction,
@@ -19,7 +22,14 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { projectsHref } from "./links";
-import { filterTasks, type Project, type ProjectView, progress } from "./model";
+import {
+  formatDate,
+  openByDeadline,
+  filterTasks,
+  type Project,
+  type ProjectView,
+  progress,
+} from "./model";
 import { TaskProgress } from "./TaskProgress";
 import { TaskList } from "./Tasks";
 import type { WorkProps } from "./ui";
@@ -51,8 +61,19 @@ function ProjectProgress({ done, total, status }: ReturnType<typeof progress>) {
   );
 }
 
+function Contributors({ workspace, project }: Pick<WorkProps, "workspace"> & { project: Project }) {
+  const ids = new Set(
+    workspace.tasks.filter((task) => task.projectId === project.id).map((task) => task.assigneeId),
+  );
+  const members = workspace.members.filter((person) => ids.has(person.id));
+  return <AvatarGroup aria-label={`${project.name} contributors`} members={members} max={2} />;
+}
+
 function Detail({ project, filter, ...work }: WorkProps & { project: Project; filter: string }) {
   const tasks = filterTasks(work.workspace, { project: project.id });
+  const deadlines = openByDeadline(work.workspace).filter(
+    (task) => task.projectId === project.id && task.due,
+  );
   return (
     <>
       <Breadcrumbs
@@ -95,7 +116,36 @@ function Detail({ project, filter, ...work }: WorkProps & { project: Project; fi
         </CardHeader>
         {tasks.length ? (
           <CardContent>
-            <ProjectProgress {...progress(work.workspace, project.id)} />
+            <Stack gap="md">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Contributors workspace={work.workspace} project={project} />
+                {deadlines.length > 0 && (
+                  <Drawer
+                    title="Project deadlines"
+                    description={project.name}
+                    trigger={
+                      <Button size="sm" variant="secondary">
+                        View deadlines
+                      </Button>
+                    }
+                  >
+                    <Timeline
+                      aria-label="Open tasks by deadline"
+                      items={deadlines.map((task) => ({
+                        id: task.id,
+                        title: task.title,
+                        detail:
+                          work.workspace.members.find((person) => person.id === task.assigneeId)?.name ??
+                          "Unassigned",
+                        dateTime: task.due ?? undefined,
+                        time: formatDate(task.due),
+                      }))}
+                    />
+                  </Drawer>
+                )}
+              </div>
+              <ProjectProgress {...progress(work.workspace, project.id)} />
+            </Stack>
           </CardContent>
         ) : null}
       </Card>
@@ -164,7 +214,12 @@ export function Projects({ projectId, filter, view, onViewChange, ...work }: Pro
             <CardAction>{edit}</CardAction>
             {project.description && <CardDescription>{project.description}</CardDescription>}
           </CardHeader>
-          <CardContent>{status}</CardContent>
+          <CardContent>
+            <Stack gap="sm">
+              <Contributors workspace={workspace} project={project} />
+              {status}
+            </Stack>
+          </CardContent>
         </Card>
       );
     }
@@ -224,10 +279,15 @@ export function Projects({ projectId, filter, view, onViewChange, ...work }: Pro
           </ul>
         ) : (
           <EmptyState
+            state="filtered"
             title="No matching projects"
             description="Select All to see every project."
             role="status"
-          />
+          >
+            <Button variant="ghost" onClick={() => router.push(projectsHref())}>
+              Show all projects
+            </Button>
+          </EmptyState>
         )}
       </div>
     </>

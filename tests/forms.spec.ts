@@ -113,6 +113,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
       await expect(output).toHaveText("2028-02-28");
       await trigger.press("Enter");
       await expect(picker.locator("td button:focus")).toHaveText("28");
+      await expect(picker.locator("td button:focus")).toHaveAttribute("aria-label", /28 February 2028/);
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue("2028-02-29");
@@ -134,7 +135,9 @@ test("Ledger limits the calendar to dates from issue and Escape leaves the invoi
 }) => {
   await page.goto("/examples/invoices");
   await page.getByRole("button", { name: "New invoice" }).click();
-  const field = page.getByLabel("Due date");
+  const field = page
+    .getByRole("dialog", { name: "New invoice" })
+    .getByLabel("Due date", { exact: true });
   await page.getByRole("button", { name: "Choose date" }).click();
   const panel = page.getByRole("dialog", { name: "Choose date" });
   await panel.locator(".rdp-button_previous").click();

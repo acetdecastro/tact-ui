@@ -419,6 +419,11 @@ export const coreGuides = {
     anatomy:
       "Table wraps a TableHeader and TableBody. Each TableRow holds TableHead or TableCell elements.",
     props: [
+      ["Table.stickyHeader", "boolean", "Pin heading cells to the top of the scrolling area."],
+      ["TableRow.selected", "boolean", "Tint selected rows. Use a checkbox to expose selection."],
+      ["TableHead.align", "start | center | end", "Align the heading with its column."],
+      ["TableSortHead.align", "start | center | end", "Align the label and sort control."],
+      ["TableCell.align", "start | center | end", "Use end for numeric data."],
       ["Table", "table props", "Add an accessible name or a native caption."],
       [
         "TableContainer",
@@ -443,13 +448,18 @@ export const coreGuides = {
     accessibility:
       "Use real column headers. Put the sorting button inside its header and aria-sort on the sorted header cell. Keep actions reachable by keyboard.",
     states:
-      "Press Customer to sort by name or Paid to sort by amount. Paired chevrons mark other sortable columns. Use a Skeleton during loading and a resettable EmptyState when filters leave no rows.",
+      "Press Customer to sort by name or Paid to sort by amount. Paired chevrons mark other sortable columns. TableContainer shows soft edges when more columns are available on either side. Use a Skeleton during loading and a resettable EmptyState when filters leave no rows.",
   },
   EmptyState: {
     group: "Data",
     description: "Explain an empty view and offer a useful next step.",
     anatomy: "An optional icon, a heading, a short explanation and an optional action.",
     props: [
+      [
+        "state",
+        "first-use | filtered | loading | unavailable",
+        "Loading reserves space. Filtered results use polite status and unavailable data uses an alert. Supply the appropriate recovery action.",
+      ],
       ["title", "ReactNode", "Required. Name what is missing."],
       ["icon", "ReactNode", "An optional decorative visual, such as a layered book."],
       ["description", "ReactNode", "Optional context or recovery instructions."],
@@ -466,6 +476,7 @@ export const coreGuides = {
     description: "Reserve space while the first meaningful content loads.",
     anatomy: "A quiet, rounded span with an adjustable width and height.",
     props: [
+      ["shape", "text | circle | block", "Match a line, portrait or larger region."],
       ["width", "CSSProperties['width']", "Defaults to 100%. Use the expected content width."],
       ["height", "CSSProperties['height']", "Defaults to 1em."],
       ["style", "CSSProperties", "Inline styles override width and height."],

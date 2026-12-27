@@ -219,7 +219,13 @@ test("toasts overlap at rest and stay open across gaps, keyboard focus and dismi
   await expect(oldest).toHaveCSS("opacity", "0");
   await expect(messages.first()).toHaveAccessibleName("Library synced");
   await region.evaluate((el) =>
-    Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    // Wait for stacking transitions, without waiting out the five-second countdown.
+    Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished),
+    ),
   );
   const [front, middle, back] = await layout();
   expect(back.top).toBeLessThan(middle.top);

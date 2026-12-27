@@ -17,6 +17,14 @@ export {
   AlertDialog,
   Autocomplete,
   Avatar,
+  AvatarGroup,
+  Timeline,
+  DataTable,
+  DataTableRow,
+  type DataTableProps,
+  type TimelineItem,
+  type TimelineProps,
+  type AvatarGroupProps,
   Button,
   Calendar,
   DateField,
@@ -58,6 +66,9 @@ export {
   Stack,
   Status,
   Switch,
+  FilterBar,
+  FilterChip,
+  type TableAlignment,
   Table,
   TableBody,
   TableCell,
@@ -133,3 +144,11 @@ export {
   XIcon,
 } from "@tact-ui/react/icons";
 export { tokens } from "@tact-ui/tokens";
+
+import type { ComponentProps } from "react";
+import type * as Library from "@tact-ui/react";
+export const tableOptions = { stickyHeader: true } satisfies ComponentProps<typeof Library.Table>;
+export const rowOptions = { selected: true } satisfies ComponentProps<typeof Library.TableRow>;
+export const cellOptions = { align: "end" } satisfies ComponentProps<typeof Library.TableHead> &
+  ComponentProps<typeof Library.TableCell> &
+  Pick<ComponentProps<typeof Library.TableSortHead>, "align">;

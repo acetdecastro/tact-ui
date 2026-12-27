@@ -48,6 +48,11 @@ export const formGuides = {
     description: "Type a date or choose a day from an anchored calendar.",
     anatomy: "A native date input, a calendar button and a non-modal Popover.",
     props: [
+      [
+        "presets",
+        "{ label, days }[]",
+        "Quick dates as calendar-day offsets from today. Bounds hide invalid choices.",
+      ],
       ...dates,
       ...inputProps.filter(([name]) => name !== "placeholder"),
       [
@@ -181,6 +186,13 @@ export const formGuides = {
     anatomy:
       "Search and display the label. The form submits the selected value, which can be a stable ID.",
     props: [
+      ["groupBy", "(option) => string", "Group options by label in first-seen order."],
+      [
+        "onQueryChange",
+        "(query) => void",
+        "Request results for the current text. Cancel outdated requests in your app.",
+      ],
+      ["loading", "boolean", "Show a search status and withhold stale results."],
       [
         "items",
         "readonly (string | SelectOption)[]",

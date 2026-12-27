@@ -1,3 +1,4 @@
+import { useDemo, sandboxStore } from "../components/demo";
 import { createDemoStore, useDemoState } from "../components/demo-storage";
 import { type Invoice, invoices, today } from "./data";
 
@@ -49,14 +50,20 @@ export function readRecords(raw: unknown): Records {
 
 const recordsStore = createDemoStore("sessionStorage", "tact-ledger-created-v1", initial, readRecords);
 
-export function ledgerRows({ created, settled }: Records): Invoice[] {
+const sandbox = sandboxStore("ledger", "ledger.records", initial, readRecords);
+export function ledgerRows({ created, settled }: Records, empty = false): Invoice[] {
   // Ties on the demo day are shown in reverse payment order, independent of issue date.
   const payments = new Map(settled.map((id, index) => [id, settled.length - index]));
-  return [...created, ...invoices].map((row) =>
+  return [...created, ...(empty ? [] : invoices)].map((row) =>
     payments.has(row.id) ? { ...row, paid: today, paymentOrder: payments.get(row.id) } : row,
   );
 }
 
 export function useRecords() {
-  return useDemoState(recordsStore);
+  return useDemoState(useDemo("ledger").sandbox ? sandbox : recordsStore);
+}
+
+export function updateRecords(sandboxed: boolean, change: (records: Records) => Records) {
+  const store = sandboxed ? sandbox : recordsStore;
+  store.write(change(store.snapshot()));
 }

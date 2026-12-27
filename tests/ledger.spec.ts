@@ -89,7 +89,8 @@ test("sorting and pagination work with keyboard row actions and restore focus", 
   await page.goto(invoices);
   await button(page, "Amount").click();
   const first = page.getByRole("row").nth(1);
-  await expect(first).toContainText("₱1,500.00");
+  await expect(page.getByRole("columnheader", { name: "Amount" })).toHaveAttribute("data-align", "end");
+  await expect(first.locator('td[data-align="end"]')).toHaveText(/1,500.00/);
   await button(page, "Amount").click();
   await expect(first).toContainText("₱107,000.00");
   await button(page, "Issued").click();
@@ -272,13 +273,21 @@ test("table guide exposes horizontal keyboard scrolling only when the table over
     element.style.minWidth = "200vw";
   });
   await expect(region).toHaveAttribute("tabindex", "0");
+  await expect(region).toHaveAttribute("data-overflow-end", "");
+  await expect(region).not.toHaveAttribute("data-overflow-start", "");
   await region.focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(region).toHaveAttribute("data-overflow-start", "");
+  await region.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  await expect(region).not.toHaveAttribute("data-overflow-end", "");
   await table.evaluate((element) => {
     element.style.minWidth = "";
   });
   await expect(region).not.toHaveAttribute("tabindex", "0");
+  await expect(region).not.toHaveAttribute("data-overflow-start", "");
   await region.getByRole("button", { name: "Paid" }).press("Enter");
   await expect(region.getByRole("columnheader", { name: "Paid" })).toHaveAttribute(
     "aria-sort",

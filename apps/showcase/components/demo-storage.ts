@@ -49,7 +49,16 @@ export function createDemoStore<T>(
       return initial;
     }
   }
-  return { subscribe, read, write, snapshot, isTemporary: () => fallback !== undefined };
+  function clear() {
+    fallback = undefined;
+    try {
+      window[storage].removeItem(key);
+    } catch {
+      fallback = "";
+    }
+    window.dispatchEvent(new Event(key));
+  }
+  return { clear, subscribe, read, write, snapshot, isTemporary: () => fallback !== undefined };
 }
 
 export function useDemoState<T>(store: ReturnType<typeof createDemoStore<T>>) {

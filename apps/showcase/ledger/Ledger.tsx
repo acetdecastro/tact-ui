@@ -1,10 +1,14 @@
 "use client";
+import { PaymentFeedback, usePayments, markPaid } from "./payments";
+import { useDemo } from "../components/demo";
+import { DemoIndicator } from "../components/FailureSimulator";
 import {
   Avatar,
   Button,
   CalendarIcon,
   ChartBarIcon,
   Dialog,
+  Drawer,
   IconButton,
   InvoiceIcon,
   DuotoneInvoiceIcon,
@@ -16,8 +20,8 @@ import {
   SettingsIcon,
   UsersIcon,
 } from "@tact-ui/react";
-import Link from "next/link";
-import { useRef, useState } from "react";
+import { ExampleLink as Link } from "../components/ExampleLoading";
+import { useEffect, useRef, useState } from "react";
 import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
 import { Customer, InvoiceDetails, Metrics, NewInvoice } from "./components";
@@ -34,7 +38,7 @@ import {
   total,
 } from "./data";
 import { InvoiceList } from "./InvoiceList";
-import { ledgerRows, useRecords } from "./records";
+import { ledgerRows, useRecords, updateRecords } from "./records";
 
 type View = "Overview" | "Invoices";
 function Header({ rows, view }: { rows: Invoice[]; view: View }) {
@@ -133,22 +137,30 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
   );
 }
 
-export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
+export function Ledger(props: { view: View; paidIn?: string }) {
+  const { sandbox } = useDemo("ledger");
+  return <LedgerContent key={String(sandbox)} {...props} />;
+}
+function LedgerContent({ view, paidIn }: { view: View; paidIn?: string }) {
   const [records, saveRecords, temporary] = useRecords();
-  const rows = ledgerRows(records);
+  const rows = ledgerRows(records, useDemo("ledger").sandbox);
+  const payments = usePayments();
+  const sandboxed = useDemo("ledger").sandbox;
   const paidMonth = paidIn && months.includes(paidIn) ? paidIn : undefined;
   const [month, setMonth] = useState(paidMonth ?? currentMonth);
   const [createdNotice, setCreatedNotice] = useState<Invoice | null>(null);
   const undo = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const paid = rows.find((row) => row.id === records.undoId);
-  function markPaid(invoice: Invoice) {
-    if (invoice.paid) return;
-    saveRecords({ ...records, settled: [invoice.id, ...records.settled], undoId: invoice.id });
-    setCreatedNotice(null);
-    // The selected row may leave the current filter when the menu closes.
-    requestAnimationFrame(() => undo.current?.focus());
-  }
+  const paidId = paid?.id;
+  const previousPaid = useRef(paidId);
+  useEffect(() => {
+    if (paidId && previousPaid.current !== paidId) {
+      setCreatedNotice(null);
+      if (!document.querySelector('[role="dialog"]:not([inert])')) undo.current?.focus();
+    }
+    previousPaid.current = paidId;
+  }, [paidId]);
   function finishNotice(revert: boolean) {
     const row = paid ?? createdNotice;
     if (paid) {
@@ -173,6 +185,8 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
     <div className="ledger">
       <Header view={view} rows={rows} />
       <main id="main" className={overview ? "ledger-overview" : "ledger-invoices"}>
+        <DemoIndicator product="ledger" />
+        <PaymentFeedback jobs={payments} />
         <div className="ledger-title">
           <h1 ref={heading} tabIndex={-1}>
             {view}
@@ -189,7 +203,11 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
           <NewInvoice
             rows={rows}
             save={(row) => {
-              saveRecords({ ...records, created: [row, ...records.created], undoId: undefined });
+              updateRecords(sandboxed, (current) => ({
+                ...current,
+                created: [row, ...current.created],
+                undoId: undefined,
+              }));
               setMonth(currentMonth);
               setCreatedNotice(row);
             }}
@@ -234,6 +252,8 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
             rows={rows}
             show={showDetail}
             paidIn={createdNotice ? undefined : paidMonth}
+            pending={payments.filter((job) => job.phase === "pending").map((job) => job.id)}
+            blocked={payments.map((job) => job.id)}
             onMarkPaid={markPaid}
             onMonthChange={setMonth}
           />
@@ -241,9 +261,9 @@ export function Ledger({ view, paidIn }: { view: View; paidIn?: string }) {
         <p className="ledger-note">
           Totals for {displayDate(month, "month")} · Outstanding includes overdue invoices.
         </p>
-        <Dialog title={detail?.id} open={detailOpen} onOpenChange={setDetailOpen}>
-          {detail && <InvoiceDetails invoice={detail} />}
-        </Dialog>
+        <Drawer title={detail?.id} open={detailOpen} onOpenChange={setDetailOpen}>
+          {detail && <InvoiceDetails invoice={rows.find((row) => row.id === detail.id) ?? detail} />}
+        </Drawer>
       </main>
     </div>
   );

@@ -272,6 +272,8 @@ test.describe("Relay on a small phone", () => {
     await expect(page.getByLabel("Task title")).toHaveValue(title);
     await page.getByLabel("Task title").fill("Discard this draft");
     await button(page, "Cancel").tap();
+    await expect(button(page, "Keep editing")).toBeVisible();
+    await button(page, "Discard").tap();
     await expect(edit).toBeVisible();
     await button(page, "Undo").tap();
     await expect(edit).toBeHidden();

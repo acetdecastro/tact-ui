@@ -1,3 +1,4 @@
+import { useSave } from "../components/useSave";
 import {
   Autocomplete,
   Button,
@@ -5,6 +6,7 @@ import {
   Dialog,
   Field,
   Metric,
+  Timeline,
   PlusIcon,
   Status,
   TextInput,
@@ -105,6 +107,7 @@ export function Metrics({ rows, month }: { rows: Invoice[]; month: string }) {
 
 export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoice) => void }) {
   const [open, setOpen] = useState(false);
+  const attempt = useSave("ledger", () => setOpen(false));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const suggestions = Array.from(new Set(rows.map((i) => i.customer)));
   return (
@@ -112,6 +115,10 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
       title="New invoice"
       open={open}
       onOpenChange={(next) => {
+        if (!next) {
+          attempt.dismiss();
+          return;
+        }
         if (next) setErrors({});
         setOpen(next);
       }}
@@ -124,6 +131,8 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
       }
     >
       <form
+        ref={attempt.bind}
+        inert={attempt.pending}
         className="grid gap-5"
         noValidate
         onSubmit={(event) => {
@@ -142,9 +151,11 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
             setErrors(next);
             return;
           }
-          const id = Math.max(...rows.map((i) => Number(i.id.slice(4)))) + 1;
-          save({ id: `INV-${id}`, customer, amount, issued: today, due });
-          setOpen(false);
+          const id = Math.max(1048, ...rows.map((i) => Number(i.id.slice(4)))) + 1;
+          attempt.submit(() => {
+            save({ id: `INV-${id}`, customer, amount, issued: today, due });
+            setOpen(false);
+          });
         }}
       >
         <Field label="Customer" error={errors.customer}>
@@ -154,10 +165,24 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
           <TextInput name="amount" inputMode="decimal" placeholder="0.00" required />
         </Field>
         <Field label="Due date" error={errors.due}>
-          <DateField name="due" today={today} min={today} defaultValue="2027-02-13" required />
+          <DateField
+            presets={[
+              { label: "Today", days: 0 },
+              { label: "Tomorrow", days: 1 },
+              { label: "In a week", days: 7 },
+            ]}
+            name="due"
+            today={today}
+            min={today}
+            defaultValue="2027-02-13"
+            required
+          />
         </Field>
-        <Button type="submit">Create invoice</Button>
+        <Button loading={attempt.pending} type="submit">
+          Create invoice
+        </Button>
       </form>
+      {attempt.feedback}
     </Dialog>
   );
 }
@@ -174,21 +199,17 @@ export function InvoiceDetails({ invoice }: { invoice: Invoice }) {
             <InvoiceStatus invoice={invoice} />
           </dd>
         </div>
-        <div>
-          <dt>Issued</dt>
-          <dd>{displayDate(invoice.issued)}</dd>
-        </div>
-        <div>
-          <dt>Due date</dt>
-          <dd>{displayDate(invoice.due)}</dd>
-        </div>
-        {invoice.paid && (
-          <div>
-            <dt>Paid on</dt>
-            <dd>{displayDate(invoice.paid)}</dd>
-          </div>
-        )}
       </dl>
+      <Timeline
+        aria-label="Invoice activity"
+        items={[
+          { id: "issued", title: "Issued", dateTime: invoice.issued, time: displayDate(invoice.issued) },
+          { id: "due", title: "Due date", dateTime: invoice.due, time: displayDate(invoice.due) },
+          ...(invoice.paid
+            ? [{ id: "paid", title: "Paid on", dateTime: invoice.paid, time: displayDate(invoice.paid) }]
+            : []),
+        ].sort((a, b) => a.dateTime.localeCompare(b.dateTime))}
+      />
     </>
   );
 }

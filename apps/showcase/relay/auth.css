@@ -28,6 +28,7 @@
   margin-inline: auto;
   padding-block: var(--tact-space-12) clamp(4rem, 13vh, 9rem);
 }
+.relay-entry,
 .relay-auth form {
   display: grid;
   gap: var(--tact-space-5);

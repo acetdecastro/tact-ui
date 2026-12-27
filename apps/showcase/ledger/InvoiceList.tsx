@@ -11,6 +11,8 @@ import {
   CheckIcon,
   EyeIcon,
   DownloadIcon,
+  FilterBar,
+  FilterChip,
   EmptyState,
   IconButton,
   LayeredInvoiceIcon,
@@ -19,17 +21,17 @@ import {
   Pagination,
   SearchIcon,
   Select,
-  Table,
+  DataTable,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  DataTableRow,
   TableSortHead,
   TextInput,
   Tooltip,
 } from "@tact-ui/react";
-import { ColumnPicker, useSelection } from "../components/Selection";
+import { useColumnWidths, ColumnPicker, useSelection } from "../components/Selection";
 import { MoreFilters } from "./MoreFilters";
 import { SavedViews } from "../components/SavedViews";
 import { Customer, InvoiceStatus } from "./components";
@@ -63,16 +65,29 @@ function download(rows: Invoice[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const columnDefaults = {
+  Invoice: 14,
+  Customer: 21,
+  Issued: 15,
+  "Due date": 15,
+  Status: 13,
+  Amount: 15,
+  Actions: 7,
+};
 export function InvoiceList({
   rows,
   paidIn,
   show,
+  pending,
+  blocked,
   onMarkPaid,
   onMonthChange,
 }: {
   rows: Invoice[];
   paidIn?: string;
   show: (row: Invoice) => void;
+  pending: string[];
+  blocked: string[];
   onMarkPaid: (row: Invoice) => void;
   onMonthChange: (month: string) => void;
 }) {
@@ -90,10 +105,31 @@ export function InvoiceList({
     "invoices",
   );
   const [hidden, setHidden] = useState<string[]>([]);
+  const widths = useColumnWidths("invoices", columnDefaults, hidden);
   function update(changes: Partial<Filters>) {
     if (changes.month !== undefined) onMonthChange(changes.month || currentMonth);
     setFilters({ ...filters, ...changes });
     setPage(1);
+  }
+  const chips = [
+    ...(["search", "status", "month", "start", "end"] as const).flatMap((key) =>
+      filters[key]
+        ? [
+            {
+              label: `${{ month: "Month", start: "From", end: "Through", status: "Status", search: "Search" }[key]} · ${key === "month" ? displayDate(filters[key], "month") : key === "start" || key === "end" ? displayDate(filters[key]) : filters[key]}`,
+              remove: () => update({ [key]: "" }),
+            },
+          ]
+        : [],
+    ),
+    ...(filters.customers ?? []).map((name) => ({
+      label: `Customer · ${name}`,
+      remove: () => update({ customers: filters.customers?.filter((n) => n !== name) }),
+    })),
+  ];
+  function clearFilters() {
+    update({ search: "", status: "", month: "", start: "", end: "", customers: [] });
+    searchInput.current?.focus();
   }
   function sort(field: SortField) {
     update({ field, ascending: filters.field === field ? !filters.ascending : true });
@@ -102,6 +138,8 @@ export function InvoiceList({
     const current = filters.field === field;
     return (
       <TableSortHead
+        style={widths.style(name)}
+        align={field === "amount" ? "end" : undefined}
         hidden={hidden.includes(name)}
         direction={current ? (filters.ascending ? "ascending" : "descending") : undefined}
         onSort={() => sort(field)}
@@ -117,6 +155,7 @@ export function InvoiceList({
         ? [
             {
               label: "Mark as paid",
+              disabled: blocked.includes(i.id),
               icon: <CheckIcon size={16} />,
               onClick: () => onMarkPaid(i),
             },
@@ -185,6 +224,20 @@ export function InvoiceList({
           {filters.end && `through ${displayDate(filters.end)}`}
         </p>
       )}
+      {!!chips.length && (
+        <FilterBar clearLabel="Reset filters" onClear={clearFilters}>
+          {chips.map(({ label, remove }) => (
+            <FilterChip
+              key={label}
+              label={label}
+              onRemove={() => {
+                remove();
+                searchInput.current?.focus();
+              }}
+            />
+          ))}
+        </FilterBar>
+      )}
       <div className="ledger-results">
         <span aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "invoice" : "invoices"}
@@ -225,29 +278,11 @@ export function InvoiceList({
               />
             </>
           )}
-          {Boolean(
-            filters.search ||
-              filters.status ||
-              filters.month ||
-              filters.start ||
-              filters.end ||
-              filters.customers?.length,
-          ) && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                update({ search: "", status: "", month: "", start: "", end: "", customers: [] });
-                searchInput.current?.focus();
-              }}
-            >
-              Reset filters
-            </Button>
-          )}
           {filtered.length > 0 && (
             <>
               {!selection.mode && (
                 <ColumnPicker
+                  widths={widths.controls}
                   columns={["Issued", "Due date"]}
                   hidden={hidden}
                   onChange={(next) => {
@@ -294,23 +329,27 @@ export function InvoiceList({
                 </button>
               ))}
           </div>
-          <Table className="ledger-table" aria-label="Invoices">
+          <DataTable {...widths.tableProps} className="ledger-table" aria-label="Invoices">
             <TableHeader>
-              <TableRow>
-                <TableHead>Invoice</TableHead>
-                <TableHead>Customer</TableHead>
+              <DataTableRow>
+                <TableHead style={widths.style("Invoice")}>Invoice</TableHead>
+                <TableHead style={widths.style("Customer")}>Customer</TableHead>
                 {column("issued", "Issued")}
                 {column("due", "Due date")}
-                <TableHead>Status</TableHead>
+                <TableHead style={widths.style("Status")}>Status</TableHead>
                 {column("amount", "Amount")}
-                <TableHead>
+                <TableHead style={widths.style("Actions")}>
                   <span className="sr-only">{selection.mode ? "Select" : "Actions"}</span>
                 </TableHead>
-              </TableRow>
+              </DataTableRow>
             </TableHeader>
             <TableBody>
               {visible.map((i) => (
-                <TableRow key={i.id} data-selected={selection.selected.has(i.id)}>
+                <DataTableRow
+                  key={i.id}
+                  aria-busy={pending.includes(i.id) || undefined}
+                  selected={selection.selected.has(i.id)}
+                >
                   <TableCell>
                     <ContextMenu
                       items={commands(i)}
@@ -333,9 +372,9 @@ export function InvoiceList({
                     {displayDate(i.due)}
                   </TableCell>
                   <TableCell>
-                    <InvoiceStatus invoice={i} />
+                    {pending.includes(i.id) ? <span>Saving…</span> : <InvoiceStatus invoice={i} />}
                   </TableCell>
-                  <TableCell>{pesos(i.amount)}</TableCell>
+                  <TableCell align="end">{pesos(i.amount)}</TableCell>
                   <TableCell>
                     {selection.mode ? (
                       selection.checkbox(i.id, i.id)
@@ -350,10 +389,10 @@ export function InvoiceList({
                       />
                     )}
                   </TableCell>
-                </TableRow>
+                </DataTableRow>
               ))}
             </TableBody>
-          </Table>
+          </DataTable>
           <ActionBar count={selection.selected.size} onClear={selection.clear}>
             <Button
               size="sm"
@@ -377,6 +416,7 @@ export function InvoiceList({
         </>
       ) : (
         <EmptyState
+          state={rows.length ? "filtered" : "first-use"}
           icon={<LayeredInvoiceIcon size={64} />}
           title={rows.length ? "No matching invoices" : "No invoices yet"}
           description={
@@ -385,7 +425,13 @@ export function InvoiceList({
               : "Create an invoice to get started."
           }
           role="status"
-        />
+        >
+          {chips.length > 0 && (
+            <Button size="sm" variant="ghost" onClick={clearFilters}>
+              Show all invoices
+            </Button>
+          )}
+        </EmptyState>
       )}
     </>
   );

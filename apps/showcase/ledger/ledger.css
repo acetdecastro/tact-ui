@@ -225,9 +225,18 @@
   position: absolute;
   right: calc(100% + 0.7em);
 }
-.ledger-plot .tact-line-chart {height:100%;margin:0;color:inherit;font-size:inherit}
-.ledger-plot .tact-line-column > span:last-of-type {font-size:inherit}
-.ledger-payments .tact-trend {margin-inline-start:var(--tact-space-2)}
+.ledger-plot .tact-line-chart {
+  height: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.ledger-plot .tact-line-column > span:last-of-type {
+  font-size: inherit;
+}
+.ledger-payments .tact-trend {
+  margin-inline-start: var(--tact-space-2);
+}
 .ledger-breakdown {
   --paid: color-mix(in srgb, currentColor 92%, var(--tact-color-canvas));
   --pending: color-mix(in srgb, currentColor 21%, var(--tact-color-canvas));
@@ -346,29 +355,27 @@
   letter-spacing: -0.017em;
 }
 .ledger-table.tact-table :is(th, td) {
-  border-bottom: var(--line);
-  padding: 0.38em 0.33em;
+  padding-inline: 0.33em;
   height: 2.83em;
 }
 .ledger-table.tact-table th {
   font-size: var(--label);
-  height: 3em;
+  padding-block: var(--tact-space-1);
   font-weight: var(--tact-weight-medium);
 }
-.ledger-table th:nth-child(1) {
+.ledger-table th[data-column="Invoice"] {
   width: 14%;
 }
-.ledger-table th:nth-child(2) {
+.ledger-table th[data-column="Customer"] {
   width: 21.5%;
 }
-.ledger-table th:nth-child(3),
-.ledger-table th:nth-child(4) {
+.ledger-table th[data-column="Issued"],
+.ledger-table th[data-column="Due date"] {
   width: 14.8%;
 }
-.ledger-table th:nth-child(5) {
+.ledger-table th[data-column="Status"] {
   width: 13%;
 }
-.ledger-table.tact-table :is(th, td):nth-child(6),
 .ledger-table.tact-table td:last-child {
   text-align: right;
 }
@@ -386,7 +393,8 @@
 .ledger-table.tact-table td:last-child .tact-button {
   font-size: inherit;
 }
-.ledger-table td:first-child button {
+.ledger-table td[data-column="Invoice"] button,
+.ledger-table:not([data-density]) td:first-child button {
   font-weight: var(--tact-weight-medium);
   display: inline-flex;
   align-items: center;
@@ -394,8 +402,8 @@
   min-height: 44px;
   letter-spacing: inherit;
 }
-.ledger-table td:nth-child(3) > span,
-.ledger-table td:nth-child(4) > span,
+.ledger-table td[data-column="Issued"] > span,
+.ledger-table td[data-column="Due date"] > span,
 .ledger-mobile-sort {
   display: none;
 }
@@ -418,11 +426,8 @@
 .ledger-table .tact-status[data-tone="warning"] {
   --tact-dot: color-mix(in srgb, var(--tact-color-warning), var(--tact-palette-amber-bright) 57%);
 }
-.ledger-table.tact-table td:nth-child(6) {
+.ledger-table.tact-table td[data-align="end"] {
   overflow-wrap: anywhere;
-}
-.ledger-table.tact-table th:nth-child(6) {
-  padding-right: 1.5em;
 }
 .ledger-table .ledger-customer > span:last-child,
 .ledger-recent .ledger-customer > span:last-child {
@@ -454,17 +459,17 @@
   .ledger-table.tact-table :is(th, td) {
     padding-block: 0.25em;
   }
-  .ledger-table th:nth-child(1) {
+  .ledger-table th[data-column="Invoice"] {
     width: 13.5%;
   }
-  .ledger-table th:nth-child(2) {
+  .ledger-table th[data-column="Customer"] {
     width: 20%;
   }
-  .ledger-table th:nth-child(3),
-  .ledger-table th:nth-child(4) {
+  .ledger-table th[data-column="Issued"],
+  .ledger-table th[data-column="Due date"] {
     width: 15.8%;
   }
-  .ledger-table.tact-table th:nth-child(6) {
+  .ledger-table.tact-table th[data-align="end"] {
     padding-right: 0.33em;
   }
   .ledger-table .ledger-customer {
@@ -595,7 +600,7 @@
     text-align: right;
     font-size: 0.9rem;
   }
-  .ledger-table td:nth-child(6) {
+  .ledger-table td[data-align="end"] {
     grid-area: amount;
     font-weight: var(--tact-weight-medium);
   }
@@ -703,7 +708,7 @@
   .ledger-table.tact-table td:nth-child(4) {
     text-align: end;
   }
-  .ledger-table.tact-table td:nth-child(6) {
+  .ledger-table.tact-table td[data-align="end"] {
     max-width: 10rem;
   }
 }
@@ -805,7 +810,7 @@
   .ledger-table tbody tr {
     gap: 0.16rem 0.3rem;
   }
-  .ledger-table.tact-table td:nth-child(6) {
+  .ledger-table.tact-table td[data-align="end"] {
     max-width: 8.75rem;
   }
   .ledger-table.tact-table td:nth-child(4) {
@@ -845,4 +850,8 @@
 }
 .ledger-table td:last-child .tact-checkbox {
   margin-inline-end: var(--tact-space-3);
+}
+
+.ledger-table.tact-table td {
+  padding-block: 0.38em;
 }

@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { sandboxStore, useDemo } from "../components/demo";
 import { createDemoStore, useDemoState } from "../components/demo-storage";
 
 export const books = [
@@ -12,7 +14,7 @@ export type Session = {
   cover?: string;
   minutes: number;
   time: string;
-  day: "Today" | "Yesterday";
+  day: string;
 };
 type Reading = { sessions: Session[]; goal: number };
 export const initial: Reading = {
@@ -45,12 +47,39 @@ function isSession(entry: Session) {
     !minuteError(entry.minutes) &&
     typeof entry.time === "string" &&
     entry.time.length <= 12 &&
-    (entry.day === "Today" || entry.day === "Yesterday")
+    (entry.day === "Today" || entry.day === "Yesterday" || validDay(entry.day))
   );
 }
 
 export const readingStorageKey = "tact-folio-reading-v1";
-const readingStore = createDemoStore("localStorage", readingStorageKey, initial, (raw) => {
+export function localDay(now = new Date()) {
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+}
+export function validDay(day: unknown): day is string {
+  return (
+    typeof day === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    !day.startsWith("0000") &&
+    Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().slice(0, 10) === day
+  );
+}
+function yesterday(day: string) {
+  return new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
+}
+export function dayLabel(day: string, today: string) {
+  return day === today ? "Today" : day === yesterday(today) ? "Yesterday" : day;
+}
+export function migrate(data: Reading, today: string) {
+  return {
+    ...data,
+    sessions: data.sessions.map((row) => ({
+      ...row,
+      day: row.day === "Today" ? today : row.day === "Yesterday" ? yesterday(today) : row.day,
+    })),
+  };
+}
+function decode(raw: unknown) {
   const data = raw as Reading | null;
   if (!data || minuteError(data.goal) || !Array.isArray(data.sessions)) return initial;
   const sessions = data.sessions.filter(isSession);
@@ -60,8 +89,66 @@ const readingStore = createDemoStore("localStorage", readingStorageKey, initial,
   )
     return initial;
   return { goal: data.goal, sessions };
-});
-
+}
+const readingStore = createDemoStore("localStorage", readingStorageKey, initial, decode);
+const sandbox = sandboxStore<Reading>("folio", "folio.sessions", { sessions: [], goal: 30 }, decode);
 export function useReading() {
-  return useDemoState(readingStore);
+  const store = useDemo("folio").sandbox ? sandbox : readingStore;
+  const [data, write, temporary] = useDemoState(store);
+  const [today, setToday] = useState("2027-01-04");
+  useEffect(() => {
+    let timer: number;
+    function sync() {
+      const now = new Date();
+      const day = localDay(now);
+      setToday(day);
+      const latest = store.snapshot();
+      if (latest !== initial && latest.sessions.some((row) => !validDay(row.day)))
+        write(migrate(latest, day));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        sync,
+        new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime() + 50,
+      );
+    }
+    sync();
+    window.addEventListener("focus", sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", sync);
+    };
+  }, [store, write]);
+  function latest() {
+    return migrate(store.snapshot(), localDay());
+  }
+  return [migrate(data, today), write, temporary, today, latest] as const;
+}
+
+// A delayed operation describes edits relative to the list the user saw.
+// Reapply only those edits so newer sessions and independent author edits survive.
+export function mergeSessions(before: Session[], next: Session[], latest: Session[]) {
+  const original = new Map(before.map((row) => [row.id, row]));
+  const edited = new Map(next.map((row) => [row.id, row]));
+  const used = new Set(latest.map((row) => row.id));
+  let id = 1;
+  const added = next
+    .filter((row) => !original.has(row.id))
+    .map((row) => {
+      if (!used.has(row.id)) {
+        used.add(row.id);
+        return row;
+      }
+      while (used.has(id)) id++;
+      used.add(id);
+      return { ...row, id };
+    });
+  const retained = latest.flatMap((row) => {
+    const prior = original.get(row.id);
+    if (!prior || prior.title !== row.title || prior.day !== row.day || prior.time !== row.time)
+      return [row];
+    const change = edited.get(row.id);
+    if (!change) return [];
+    return [change.author === prior.author ? row : { ...row, author: change.author }];
+  });
+  return [...added, ...retained];
 }

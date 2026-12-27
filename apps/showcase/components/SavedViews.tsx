@@ -1,4 +1,5 @@
 "use client";
+import { useDemo, sandboxStore } from "./demo";
 import { Button, TextInput, IconButton, TrashIcon, Popover, Stack } from "@tact-ui/react";
 import { useState } from "react";
 import { createDemoStore, useDemoState } from "./demo-storage";
@@ -31,6 +32,12 @@ function views(key: string) {
 }
 export const relayViews = views("tact.relay.taskViews");
 const invoices = views("tact.ledger.invoiceViews");
+const taskSandbox = sandboxStore<View[]>("relay", "relay.views", [], (raw) =>
+  Array.isArray(raw) ? raw : [],
+);
+const invoiceSandbox = sandboxStore<View[]>("ledger", "ledger.views", [], (raw) =>
+  Array.isArray(raw) ? raw : [],
+);
 export function SavedViews({
   scope,
   current,
@@ -40,7 +47,15 @@ export function SavedViews({
   current: Omit<View, "name">;
   restore: (view: View) => void;
 }) {
-  const [items, write, temporary] = useDemoState(scope === "tasks" ? relayViews : invoices);
+  const [items, write, temporary] = useDemoState(
+    useDemo(scope === "tasks" ? "relay" : "ledger").sandbox
+      ? scope === "tasks"
+        ? taskSandbox
+        : invoiceSandbox
+      : scope === "tasks"
+        ? relayViews
+        : invoices,
+  );
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const title = name.trim();
@@ -59,7 +74,7 @@ export function SavedViews({
             : "Available in this tab."
       }
       trigger={
-        <Button variant="ghost" size="sm">
+        <Button variant="secondary" size="sm">
           Views
         </Button>
       }

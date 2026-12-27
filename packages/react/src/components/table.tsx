@@ -2,6 +2,7 @@
 
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "../icons.js";
+import type { TableAlignment } from "./data.js";
 import { cn } from "../lib/utils.js";
 
 export interface TableContainerProps extends ComponentProps<"section"> {
@@ -14,25 +15,26 @@ export function TableContainer({ className, ref, tabIndex, ...props }: TableCont
   // A table that fits should not add an extra keyboard stop.
   useLayoutEffect(() => {
     const element = viewport.current;
-    if (!element || tabIndex !== undefined) return;
-    if (props.children == null) {
-      element.removeAttribute("tabindex");
-      return;
-    }
+    if (!element) return;
     const sync = () => {
-      if (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight) {
-        element.tabIndex = 0;
-      } else {
-        element.removeAttribute("tabindex");
-      }
+      const max = element.scrollWidth - element.clientWidth;
+      const offset = Math.abs(element.scrollLeft);
+      element.toggleAttribute("data-overflow-start", max > 0 && offset > 0.5);
+      element.toggleAttribute("data-overflow-end", max - offset > 0.5);
+      if (tabIndex !== undefined) return;
+      if (max > 0 || element.scrollHeight > element.clientHeight) element.tabIndex = 0;
+      else element.removeAttribute("tabindex");
     };
     sync();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(sync);
-    observer.observe(element);
-    for (const child of element.children) observer.observe(child);
-    return () => observer.disconnect();
-  }, [tabIndex, props.children]);
+    element.addEventListener("scroll", sync, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    observer?.observe(element);
+    for (const child of element.children) observer?.observe(child);
+    return () => {
+      element.removeEventListener("scroll", sync);
+      observer?.disconnect();
+    };
+  }, [tabIndex]);
 
   return (
     <section
@@ -44,15 +46,25 @@ export function TableContainer({ className, ref, tabIndex, ...props }: TableCont
   );
 }
 
-export interface TableSortHeadProps extends Omit<ComponentProps<"th">, "aria-sort" | "children"> {
+export interface TableSortHeadProps
+  extends Omit<ComponentProps<"th">, "aria-sort" | "children" | "align"> {
+  align?: TableAlignment;
+  resizeHandle?: React.ReactNode;
   children: string;
   direction?: "ascending" | "descending";
   onSort: () => void;
 }
 
-export function TableSortHead({ direction, onSort, children, ...props }: TableSortHeadProps) {
+export function TableSortHead({
+  align,
+  resizeHandle,
+  direction,
+  onSort,
+  children,
+  ...props
+}: TableSortHeadProps) {
   return (
-    <th scope="col" {...props} aria-sort={direction}>
+    <th data-align={align} scope="col" {...props} aria-sort={direction}>
       <span className="tact-table-sort-label">{children}</span>
       <button type="button" className="tact-table-sort" onClick={onSort}>
         {children}
@@ -66,6 +78,7 @@ export function TableSortHead({ direction, onSort, children, ...props }: TableSo
           <ChevronsUpDownIcon className="tact-table-sort-hint" size={16} />
         )}
       </button>
+      {resizeHandle}
     </th>
   );
 }

@@ -48,3 +48,21 @@ Native parity covers shared tokens and the named patterns above. The complete pr
 ## Release checks
 
 Run `npm run verify`, `swift build --target TactExamples`, `swift test` and `npm run pack:local`. The consumer tests install packed archives into plain React and existing Tailwind projects. They check that unused workspace modules stay out of the fixture and flag compressed component CSS above a 12 KiB review threshold. The threshold covers CSS alone and excludes fonts and host scripts.
+
+## Demo controls in 2.1
+
+Open How it works in Folio, Settings in the reader or Ledger, or Appearance in Relay. After signing in use Account → Display settings. Expand Demo controls. Settings apply to one product in the current tab. Simulate failure still previews a notice independently.
+
+Choose Slow to delay a save or Fail to reject writes. Offline blocks writes until reconnection. Next action applies once to a valid write. Warning pauses for confirmation and Error keeps the draft for retry. Empty data opens an isolated sandbox. Restore discards temporary work. Reset clears simulations and cancels delayed writes. Signing out clears Relay controls.
+
+Use Columns to hide optional fields or adjust desktop widths with the arrow keys. Reset widths affects only that table. FilterBar groups removable FilterChip buttons. The host owns counts, filter state and focus after removal.
+
+## Context and activity in 2.2
+
+Open a Folio title to see every reading session for that title and author, even when History is filtered. Dates use the stored calendar day. In Ledger, open an invoice from Overview or Invoices to compare issue, payment and due dates. Unpaid invoices have no payment event.
+
+Relay derives contributors from assigned tasks. Open the overflow count to inspect the full roster. View deadlines lists dated open tasks in order. Edit an existing project or task in a drawer. New records still use a short dialog. The toast countdown pauses while the stack is expanded. Undo remains available from the account menu.
+
+Route loading screens use Skeleton shapes without adding an artificial delay. Use Demo controls → Slow to exercise saves. Try paying two different invoices, switch to Overview, and check both payments. Reset cancels outstanding simulations. One payment can fail and retry independently of the others.
+
+In Ledger Invoices and Relay Tasks, drag a header divider or focus it and press Left or Right. Under Columns, choose a field and use Earlier or Later to move it. Pin keeps one field at the leading edge when scrolling. Compact rows reduces vertical padding. Reset layout restores order, pinning and density. Reset widths works independently. Each table remembers its preferences in the current tab. Stacked rows keep their original reading order.

@@ -45,6 +45,9 @@ export interface ComboboxProps extends SearchProps<string | SelectOption> {
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
   emptyMessage?: string;
+  groupBy?: (item: SelectOption) => string;
+  onQueryChange?: (query: string) => void;
+  loading?: boolean;
   triggerLabel?: string;
 }
 
@@ -74,7 +77,15 @@ function Option({ option }: { option: SelectOption }) {
 }
 
 // Base UI uses the same list and positioning primitives for both kinds of entry.
-function Suggestions({ emptyMessage }: { emptyMessage?: string }) {
+function Suggestions({
+  emptyMessage,
+  grouped,
+  loading,
+}: {
+  emptyMessage?: string;
+  grouped?: boolean;
+  loading?: boolean;
+}) {
   const { marker, container } = usePortalScope();
   return (
     <>
@@ -87,18 +98,38 @@ function Suggestions({ emptyMessage }: { emptyMessage?: string }) {
               !emptyMessage && "tact-free-entry",
             )}
           >
-            {emptyMessage && <Picker.Empty className="tact-no-matches">{emptyMessage}</Picker.Empty>}
-            <Picker.List>
-              {(item: string | SelectOption) =>
-                typeof item === "string" ? (
-                  <Picker.Item key={item} value={item} className="tact-option">
-                    {item}
-                  </Picker.Item>
-                ) : (
-                  <Option key={item.value} option={item} />
-                )
-              }
-            </Picker.List>
+            {loading && (
+              <div role="status" className="tact-no-matches">
+                Searching…
+              </div>
+            )}
+            {emptyMessage && !loading && (
+              <Picker.Empty className="tact-no-matches">{emptyMessage}</Picker.Empty>
+            )}
+            {grouped ? (
+              <Picker.List aria-busy={loading}>
+                {(group: { label: string; items: SelectOption[] }) => (
+                  <Picker.Group key={group.label} items={group.items}>
+                    <Picker.GroupLabel className="tact-hint">{group.label}</Picker.GroupLabel>
+                    <Picker.Collection>
+                      {(option: SelectOption) => <Option key={option.value} option={option} />}
+                    </Picker.Collection>
+                  </Picker.Group>
+                )}
+              </Picker.List>
+            ) : (
+              <Picker.List aria-busy={loading}>
+                {(item: string | SelectOption) =>
+                  typeof item === "string" ? (
+                    <Picker.Item key={item} value={item} className="tact-option">
+                      {item}
+                    </Picker.Item>
+                  ) : (
+                    <Option key={item.value} option={item} />
+                  )
+                }
+              </Picker.List>
+            )}
           </Picker.Popup>
         </Picker.Positioner>
       </Picker.Portal>
@@ -142,6 +173,9 @@ export function Autocomplete({
 }
 
 export function Combobox({
+  groupBy,
+  loading,
+  onQueryChange,
   items,
   value,
   defaultValue,
@@ -157,17 +191,29 @@ export function Combobox({
   emptyMessage = "No matches. Try another search.",
   ...input
 }: ComboboxProps) {
-  const choices = useMemo(
-    () =>
-      Picker.createItems(
-        items.map((item) => (typeof item === "string" ? { value: item, label: item } : item)),
-        { getValue: (item) => item.value, getLabel: (item) => item.label },
-      ),
-    [items],
-  );
+  const choices = useMemo(() => {
+    const options = items.map(
+      (item): SelectOption => (typeof item === "string" ? { value: item, label: item } : item),
+    );
+    const groups = new Map<string, SelectOption[]>();
+    if (groupBy)
+      for (const item of options) {
+        const key = groupBy(item);
+        const list = groups.get(key) ?? [];
+        list.push(item);
+        groups.set(key, list);
+      }
+    const data = groupBy ? Array.from(groups, ([label, items]) => ({ label, items })) : options;
+    return Picker.createItems<SelectOption, string>(data, {
+      getValue: (item) => item.value,
+      getLabel: (item) => item.label,
+    });
+  }, [items, groupBy]);
   return (
     <Picker.Root<string, false, SelectOption>
       items={choices}
+      onInputValueChange={onQueryChange}
+      filteredItems={loading ? [] : undefined}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange}
@@ -184,7 +230,7 @@ export function Combobox({
           <ChevronDownIcon size={16} />
         </Picker.Trigger>
       </Picker.InputGroup>
-      <Suggestions emptyMessage={emptyMessage} />
+      <Suggestions grouped={!!groupBy} loading={loading} emptyMessage={emptyMessage} />
     </Picker.Root>
   );
 }

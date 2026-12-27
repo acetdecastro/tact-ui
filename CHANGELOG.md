@@ -1,5 +1,24 @@
 # tact-ui changes
 
+## 2.2.0
+
+- DataTable adds keyboard and pointer resizing, column ordering, a pinned column and compact rows. Ledger and Relay remember each layout in the current tab.
+- Added Timeline and AvatarGroup with keyboard-accessible roster overflow. Skeleton supports circle and block shapes. Drawer actions sit at the bottom of short panels.
+- Added optional relative date shortcuts, grouped Combobox results and a loading state for asynchronous queries. Actionable toasts can show a remaining-time indicator. EmptyState exposes first-use, loading, filtered and unavailable states.
+- Folio opens a reading timeline from each title. Ledger shows an invoice timeline from both views. Relay connects project contributors, deadlines and edit drawers to the workspace.
+
+## 2.1.1
+
+- Folio merges delayed edits into the latest stored history. Undo retains independent sessions from other tabs.
+- Relay keeps pending task completions across workspace routes. Ledger tracks payments independently across Overview and Invoices and blocks duplicate payment requests.
+
+## 2.1.0
+
+- Table supports sticky headers, aligned cells and selected rows. TableContainer shows available horizontal scrolling directions.
+- FilterBar and FilterChip expose active constraints. Ledger and Relay remember desktop widths per table and tab.
+- Demo controls simulate delays, errors, warnings, offline saves and isolated empty records. Editors protect unfinished changes.
+- Folio stores full reading dates and supports filtering by author, minutes and calendar range.
+
 ## 2.0.0
 
 This local distribution combines the following roadmap milestones. Existing React imports remain available.

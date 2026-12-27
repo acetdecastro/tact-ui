@@ -1,5 +1,5 @@
 import { FailureSimulator } from "../../../components/FailureSimulator";
-import Link from "next/link";
+import { ExampleLink as Link } from "../../../components/ExampleLoading";
 import { ArrowRightIcon, ArrowUpRightIcon, Button, Popover, Stack, Text } from "@tact-ui/react";
 import { Brand } from "../../../folio/Brand";
 import { Preview } from "../../../folio/Preview";

@@ -1,6 +1,10 @@
 "use client";
 
+import { useSave } from "../components/useSave";
+import { useDemo } from "../components/demo";
+import { DemoIndicator } from "../components/FailureSimulator";
 import {
+  Button,
   CommandPalette,
   IconButton,
   SearchIcon,
@@ -22,7 +26,15 @@ import {
   reportHref,
   reports,
 } from "./links";
-import { type Change, type Identity, type Session, type Task, type TaskPatch, TODAY } from "./model";
+import {
+  applyChange,
+  type Change,
+  type Identity,
+  type Session,
+  type Task,
+  type TaskPatch,
+  TODAY,
+} from "./model";
 import { Overview } from "./Overview";
 import { Projects } from "./Projects";
 import { Reports } from "./Reports";
@@ -44,18 +56,41 @@ function focusAfterChange(id: string) {
 
 type ChangeToast = { id: string; item: string };
 
-function Workspace({
-  session,
-  route,
-  actions,
-  lastToast,
-}: {
+type WorkspaceProps = {
   session: Session;
   route: Destination;
   actions: ReturnType<typeof useRelaySession>;
   lastToast: RefObject<ChangeToast | null>;
+};
+
+// A navigation can discard a route's editor, but submitted changes belong to the session.
+function Workspace({ current, ...props }: WorkspaceProps & { current: string }) {
+  const attempt = useSave("relay");
+  const [preview, setPreview] = useState<Change | null>(null);
+  return (
+    <WorkspaceView
+      key={current}
+      {...props}
+      attempt={attempt}
+      preview={preview}
+      setPreview={setPreview}
+    />
+  );
+}
+function WorkspaceView({
+  session,
+  route,
+  actions,
+  lastToast,
+  attempt,
+  preview,
+  setPreview,
+}: WorkspaceProps & {
+  attempt: ReturnType<typeof useSave>;
+  preview: Change | null;
+  setPreview: (change: Change | null) => void;
 }) {
-  const { workspace } = session;
+  const workspace = preview ? applyChange(session.workspace, preview) : session.workspace;
   const toast = useToast();
   const router = useRouter();
   const destinations = [
@@ -68,6 +103,7 @@ function Workspace({
   function undo() {
     if (lastToast.current) toast.close(lastToast.current.id);
     lastToast.current = null;
+    attempt.cancel();
     const target = actions.undo();
     if (target) focusAfterChange(target);
   }
@@ -104,10 +140,33 @@ function Workspace({
     lastToast.current = { id, item };
   }
 
-  const { dialogs, editProject, editTask } = useEditors(workspace, save);
+  const { dialogs, editProject: openProject, editTask: openTask } = useEditors(workspace, save);
+  function editProject(...args: Parameters<typeof openProject>) {
+    if (!attempt.pending) {
+      attempt.cancel();
+      openProject(...args);
+    }
+  }
+  function editTask(...args: Parameters<typeof openTask>) {
+    if (attempt.pending) return;
+    attempt.cancel();
+    if (!workspace.projects.length) editProject();
+    else openTask(...args);
+  }
+  function perform(
+    change: Change,
+    message: string,
+    target: string,
+    tone: "success" | "information" = "success",
+  ) {
+    attempt.submit(
+      () => save(change, message, target, tone),
+      (active) => setPreview(active ? change : null),
+    );
+  }
   function toggleTask(task: Task, target: string) {
     const reopen = task.status === "done";
-    save(
+    perform(
       { kind: "task", task: { ...task, status: reopen ? "todo" : "done" } },
       reopen ? "Task reopened." : "Task completed.",
       target,
@@ -132,14 +191,23 @@ function Workspace({
           ? "assigned"
           : "unassigned";
     const target = `relay-toggle-${ids[0]}`;
-    save(
+    perform(
       { kind: "batch", ids, patch },
       `${ids.length} ${ids.length === 1 ? "task" : "tasks"} ${result}.`,
       target,
     );
     focusAfterChange(target);
   }
-  const work = { workspace, editProject, editTask, toggleTask, updateTasks };
+  const work = {
+    workspace,
+    editProject,
+    editTask,
+    toggleTask,
+    updateTasks,
+    saving: attempt.pending,
+    pendingIds:
+      preview?.kind === "task" ? [preview.task.id] : preview?.kind === "batch" ? preview.ids : [],
+  };
   return (
     <div className="relay-shell" data-collapsed={session.collapsed}>
       <Sidebar
@@ -185,6 +253,8 @@ function Workspace({
             />
           </span>
         </div>
+        <DemoIndicator product="relay" />
+        {attempt.feedback}
         {actions.temporary && (
           <Notice
             className="relay-warning"
@@ -193,7 +263,17 @@ function Workspace({
             message="Storage is unavailable. Changes will be lost on reload."
           />
         )}
-        {route.view === "tasks" ? (
+        {!workspace.projects.length ? (
+          <div className="relay-work">
+            <h1 id="relay-heading" tabIndex={-1}>
+              No projects yet
+            </h1>
+            <p>Create a project to start adding tasks.</p>
+            <Button id="relay-add-project" onClick={() => editProject()}>
+              New project
+            </Button>
+          </div>
+        ) : route.view === "tasks" ? (
           <Tasks {...work} filters={route.filters} />
         ) : route.view === "projects" ? (
           <Projects
@@ -214,7 +294,11 @@ function Workspace({
   );
 }
 
-export function Relay({ fallback }: { fallback: React.ReactNode }) {
+export function Relay(props: { fallback: React.ReactNode }) {
+  const { sandbox } = useDemo("relay");
+  return <RelayContent key={String(sandbox)} {...props} />;
+}
+function RelayContent({ fallback }: { fallback: React.ReactNode }) {
   const actions = useRelaySession();
   const lastToast = useRef<ChangeToast | null>(null);
   const { ready, session, signIn } = actions;
@@ -265,9 +349,9 @@ export function Relay({ fallback }: { fallback: React.ReactNode }) {
     );
   // Navigation resets drafts but must not restart a confirmation's timeout.
   return (
-    <ToastProvider timeout={5000} limit={3}>
+    <ToastProvider countdown timeout={5000} limit={3}>
       <Workspace
-        key={current}
+        current={current}
         lastToast={lastToast}
         session={session}
         route={route ?? { view: "overview" }}

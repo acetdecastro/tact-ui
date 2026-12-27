@@ -28,6 +28,7 @@
 .relay-project-grid .tact-card-title {
   flex-basis: 0;
 }
+.relay-project-grid .tact-avatars button,
 .relay-project-grid .tact-card-action {
   /* Keep Edit above the project link's extended tap area. */
   position: relative;
@@ -130,11 +131,11 @@
 .relay-tasks {
   table-layout: fixed;
 }
-.relay-tasks :is(td, th):first-child {
+.relay-tasks :is(td, th)[data-column="Task"] {
   width: 43%;
   padding-inline-start: 0;
 }
-.relay-tasks :is(td, th):last-child {
+.relay-tasks :is(td, th)[data-column="Status"] {
   width: 16%;
   text-align: end;
   padding-inline-end: 0;
@@ -425,13 +426,6 @@
   gap: var(--tact-space-1);
 }
 @container (min-width: 38.01rem) {
-  .relay-tasks thead {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--tact-color-surface);
-    box-shadow: 0 1px var(--tact-color-border-subtle);
-  }
   .relay-tasks button {
     scroll-margin-top: 6rem;
   }

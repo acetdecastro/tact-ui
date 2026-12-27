@@ -6,7 +6,7 @@ import {
   EmptyState,
   LayeredInvoiceIcon,
 } from "@tact-ui/react";
-import Link from "next/link";
+import { ExampleLink as Link } from "../components/ExampleLoading";
 import { Customer } from "./components";
 import { type Invoice, displayDate, pesos, series, statuses, summary } from "./data";
 

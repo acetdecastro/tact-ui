@@ -96,18 +96,29 @@ export interface ToastControls {
 }
 
 function useNotifications() {
-  const { add, update, close, toasts } = ToastPrimitive.useToastManager<Pick<ToastOptions, "tone">>();
+  const { add, update, close, toasts } = ToastPrimitive.useToastManager<{
+    tone?: ToastOptions["tone"];
+    revision?: number;
+  }>();
   // Base UI merges a repeated id. Reset the previous tone and action on a new message.
   const show = useCallback(
-    ({ tone, ...options }: ToastOptions) => add({ data: { tone }, actionProps: undefined, ...options }),
+    ({ tone, ...options }: ToastOptions) =>
+      add({ data: { tone, revision: performance.now() }, actionProps: undefined, ...options }),
     [add],
   );
   const patch = useCallback<ToastControls["update"]>(
     (id, changes) => {
       const { tone, ...options } = changes;
-      update(id, "tone" in changes ? { ...options, data: { tone } } : options);
+      const prior = toasts.find((toast) => toast.id === id)?.data;
+      update(id, {
+        ...options,
+        data: {
+          tone: "tone" in changes ? tone : prior?.tone,
+          revision: changes.timeout !== undefined ? performance.now() : prior?.revision,
+        },
+      });
     },
-    [update],
+    [update, toasts],
   );
   return { toasts, controls: { add: show, update: patch, close } };
 }
@@ -118,10 +129,11 @@ export function useToast(): ToastControls {
 }
 
 export interface ToastProviderProps extends Pick<ToastPrimitive.Provider.Props, "timeout" | "limit"> {
+  countdown?: boolean;
   children: React.ReactNode | ((toast: ToastControls) => React.ReactNode);
 }
 
-function ToastHost({ children }: Pick<ToastProviderProps, "children">) {
+function ToastHost({ children, countdown, timeout = 5000 }: ToastProviderProps) {
   const { toasts, controls } = useNotifications();
   const { marker, container } = usePortalScope();
   return (
@@ -153,6 +165,14 @@ function ToastHost({ children }: Pick<ToastProviderProps, "children">) {
                     <XIcon size={16} />
                   </ToastPrimitive.Close>
                 </div>
+                {countdown && toast.actionProps && (toast.timeout ?? timeout) > 0 && (
+                  <span
+                    key={toast.data?.revision}
+                    aria-hidden="true"
+                    className="tact-toast-countdown"
+                    style={{ animationDuration: `${toast.timeout ?? timeout}ms` }}
+                  />
+                )}
               </ToastPrimitive.Content>
             </ToastPrimitive.Root>
           ))}
@@ -162,10 +182,12 @@ function ToastHost({ children }: Pick<ToastProviderProps, "children">) {
   );
 }
 
-export function ToastProvider({ children, ...props }: ToastProviderProps) {
+export function ToastProvider({ children, countdown, ...props }: ToastProviderProps) {
   return (
     <ToastPrimitive.Provider {...props}>
-      <ToastHost>{children}</ToastHost>
+      <ToastHost countdown={countdown} timeout={props.timeout}>
+        {children}
+      </ToastHost>
     </ToastPrimitive.Provider>
   );
 }

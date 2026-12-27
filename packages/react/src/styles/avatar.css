@@ -36,3 +36,51 @@
     border: var(--tact-border-width) solid CanvasText;
   }
 }
+
+.tact-avatars {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  flex-wrap: wrap;
+  vertical-align: middle;
+}
+.tact-avatars .tact-avatar {
+  background: color-mix(in srgb, var(--tact-color-text-primary) 9%, var(--tact-color-canvas));
+  border: 2px solid var(--tact-color-canvas);
+}
+.tact-avatars .tact-avatar + .tact-avatar {
+  margin-inline-start: calc(-1 * var(--tact-space-2));
+}
+.tact-avatars button.tact-avatar {
+  padding: 0;
+  cursor: pointer;
+  min-width: fit-content;
+}
+.tact-avatars button:hover {
+  background: color-mix(in srgb, var(--tact-color-text-primary) 18%, var(--tact-color-canvas));
+}
+.tact-avatars button:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: 2px;
+}
+.tact-members {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tact-members li {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-3);
+  padding-block: var(--tact-space-1);
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+  .tact-avatars .tact-avatar {
+    border-color: CanvasText;
+  }
+}

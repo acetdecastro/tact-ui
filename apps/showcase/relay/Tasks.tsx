@@ -5,23 +5,26 @@ import {
   Button,
   Checkbox,
   EditIcon,
+  FilterBar,
+  FilterChip,
   EmptyState,
   PlusIcon,
   SearchIcon,
   Select,
+  Status,
   TableSortHead,
   TextInput,
-  Table,
+  DataTable,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  DataTableRow,
 } from "@tact-ui/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SavedViews } from "../components/SavedViews";
-import { ColumnPicker, useSelection } from "../components/Selection";
+import { useColumnWidths, ColumnPicker, useSelection } from "../components/Selection";
 import { assignees, taskStatuses } from "./Editors";
 import { tasksHref } from "./links";
 import { type Filters, filterTasks, formatDate, type Task, type TaskPatch, TODAY } from "./model";
@@ -49,6 +52,8 @@ export function TaskDate({ task }: { task: Task }) {
 
 export function TaskList({
   workspace,
+  saving,
+  pendingIds,
   tasks,
   editTask,
   toggleTask,
@@ -57,7 +62,7 @@ export function TaskList({
   resetFilters,
   byDeadline,
   filters,
-}: Pick<WorkProps, "workspace" | "editTask" | "toggleTask" | "updateTasks"> & {
+}: Pick<WorkProps, "workspace" | "saving" | "pendingIds" | "editTask" | "toggleTask" | "updateTasks"> & {
   tasks: Task[];
   inProject?: boolean;
   resetFilters?: () => void;
@@ -90,15 +95,29 @@ export function TaskList({
     "tasks",
   );
   const [hidden, setHidden] = useState<string[]>([]);
+  const widths = useColumnWidths(inProject ? "project-tasks" : "tasks", columnDefaults, hidden);
   const selected = visible.filter((task) => selection.selected.has(task.id));
   function apply(patch: TaskPatch) {
     selection.clear();
     updateTasks(selected, patch);
   }
+  const activeFilters = filters ? Object.entries(filters).filter(([, value]) => value) : [];
+  const clear = () => {
+    setSearch("");
+    resetFilters?.();
+    searchInput.current?.focus();
+  };
+  function filterName(key: string, value: string) {
+    if (key === "status" && value === "open") return "Open";
+    if (key === "project") return projects.get(value) ?? value;
+    const options = key === "assignee" ? assignees(workspace) : key === "due" ? dates : taskStatuses;
+    return options.find((o) => o.value === value)?.label ?? value;
+  }
   function heading(field: "title" | "due", label: string) {
     const active = order.startsWith(field);
     return (
       <TableSortHead
+        style={widths.style(label)}
         direction={active ? (ascending ? "ascending" : "descending") : undefined}
         onSort={() => setOrder(field + (active && ascending ? "-desc" : "-asc"))}
       >
@@ -138,6 +157,29 @@ export function TaskList({
           />
         </div>
       </div>
+      {(!!search || !!activeFilters.length) && (
+        <FilterBar clearLabel="Reset filters" onClear={clear}>
+          {search && (
+            <FilterChip
+              label={search}
+              onRemove={() => {
+                setSearch("");
+                searchInput.current?.focus();
+              }}
+            />
+          )}
+          {activeFilters.map(([key, value]) => (
+            <FilterChip
+              key={key}
+              label={`${key === "due" ? "Due date" : key[0].toUpperCase() + key.slice(1)} · ${filterName(key, value)}`}
+              onRemove={() => {
+                router.push(tasksHref({ ...filters, [key]: "" }), { scroll: false });
+                searchInput.current?.focus();
+              }}
+            />
+          ))}
+        </FilterBar>
+      )}
       <div className="relay-task-count">
         <output>
           {visible.length} {visible.length === 1 ? "task" : "tasks"}
@@ -156,22 +198,15 @@ export function TaskList({
               }}
             />
           )}
-          {resetFilters && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setSearch("");
-                resetFilters();
-              }}
-            >
-              Reset filters
-            </Button>
-          )}
           {visible.length > 0 && (
             <>
               {!selection.mode && (
-                <ColumnPicker columns={["Assignee", "Status"]} hidden={hidden} onChange={setHidden} />
+                <ColumnPicker
+                  widths={widths.controls}
+                  columns={["Assignee", "Status"]}
+                  hidden={hidden}
+                  onChange={setHidden}
+                />
               )}
               {selection.controls}
             </>
@@ -179,14 +214,18 @@ export function TaskList({
         </div>
       </div>
       {visible.length ? (
-        <Table className="relay-tasks" aria-label="Tasks">
+        <DataTable {...widths.tableProps} stickyHeader className="relay-tasks" aria-label="Tasks">
           <TableHeader>
-            <TableRow>
+            <DataTableRow>
               {heading("title", "Task")}
-              <TableHead hidden={hidden.includes("Assignee")}>Assignee</TableHead>
+              <TableHead style={widths.style("Assignee")} hidden={hidden.includes("Assignee")}>
+                Assignee
+              </TableHead>
               {heading("due", "Due date")}
-              <TableHead hidden={hidden.includes("Status")}>Status</TableHead>
-            </TableRow>
+              <TableHead style={widths.style("Status")} hidden={hidden.includes("Status")}>
+                Status
+              </TableHead>
+            </DataTableRow>
           </TableHeader>
           <TableBody>
             {visible.map((task) => {
@@ -195,10 +234,11 @@ export function TaskList({
               const owner = workspace.members.find((member) => member.id === task.assigneeId);
               const toggleId = `relay-toggle-${task.id}`;
               return (
-                <TableRow
+                <DataTableRow
                   key={task.id}
-                  data-selected={selection.selected.has(task.id)}
+                  selected={selection.selected.has(task.id)}
                   data-status={task.status}
+                  aria-busy={pendingIds.includes(task.id) || undefined}
                 >
                   <TableCell>
                     <div className="relay-task">
@@ -207,6 +247,7 @@ export function TaskList({
                       ) : (
                         <Checkbox
                           id={toggleId}
+                          disabled={saving}
                           aria-label={`${done ? "Reopen" : "Complete"} ${task.title}`}
                           checked={done}
                           onCheckedChange={() => toggleTask(task, toggleId)}
@@ -233,22 +274,37 @@ export function TaskList({
                     <TaskDate task={task} />
                   </TableCell>
                   <TableCell hidden={hidden.includes("Status")}>
-                    {taskStatuses.find((item) => item.value === task.status)?.label}
+                    <Status
+                      tone={done ? "success" : task.status === "in-progress" ? "information" : "neutral"}
+                    >
+                      {pendingIds.includes(task.id)
+                        ? "Saving…"
+                        : taskStatuses.find((item) => item.value === task.status)?.label}
+                    </Status>
                   </TableCell>
-                </TableRow>
+                </DataTableRow>
               );
             })}
           </TableBody>
-        </Table>
+        </DataTable>
       ) : (
         <EmptyState
-          title="No matching tasks"
+          state={query || activeFilters.length ? "filtered" : "first-use"}
+          title={query || activeFilters.length ? "No matching tasks" : "No tasks yet"}
           description={
             query
               ? "Try another search or clear the search field."
-              : "Change or reset your filters to see more tasks."
+              : activeFilters.length
+                ? "Change or reset your filters to see more tasks."
+                : "Create a task to start tracking work."
           }
-        />
+        >
+          {query || activeFilters.length ? (
+            <Button variant="ghost" onClick={clear}>
+              Show all tasks
+            </Button>
+          ) : null}
+        </EmptyState>
       )}
       <ActionBar count={selected.length} onClear={selection.clear}>
         <Menu
@@ -285,6 +341,7 @@ export function TaskList({
   );
 }
 
+const columnDefaults = { Task: 43, Assignee: 20, "Due date": 21, Status: 16 };
 export function Tasks({ filters, ...work }: WorkProps & { filters: Filters }) {
   const { workspace, editTask } = work;
   const router = useRouter();

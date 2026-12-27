@@ -29,9 +29,17 @@ export type DateFieldProps = Pick<
   max?: string;
   today?: string;
   calendarLabel?: string;
+  presets?: readonly { label: string; days: number }[];
 };
 
-export function DateField({ calendarLabel = "Choose date", today, min, max, ...props }: DateFieldProps) {
+export function DateField({
+  presets,
+  calendarLabel = "Choose date",
+  today,
+  min,
+  max,
+  ...props
+}: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("");
   const field = useRef<HTMLDivElement>(null);
@@ -79,6 +87,31 @@ export function DateField({ calendarLabel = "Choose date", today, min, max, ...p
               today={today}
               onValueChange={choose}
             />
+            {presets?.length ? (
+              <div className="tact-date-presets">
+                {presets.map(({ label, days }) => {
+                  const now = new Date();
+                  const base = today
+                    ? Date.parse(today)
+                    : Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+                  const target = new Date(base + days * 86400000);
+                  if (!Number.isInteger(days) || !Number.isFinite(target.getTime())) return null;
+                  const day = target.toISOString().slice(0, 10);
+                  if ((min && day < min) || (max && day > max)) return null;
+                  return (
+                    <Button
+                      key={label}
+                      size="sm"
+                      variant="secondary"
+                      type="button"
+                      onClick={() => choose(day)}
+                    >
+                      {label}
+                    </Button>
+                  );
+                })}
+              </div>
+            ) : null}
             {!props.required && (
               <Button variant="ghost" type="button" onClick={() => choose("")}>
                 Clear date

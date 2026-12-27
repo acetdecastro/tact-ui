@@ -1,5 +1,84 @@
 import type { Guide } from "./guides";
 export const workspaceGuides: Record<string, Guide> = {
+  DataTable: {
+    group: "Data",
+    description: "Adjust columns while comparing records.",
+    anatomy:
+      "Use DataTableRow in the header and body with one direct cell per column, including hidden cells.",
+    props: [
+      ["columns", "readonly string[]", "Unique names in source order."],
+      ["order", "readonly string[]", "Display sequence. Omitted columns follow in source order."],
+      ["pinned", "string", "Keep one column at the leading edge."],
+      ["density", "regular | compact", "Reduce body padding for dense records."],
+      [
+        "onColumnResize",
+        "(name, delta) => void",
+        "Apply signed changes in percentage points to controlled widths.",
+      ],
+      ["resizable", "readonly string[]", "Limit handles to specific columns."],
+      ["aria-label", "string", "Name the table."],
+    ],
+    usage:
+      "Keep widths and order per table. Switching the table to block display restores source order for stacked rows.",
+    accessibility:
+      "Use the left and right arrow keys on a resize handle. Provide buttons for reordering.",
+    states: "Resize the title column, swap columns or pin the title.",
+  },
+  AvatarGroup: {
+    group: "Information",
+    description: "Show who shares a project in a compact row.",
+    anatomy: "Overlapping avatars followed by a count that opens the full roster.",
+    props: [
+      ["members", "{id, name, src?, fallback?}[]", "Stable IDs and names in display order."],
+      ["max", "number", "Visible portraits before the overflow button. Defaults to three."],
+      ["size", "sm | md | lg", "Defaults to sm."],
+      ["aria-label", "string", "Name the group and its roster."],
+    ],
+    usage: "Show contributors with assigned work. Omit empty groups.",
+    accessibility:
+      "Each portrait exposes a name. Press Enter on the count to review every member and Escape to return.",
+    states: "Open the roster or expand the visible group.",
+  },
+  Timeline: {
+    group: "Information",
+    description: "Follow events in sequence with dates and supporting detail.",
+    anatomy: "An ordered list with a marker and connecting line for each event.",
+    props: [
+      ["items", "TimelineItem[]", "Provide a stable id and title. Optional detail adds context."],
+      ["items[].time", "string", "Display a date or relative time."],
+      ["items[].dateTime", "string", "Machine-readable value for the time element."],
+      ["aria-label", "string", "Describe the sequence."],
+    ],
+    usage: "Supply items in reading order. Distinguish deadlines from completed events.",
+    accessibility: "Keep each milestone meaningful in text. Decorative markers are hidden.",
+    states: "Record a payment to update the invoice timeline.",
+  },
+  FilterBar: {
+    group: "Data",
+    description: "Review active filters and clear them together.",
+    anatomy: "A wrapping group of chips and a Clear all action.",
+    props: [
+      ["children", "ReactNode", "One FilterChip per active constraint."],
+      ["label", "string", "Accessible group name."],
+      ["clearLabel", "string", "Optional replacement for Clear all."],
+      ["onClear", "() => void", "Clear constraints and return to the first page."],
+    ],
+    usage: "Show alongside the result count. Preserve sort and column choices.",
+    accessibility: "Restore focus to search when removing the last filter.",
+    states: "Remove January to see all paid records.",
+  },
+  FilterChip: {
+    group: "Data",
+    description: "Remove one filter while keeping the others.",
+    anatomy: "A compact labeled button and a decorative close icon.",
+    props: [
+      ["label", "string", "Describe the active condition."],
+      ["onRemove", "() => void", "Remove only this condition."],
+    ],
+    usage: "Include enough detail to distinguish similar values.",
+    accessibility: "Enter or Space removes the filter.",
+    states: "Remove Overdue and restore it.",
+  },
   Sidebar: {
     group: "Navigation",
     description: "Keep workspace destinations together.",
@@ -70,6 +149,7 @@ export const workspaceGuides: Record<string, Guide> = {
     description: "Choose two inclusive calendar dates.",
     anatomy: "Two DateFields with linked limits.",
     props: [
+      ["presets", "{ label, days }[]", "Relative date choices for both calendar panels."],
       ["value", "DateRange", "Start and end as YYYY-MM-DD strings. Empty values are open bounds."],
       ["onValueChange", "callback", "Receive the updated pair."],
       ["min / max", "string", "Inclusive date limits."],

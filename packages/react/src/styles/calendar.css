@@ -97,3 +97,13 @@
     border: 2px solid Highlight;
   }
 }
+
+.tact-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tact-space-2);
+  justify-content: center;
+}
+.tact-date-presets:empty {
+  display: none;
+}

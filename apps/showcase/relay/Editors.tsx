@@ -1,8 +1,10 @@
+import { useSave } from "../components/useSave";
 import {
   Button,
   Combobox,
   DateField,
   Dialog,
+  Drawer,
   DialogClose,
   Field,
   Select,
@@ -37,15 +39,18 @@ export function useEditors(workspace: Workspace, onSave: Save) {
   // Keep the current fields mounted during the exit animation.
   const [editor, setEditor] = useState<(Editor & { target: string }) | null>(null);
   const [open, setOpen] = useState(false);
+  const attempt = useSave("relay", () => setOpen(false));
   const [error, setError] = useState<{ field: "name" | "project" | "due"; message: string } | null>(
     null,
   );
+  const [formKey, setFormKey] = useState(0);
   const first = useRef<HTMLInputElement>(null);
   const projectField = useRef<HTMLInputElement>(null);
   const dateField = useRef<HTMLInputElement>(null);
 
   function show(next: Editor, target = document.activeElement?.id || "relay-heading") {
     setError(null);
+    setFormKey((key) => key + 1);
     setEditor({ ...next, target });
     setOpen(true);
   }
@@ -53,6 +58,7 @@ export function useEditors(workspace: Workspace, onSave: Save) {
   const project = editor?.kind === "project" ? editor.project : undefined;
   const task = editor?.kind === "task" ? editor.task : undefined;
   const editing = !!(project || task);
+  const Panel = editing ? Drawer : Dialog;
   const projectId = editor?.kind === "task" ? (task?.projectId ?? editor.projectId) : undefined;
   const initialProject =
     workspace.projects.find((item) => item.id === projectId) ?? workspace.projects[0];
@@ -70,6 +76,12 @@ export function useEditors(workspace: Workspace, onSave: Save) {
       first.current?.focus();
       return;
     }
+    function save(...args: Parameters<Save>) {
+      attempt.submit(() => {
+        onSave(...args);
+        setOpen(false);
+      });
+    }
     if (editor.kind === "project") {
       if (
         workspace.projects.some(
@@ -82,7 +94,7 @@ export function useEditors(workspace: Workspace, onSave: Save) {
       }
       const description = String(data.get("description") ?? "").trim();
       if (name !== project?.name || description !== project.description) {
-        onSave(
+        return save(
           { kind: "project", project: { id: project?.id ?? crypto.randomUUID(), name, description } },
           project ? "Project updated." : "Project created.",
           editor.target,
@@ -111,7 +123,7 @@ export function useEditors(workspace: Workspace, onSave: Save) {
         assigneeId !== task.assigneeId ||
         destination.id !== task.projectId
       ) {
-        onSave(
+        return save(
           {
             kind: "task",
             task: {
@@ -128,6 +140,7 @@ export function useEditors(workspace: Workspace, onSave: Save) {
         );
       }
     }
+    attempt.cancel();
     setOpen(false);
   }
 
@@ -135,11 +148,11 @@ export function useEditors(workspace: Workspace, onSave: Save) {
     editProject: (project?: Project, target?: string) => show({ kind: "project", project }, target),
     editTask: (task?: Task, projectId?: string, target?: string) =>
       show({ kind: "task", task, projectId }, target),
-    dialogs: editor && (
-      <Dialog
+    dialogs: editor && (editor.kind === "project" || initialProject) && (
+      <Panel
         title={`${editing ? "Edit" : "New"} ${editor.kind}`}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => (next ? setOpen(true) : attempt.dismiss())}
         initialFocus={first}
         finalFocus={() => {
           // A fast second action can already have moved focus during the exit fade.
@@ -150,19 +163,27 @@ export function useEditors(workspace: Workspace, onSave: Save) {
         footer={
           <>
             <DialogClose variant="ghost">Cancel</DialogClose>
-            <Button type="submit" form="relay-editor-form">
+            <Button loading={attempt.pending} type="submit" form="relay-editor-form">
               {editing ? "Save changes" : `Create ${editor.kind}`}
             </Button>
           </>
         }
       >
-        <form id="relay-editor-form" noValidate onSubmit={submit}>
+        <form
+          key={formKey}
+          ref={attempt.bind}
+          inert={attempt.pending}
+          id="relay-editor-form"
+          noValidate
+          onSubmit={submit}
+        >
           <Field
             label={editor.kind === "project" ? "Project name" : "Task title"}
             error={error?.field === "name" && error.message}
           >
             <TextInput
               ref={first}
+              name="title"
               required
               autoComplete="off"
               maxLength={editor.kind === "project" ? 72 : 120}
@@ -188,6 +209,9 @@ export function useEditors(workspace: Workspace, onSave: Save) {
                   required
                   placeholder="Choose a project"
                   triggerLabel="Show projects"
+                  groupBy={(item) =>
+                    item.value === initialProject.id ? "Current project" : "Other projects"
+                  }
                   items={workspace.projects.map(({ id, name }) => ({ value: id, label: name }))}
                   defaultValue={initialProject.id}
                   onValueChange={() => setError(null)}
@@ -203,8 +227,14 @@ export function useEditors(workspace: Workspace, onSave: Save) {
               <div className="relay-deadline">
                 <Field label="Due date" error={error?.field === "due" && error.message}>
                   <DateField
+                    presets={[
+                      { label: "Today", days: 0 },
+                      { label: "Tomorrow", days: 1 },
+                      { label: "In a week", days: 7 },
+                    ]}
                     today={TODAY}
                     ref={dateField}
+                    name="due"
                     defaultValue={task ? (task.due ?? "") : TODAY}
                     onValueChange={() => setError(null)}
                   />
@@ -216,7 +246,8 @@ export function useEditors(workspace: Workspace, onSave: Save) {
             </>
           )}
         </form>
-      </Dialog>
+        {attempt.feedback}
+      </Panel>
     ),
   };
 }

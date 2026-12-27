@@ -1,6 +1,16 @@
 "use client";
 import { useState } from "react";
 import {
+  FilterBar,
+  AvatarGroup,
+  Timeline,
+  DataTable,
+  DataTableRow,
+  TableHeader,
+  TableHead,
+  TableBody,
+  TableCell,
+  FilterChip,
   Sidebar,
   NavigationGroup,
   CommandPalette,
@@ -173,6 +183,117 @@ export function ContextMenuExample() {
       />
       <Menu trigger={<Button variant="ghost">Actions</Button>} items={items} />
       <output>{message}</output>
+    </Stack>
+  );
+}
+
+export function FilterBarExample() {
+  const [filters, setFilters] = useState(["Paid", "January"]);
+  return filters.length ? (
+    <FilterBar onClear={() => setFilters([])}>
+      {filters.map((label) => (
+        <FilterChip
+          key={label}
+          label={label}
+          onRemove={() => setFilters(filters.filter((f) => f !== label))}
+        />
+      ))}
+    </FilterBar>
+  ) : (
+    <Button onClick={() => setFilters(["Paid", "January"])}>Restore filters</Button>
+  );
+}
+export function FilterChipExample() {
+  const [active, setActive] = useState(true);
+  return active ? (
+    <FilterChip label="Overdue" onRemove={() => setActive(false)} />
+  ) : (
+    <Button onClick={() => setActive(true)}>Filter overdue</Button>
+  );
+}
+
+export function AvatarGroupExample() {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Stack>
+      <AvatarGroup
+        aria-label="Contributors"
+        max={expanded ? 4 : 2}
+        members={[
+          { id: "a", name: "Alex Reyes" },
+          { id: "b", name: "Mia Santos" },
+          { id: "c", name: "Theo Tan" },
+          { id: "d", name: "Jon Lim" },
+        ]}
+      />
+      <Button variant="secondary" size="sm" onClick={() => setExpanded(!expanded)}>
+        {expanded ? "Collapse" : "Expand"}
+      </Button>
+    </Stack>
+  );
+}
+
+export function TimelineExample() {
+  const [paid, setPaid] = useState(false);
+  return (
+    <Stack>
+      <Timeline
+        aria-label="Invoice activity"
+        items={[
+          {
+            id: "issued",
+            title: "Invoice issued",
+            time: "Jan 24",
+            dateTime: "2027-01-24",
+            detail: "Makati Press",
+          },
+          { id: "due", title: "Payment due", time: "Jan 29", dateTime: "2027-01-29" },
+          ...(paid
+            ? [{ id: "paid", title: "Payment received", time: "Jan 30", dateTime: "2027-01-30" }]
+            : []),
+        ]}
+      />
+      <Button onClick={() => setPaid(!paid)}>{paid ? "Undo" : "Mark as paid"}</Button>
+    </Stack>
+  );
+}
+
+export function DataTableExample() {
+  const [width, setWidth] = useState(58);
+  const [swap, setSwap] = useState(false);
+  const [pin, setPin] = useState(false);
+  return (
+    <Stack>
+      <Button size="sm" variant="secondary" disabled={pin} onClick={() => setSwap(!swap)}>
+        Swap columns
+      </Button>
+      <Button size="sm" variant="secondary" onClick={() => setPin(!pin)}>
+        {pin ? "Unpin title" : "Pin title"}
+      </Button>
+      <DataTable
+        aria-label="Books"
+        columns={["Title", "Minutes"]}
+        order={swap ? ["Minutes", "Title"] : []}
+        pinned={pin ? "Title" : undefined}
+        density="compact"
+        resizable={["Title"]}
+        onColumnResize={(_, delta) =>
+          setWidth((previous) => Math.max(40, Math.min(70, previous + delta)))
+        }
+      >
+        <TableHeader>
+          <DataTableRow>
+            <TableHead style={{ width: `${width}%` }}>Title</TableHead>
+            <TableHead align="end">Minutes</TableHead>
+          </DataTableRow>
+        </TableHeader>
+        <TableBody>
+          <DataTableRow>
+            <TableCell>Sea Glass</TableCell>
+            <TableCell align="end">24</TableCell>
+          </DataTableRow>
+        </TableBody>
+      </DataTable>
     </Stack>
   );
 }

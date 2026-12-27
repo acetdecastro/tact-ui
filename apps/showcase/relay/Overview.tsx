@@ -20,7 +20,14 @@ import type { WorkProps } from "./ui";
 
 const today = { status: "open", due: "today" };
 
-function Spotlight({ workspace, task, toggleTask, editTask }: WorkProps & { task: Task }) {
+function Spotlight({
+  workspace,
+  saving,
+  pendingIds,
+  task,
+  toggleTask,
+  editTask,
+}: WorkProps & { task: Task }) {
   const project = workspace.projects.find((project) => project.id === task.projectId);
   if (!project) return null;
   const { done, total } = progress(workspace, project.id);
@@ -65,6 +72,8 @@ function Spotlight({ workspace, task, toggleTask, editTask }: WorkProps & { task
       <CardFooter>
         <Button
           id={`relay-complete-${task.id}`}
+          loading={pendingIds.includes(task.id)}
+          disabled={saving}
           onClick={(event) => toggleTask(task, event.currentTarget.id)}
           aria-label="Complete task"
           aria-describedby={`relay-preview-${task.id}`}

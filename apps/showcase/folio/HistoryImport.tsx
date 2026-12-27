@@ -1,8 +1,9 @@
 import { Button, Dialog, FileUpload } from "@tact-ui/react";
 import { useRef, useState } from "react";
-import { minuteError, type Session } from "./reading";
+import { useSave } from "../components/useSave";
+import { validDay, localDay, minuteError, type Session } from "./reading";
 
-type Entry = Pick<Session, "title" | "author" | "minutes">;
+type Entry = Pick<Session, "title" | "author" | "minutes"> & { day?: string };
 export function readEntries(text: string): Entry[] {
   const data: unknown = JSON.parse(text);
   if (!Array.isArray(data) || !data.length || data.length > 100) throw Error("Invalid list");
@@ -13,16 +14,24 @@ export function readEntries(text: string): Entry[] {
       row.title.length > 150 ||
       typeof (row.author ?? "") !== "string" ||
       (row.author ?? "").length > 100 ||
+      (row.date !== undefined && (!validDay(row.date) || row.date > localDay())) ||
       minuteError(row.minutes)
     )
       throw Error("Invalid entry");
-    return { title: row.title.trim(), author: row.author?.trim() ?? "", minutes: row.minutes };
+    return {
+      ...(row.date ? { day: row.date } : {}),
+      title: row.title.trim(),
+      author: row.author?.trim() ?? "",
+      minutes: row.minutes,
+    };
   });
 }
 export function HistoryImport({ onImport }: { onImport: (entries: Entry[]) => void }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
+  const attempt = useSave("folio");
+  const [reading, setReading] = useState(false);
   const request = useRef(0);
   return (
     <Dialog
@@ -35,24 +44,32 @@ export function HistoryImport({ onImport }: { onImport: (entries: Entry[]) => vo
       open={open}
       onOpenChange={(next) => {
         request.current++;
+        attempt.cancel();
+        setReading(false);
         setOpen(next);
         setEntries([]);
         setError(false);
       }}
-      description="Add up to 100 sessions to Today from a local JSON file. Existing sessions stay in place."
+      description="Import up to 100 sessions. Optional date uses YYYY-MM-DD and defaults to today."
       footer={
         <Button
+          loading={attempt.pending || reading}
           disabled={!entries.length}
           onClick={() => {
-            onImport(entries);
-            setOpen(false);
+            attempt.submit(() => {
+              onImport(entries);
+              setOpen(false);
+            });
           }}
         >
           Add sessions
         </Button>
       }
     >
+      {attempt.feedback}
+      {reading && <p role="status">Reading file…</p>}
       <FileUpload
+        disabled={attempt.pending}
         label="Session file"
         accept=".json,application/json"
         onChange={async (event) => {
@@ -60,6 +77,8 @@ export function HistoryImport({ onImport }: { onImport: (entries: Entry[]) => vo
           const id = ++request.current;
           setEntries([]);
           setError(false);
+          attempt.cancel();
+          setReading(!!file);
           if (!file) return;
           try {
             if (file.size > 100000) throw Error("File too large");
@@ -67,6 +86,8 @@ export function HistoryImport({ onImport }: { onImport: (entries: Entry[]) => vo
             if (id === request.current) setEntries(data);
           } catch {
             if (id === request.current) setError(true);
+          } finally {
+            if (id === request.current) setReading(false);
           }
         }}
       />

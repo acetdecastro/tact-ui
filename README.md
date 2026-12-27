@@ -1,4 +1,4 @@
-# tact-ui 2.0
+# tact-ui 2.2
 
 A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and five product examples.
 
@@ -36,11 +36,15 @@ Open **How it works** on Folio’s landing page or **Settings** in the reader an
 
 Expand **Simulate failure** and choose **Error** or **Warning**. **Retry** shows a successful sync. Dismiss the notice or collapse the panel to clear it. These previews run inside the panel and leave your data and real actions unchanged.
 
+Expand **Demo controls** to exercise real saves within the demo. Choose Slow to test navigation during a write or set Next action to Warning or Error to test recovery. Empty data opens an isolated sandbox.
+
 ## Workspace features
 
+- **Activity** — Open a book title in Folio or an invoice in Ledger to see its timeline. In Relay, open a project to see contributors, deadlines and the edit drawer.
+- **Tables** — Drag a column divider or focus it and use the arrow keys. In Ledger and Relay, open Columns to reorder fields, pin one or use compact rows. Try the [DataTable guide](http://localhost:3000/components/data-table).
 - **Relay** — Open workspace search with ⌘ K or Ctrl K. Use ↑ and ↓ to choose a page or project. In Tasks, save a named view with its filters, search, ordering and columns. Sign-out clears these views.
 - **Ledger** — Use Filters to select customers and inclusive date bounds. A custom range replaces a month. Paid invoices use payment dates. Right-click an invoice number or open its Actions menu. On Overview, use arrow keys on the payment line and press Enter to pin an amount.
-- **Folio** — In History, edit an author in place or import a local file. Import adds sessions to Today and supports one Undo. The sparkline summarizes up to 12 recent matching sessions, oldest first.
+- **Folio** — In History, edit an author in place or import a local file. Imports use the supplied calendar dates, default to today and support one Undo. The sparkline summarizes up to 12 recent matching sessions, oldest first.
 - **Search** — Press ⌘ / or Ctrl / to focus the search field in task lists, invoice lists and reading history. The shortcut leaves text editing alone.
 
 The [workspace release guide](docs/workspace.md) explains storage, keyboard behavior, data formats and platform coverage.
@@ -51,13 +55,13 @@ See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contribu
 
 ## Install in a separate app
 
-Run `npm run pack:local` here and extract `artifacts/tact-ui-2.0.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
+Run `npm run pack:local` here and extract `artifacts/tact-ui-2.2.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
 
 ```sh
-node "/path/to/tact-ui-2.0.0/install.mjs"
+node "/path/to/tact-ui-2.2.0/install.mjs"
 ```
 
-Keep the two archives under `vendor/tact-ui/2.0.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
+Keep the two archives under `vendor/tact-ui/2.2.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -226,11 +230,11 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 
 [CI](.github/workflows/verify.yml) runs the web checks on Linux, builds the release bundle and checks Swift on macOS. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
 
-### Local 2.0.0
+### Local 2.2.0
 
 Next.js 16.5.3, React and React DOM 19.3.1, TypeScript 7.1.2, Base UI 1.10.0, React DayPicker 9.14.0, Tailwind CSS, CLI and PostCSS adapter 4.3.5, PostCSS 8.5.35, Sunghyun Sans Std 1.2.0, Kubai Icons React 0.35.2. Tooling uses Biome 2.6.12, Vitest 5.1.2, Playwright 1.66.1 and the axe Playwright adapter 4.14.1.
 
-All data is local. The Folio fixture uses Monday, January 4, 2027. Folio stores sessions and the goal in local storage. Use Settings to restore the sample data. Ledger uses January 30, 2027 and stores created invoices and simulated payment changes in the current browser tab. If storage fails, changes stay in memory for this visit. No payments are processed. Metrics use actual payment dates and balances for the selected issue month. Outstanding includes overdue. The table count reflects the active filters and its headline metrics stay scoped to January. Sample payments settle on their issue dates.
+All data is local. Folio dates its sample sessions relative to the local calendar day. Folio stores sessions and the goal in local storage. Use Settings to restore the sample data. Ledger uses January 30, 2027 and stores created invoices and simulated payment changes in the current browser tab. If storage fails, changes stay in memory for this visit. No payments are processed. Metrics use actual payment dates and balances for the selected issue month. Outstanding includes overdue. The table count reflects the active filters and its headline metrics stay scoped to January. Sample payments settle on their issue dates.
 
 [Relay](http://localhost:3000/examples/relay) uses 16 May 2027. Choose **Sign in** with the prefilled demo credentials or **Register** with a display name and workspace name. Both paths open a populated workspace. No account is created and no password is stored or transmitted. Projects, tasks, the sidebar preference and the latest Undo survive reloads in this tab. Signing out from the account menu clears Relay's session. If browser storage is blocked, the workspace stays in memory until reload.
 

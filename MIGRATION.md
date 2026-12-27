@@ -1,5 +1,17 @@
 # Upgrading tact-ui
 
+## Moving from 2.1 to 2.2
+
+Install the matching React and token packages using the [local installer](docs/distribution.md). Existing imports continue to work. To adopt DataTable, replace Table and TableRow with DataTable and DataTableRow, pass column names in source order and keep hidden cells mounted. New date presets, Combobox grouping and toast countdowns are opt-in. Pass stable IDs to Timeline and AvatarGroup. Drawer footers now align with the bottom edge when space permits. The examples retain existing storage keys.
+
+The 2.1.1 fixes apply to the showcase. Delayed writes survive navigation within a product. Reloading or closing the browser still ends simulated requests.
+
+## Moving from 2.0 to 2.1
+
+Install both 2.1.0 packages together. Existing table props work unchanged. Set `align="end"` on both numeric headers and cells. Pass `selected` for the row tint and retain a labelled checkbox for selection. Use `stickyHeader` within the intended scroll ancestor.
+
+Folio maps legacy Today and Yesterday entries once using the local date on first load. Original calendar dates cannot be recovered. IDs, times, minutes and goals are retained. Imports accept an optional YYYY-MM-DD date and otherwise use the local day.
+
 ## Moving from 1.5 to 2.0
 
 Install both 2.0.0 packages together using the [local installer](docs/distribution.md). Retain the existing CSS import. Existing component names, date strings and stored example data remain compatible. Enable the CommandPalette shortcut on only one palette per page. Scope command handlers and storage to the host application.
