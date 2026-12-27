@@ -1,0 +1,396 @@
+import Link from "next/link";
+import { Heading, Metric, Stack, Status, Text } from "@tact-ui/react";
+import { tokens } from "@tact-ui/tokens";
+import { FirstComponent } from "./First";
+import { Install, exampleCode } from "./Intro";
+import { Code } from "./Shared";
+import { Icons, Themes, Motion, ScrollbarSample } from "./Playgrounds";
+
+function Scale({ prefix }: { prefix: string }) {
+  return (
+    <div className="sample-scale">
+      {Object.entries(tokens.light)
+        .filter(([key]) => key.startsWith(`${prefix}.`))
+        .map(([key, value]) => {
+          const role = key.slice(prefix.length + 1);
+          const css = `var(--tact-${prefix}-${role})`;
+          return (
+            <div key={key}>
+              <span>{role}</span>
+              {prefix === "type" ? (
+                <span
+                  style={{ fontSize: css, letterSpacing: Number(value) >= 28 ? "-.04em" : undefined }}
+                >
+                  Ag
+                </span>
+              ) : prefix === "weight" ? (
+                <span style={{ fontWeight: css, fontSize: "var(--tact-type-section)" }}>Reading 24</span>
+              ) : prefix === "shadow" ? (
+                <span className="sample-block" style={{ boxShadow: css }} />
+              ) : prefix === "radius" ? (
+                <span className="sample-block" style={{ borderRadius: css }} />
+              ) : prefix === "space" ? (
+                <span className="sample-bar" style={{ width: css }} />
+              ) : (
+                <span className="sample-duration" style={{ width: `${Number(value) / 5}%` }} />
+              )}
+              <code>
+                {prefix === "shadow"
+                  ? `--tact-shadow-${role}`
+                  : prefix === "duration"
+                    ? `${value} ms`
+                    : prefix === "weight"
+                      ? String(value)
+                      : `${value} px`}
+              </code>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
+function Colors() {
+  return (
+    <div className="guide-swatches">
+      {Object.entries(tokens.light)
+        .filter(([key]) => key.startsWith("color."))
+        .map(([key, color]) => {
+          const dark = tokens.dark[key as keyof typeof tokens.dark];
+          return (
+            <div key={key}>
+              <code>{key}</code>
+              <span>
+                <i style={{ background: String(color) }} />
+                {String(color)}
+              </span>
+              <span>
+                <i style={{ background: String(dark) }} />
+                {String(dark)}
+              </span>
+            </div>
+          );
+        })}
+    </div>
+  );
+}
+
+const pages: Record<string, [string, React.ReactNode]> = {
+  "Getting started": [
+    "Build a first screen with the local packages, then use the examples to explore larger patterns.",
+    <>
+      <h2>Run this workspace</h2>
+      <p>Use Node 24 and npm 11. Run these commands in the project root.</p>
+      <Code>{"npm ci\nnpm run dev"}</Code>
+      <p>
+        Open the local site at port 3000. For a separate app, follow{" "}
+        <Link href="/docs/installation">Installation</Link> first.
+      </p>
+      <h2 id="stateful-action" className="scroll-mt-24">
+        Try a stateful action
+      </h2>
+      <FirstComponent />
+      <p>
+        Use <code>alternate</code> to reserve space for both labels. The button keeps its name while{" "}
+        <code>aria-pressed</code> tells assistive technology whether the book is saved. A second press
+        removes it.
+      </p>
+      <h2>Explore by task</h2>
+      <p>
+        Follow the reading goal in <Link href="/examples/reader">Folio</Link> or use the filters in{" "}
+        <Link href="/examples/invoices">Ledger</Link>. Find the underlying controls in the{" "}
+        <Link href="/components">component gallery</Link>.
+      </p>
+    </>,
+  ],
+  Installation: [
+    "Use the local tarballs in a React 19 project. These packages are unpublished.",
+    <>
+      <Install />
+      <Code>{exampleCode}</Code>
+      <h2>Next.js App Router</h2>
+      <p>
+        Move the stylesheet imports into <code>app/layout.tsx</code>. Keep the metric on the server and
+        pass event handlers from a client component.
+      </p>
+      <Code>{`import "@tact-ui/react/fonts.css";
+import "@tact-ui/react/styles.css";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en">
+    <body>{children}</body>
+  </html>;
+}`}</Code>
+      <p>
+        To use Sunghyun Sans throughout the page, set{" "}
+        <code>html &#123; font-family: var(--tact-font-sans); &#125;</code> in your app CSS. To keep your
+        own typeface, skip <code>fonts.css</code> and override <code>--tact-font-sans</code>.
+      </p>
+      <h2>Using Tailwind</h2>
+      <p>
+        Tailwind v4 projects can opt into the shared theme. Review semantic aliases such as primary and
+        muted if your project already defines them.
+      </p>
+      <Code>{'@import "tailwindcss";\n@import "@tact-ui/tokens/theme.css";'}</Code>
+    </>,
+  ],
+  "Design philosophy": [
+    "Lead with one useful answer. Give the next action room to breathe.",
+    <>
+      <h2>Show the reading order</h2>
+      <p>
+        In Folio the total comes first, the goal sits directly underneath and the ribbon shows how much
+        is left. A single dark action anchors the group.
+      </p>
+      <h2>Give depth a job</h2>
+      <p>
+        A contact shadow puts the book on the page. A raised menu sits above data. Flat rows and
+        hairlines keep the surrounding list easy to scan.
+      </p>
+      <h2>Let data provide structure</h2>
+      <p>
+        Align amounts on the right using tabular numerals. Keep the label close to its value. A short
+        status word carries the meaning if the color disappears.
+      </p>
+      <div className="guide-preview">
+        <Stack>
+          <Metric label="Outstanding" value="₱84,500.00" />
+          <Status tone="warning">Payment pending</Status>
+        </Stack>
+      </div>
+    </>,
+  ],
+  "Design tokens": [
+    "Shared values begin in packages/tokens/tokens.json. The same definitions drive web styles and the Swift fixture.",
+    <>
+      <h2>Follow a role</h2>
+      <p>
+        The primitive palette gives ink its value. The semantic role <code>color.text.primary</code>{" "}
+        points to ink in light mode and frost in dark mode. A heading reads that role.
+      </p>
+      <Code>{`.article {
+  color: var(--tact-color-text-primary);
+  background: var(--tact-color-canvas);
+  padding: var(--tact-space-6);
+}`}</Code>
+      <p>
+        Read the resolved values from JavaScript when CSS cannot draw the result. Use the explicit
+        appearance of the surface you are painting.
+      </p>
+      <Code>
+        {'import { tokens } from "@tact-ui/tokens";\nconst ink = tokens.dark["color.text.primary"];'}
+      </Code>
+      <h2>Change a value</h2>
+      <p>
+        Edit the typed JSON, regenerate the adapters and inspect both appearances. The drift check
+        compares every generated file byte for byte.
+      </p>
+      <Code>{"npm run tokens\nnpm run tokens:check\nnpm test"}</Code>
+      <p>
+        Start with <Link href="/docs/colors">colors</Link>, <Link href="/docs/typography">type</Link> and{" "}
+        <Link href="/docs/spacing">spacing</Link>.
+      </p>
+    </>,
+  ],
+  Colors: [
+    "Each semantic role resolves to a light value on the left and a dark value on the right.",
+    <>
+      <Colors />
+      <h2>Reading contrast</h2>
+      <p>
+        Use primary text for the task and secondary text for its context. Reserve subtle borders for
+        decorative separation. Choose the stronger control border for inputs.
+      </p>
+    </>,
+  ],
+  Typography: [
+    "Sunghyun Sans gives headings, labels and numbers the same rounded letterforms.",
+    <>
+      <h2>Choosing a weight</h2>
+      <p>
+        Use Regular for body copy, Medium for labels and metrics, and SemiBold for section headings.
+        Reserve Bold for short emphasis.
+      </p>
+      <Scale prefix="weight" />
+      <h2>Type sizes</h2>
+      <p>
+        Start large headlines near −0.04em tracking. Check the actual words before tightening further.
+      </p>
+      <Scale prefix="type" />
+      <Code>
+        {
+          '<Heading level={1} size="title">Invoices</Heading>\n<Text tone="secondary">Issued in January</Text>'
+        }
+      </Code>
+    </>,
+  ],
+  Spacing: [
+    "The scale starts at four logical units. Use a smaller step within a group and a larger one between groups.",
+    <>
+      <Scale prefix="space" />
+      <p>
+        For example, <code>--tact-space-6</code> resolves to 1.5rem. Use <code>Stack gap="lg"</code> for
+        the same spacing between siblings.
+      </p>
+    </>,
+  ],
+  Radius: [
+    "Small radii frame controls. Larger curves distinguish overlays and primary actions.",
+    <>
+      <Scale prefix="radius" />
+      <p>
+        Choose <code>md</code> for a text input, <code>xl</code> for a dialog and <code>full</code> for
+        the primary capsule. Use a plain divider between list rows.
+      </p>
+    </>,
+  ],
+  Elevation: [
+    "Use soft shadows where one surface floats above another.",
+    <>
+      <Scale prefix="shadow" />
+      <p>
+        Use medium elevation for menus and large elevation for dialogs. Keep the canvas and repeated data
+        flat. The dark theme combines higher shadow opacity with a raised surface color.
+      </p>
+    </>,
+  ],
+  Motion: [
+    "Motion shows the result of an action. The same state change works with motion reduced.",
+    <>
+      <Motion />
+      <Scale prefix="duration" />
+      <p>
+        The sample uses the transition duration. Reserve the longer gesture for physical objects such as
+        Folio’s ribbon. The web adapter resolves durations to zero when reduced motion is on.
+      </p>
+      <Code>
+        {".marker { transition: left var(--tact-duration-transition) var(--tact-ease-standard); }"}
+      </Code>
+    </>,
+  ],
+  Iconography: [
+    "Kubai Icons come in three styles. The default is a static 20-unit line with a 1.75 stroke.",
+    <Icons key="icons" />,
+  ],
+  "Layout patterns": [
+    "Compose a few reusable parts around the task. Let the content decide the width.",
+    <>
+      <h2>One daily goal</h2>
+      <p>
+        Center a single number and follow it with one action. On a small phone, move session times below
+        the author to preserve the right edge for minutes.
+      </p>
+      <div className="guide-preview">
+        <Stack gap="sm">
+          <Heading level={3} size="display">
+            24 min
+          </Heading>
+          <Text tone="secondary">of 30 min today</Text>
+        </Stack>
+      </div>
+      <h2>Page header</h2>
+      <p>
+        Keep the heading on the left and the main action on the right. Move filters to a separate row as
+        the width contracts.
+      </p>
+      <Code>{`<Inline style={{ justifyContent: "space-between" }}>
+  <Heading level={1} size="title">Invoices</Heading>
+  <Button onClick={createInvoice}>New invoice</Button>
+</Inline>`}</Code>
+      <h2>Responsive tables</h2>
+      <p>
+        In <Link href="/examples/invoices">Ledger</Link> a single filtered list drives the table and the
+        phone layout. Both show the customer, dates, amount and status. Sort first, then paginate. Reset
+        the page on each filter change.
+      </p>
+      <h2 id="scrollbars">Scrollbars</h2>
+      <p>
+        Scroll the list or hover directly over its scrollbar to reveal the thumb. When scrolling stops,
+        the thumb fades out even if the pointer stays over a link.
+      </p>
+      <ScrollbarSample />
+      <Code>{`import { scrollbarRef } from "@tact-ui/react";
+
+<nav
+  ref={scrollbarRef}
+  aria-label="Foundation guides"
+  className="tact-scrollbar"
+  style={{ maxHeight: "12rem", overflow: "auto" }}
+>
+  {links.map(({ href, name }) => (
+    <a key={href} href={href} style={{ display: "block" }}>{name}</a>
+  ))}
+</nav>`}</Code>
+      <p>
+        Use <code>scrollbarRef</code> in a client component. Omit the ref for a persistent thumb. Reduced
+        motion skips the fade. Touch and forced colors keep the system scrollbar.
+      </p>
+    </>,
+  ],
+  Theming: [
+    "Set the appearance for the whole document or a single subtree. Density is independent.",
+    <>
+      <Themes />
+      <Code>{`<section data-tact-theme="dark" data-tact-density="compact">
+  <Metric label="Outstanding" value="₱84,500.00" />
+</section>`}</Code>
+      <p>
+        Use light, dark or system for appearance and comfortable or compact for density. The showcase
+        restores appearance before paint. A consuming app owns its preference storage.
+      </p>
+      <h2>Product colors</h2>
+      <p>
+        Override a foreground and background together on the themed element. Confirm both appearances and
+        every interactive state.
+      </p>
+      <Code>{`.journal {
+  --tact-color-action-primary-background: #244634;
+  --tact-color-action-primary-foreground: #ffffff;
+}`}</Code>
+    </>,
+  ],
+  Accessibility: [
+    "Check the complete task with a keyboard, a touch screen and assistive technology.",
+    <>
+      <h2>Keyboard and focus</h2>
+      <ul>
+        <li>Tab through the page in reading order. Every focused control needs a visible outline.</li>
+        <li>
+          Use arrow keys in menus and selects. Escape should close the top overlay and return focus to
+          its trigger.
+        </li>
+        <li>
+          Use a visible label for each field. Connect help and error text through{" "}
+          <Link href="/components/field">Field</Link>.
+        </li>
+      </ul>
+      <h2>Visual checks</h2>
+      <p>
+        Target WCAG 2.2 AA. Check 4.5 to 1 contrast for normal text and 3 to 1 for large text and
+        necessary control outlines. Test zoom at 200%, reflow at 320 CSS pixels, both themes and reduced
+        motion.
+      </p>
+      <h2>Meaning beyond color</h2>
+      <p>
+        Include status words, text equivalents for charts and action names on icon buttons. Decorative
+        glyphs are hidden. Give an informative icon its own title only when the adjacent text leaves its
+        meaning unstated.
+      </p>
+      <h2>Before release</h2>
+      <p>
+        Run the browser suite, then check the flows in your supported browsers and screen readers.
+        Automated scans cover only part of the experience.
+      </p>
+    </>,
+  ],
+};
+export function Article({ name }: { name: string }) {
+  const [lead, body] = pages[name];
+  return (
+    <article className="guide-article">
+      <h1>{name}</h1>
+      <p className="guide-lead">{lead}</p>
+      {body}
+    </article>
+  );
+}

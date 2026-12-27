@@ -1,0 +1,19 @@
+{
+  "files": {
+    "includes": [
+      "apps/**",
+      "packages/**",
+      "tests/**",
+      "scripts/**",
+      "*.ts",
+      "!!**/node_modules",
+      "!!**/.next",
+      "!!**/dist",
+      "!!**/generated",
+      "!**/next-env.d.ts"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 105 },
+  "css": { "parser": { "tailwindDirectives": true, "cssModules": true } },
+  "linter": { "rules": { "preset": "recommended", "style": { "noDescendingSpecificity": "off" } } }
+}

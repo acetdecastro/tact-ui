@@ -1,0 +1,46 @@
+{
+  "name": "tact-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.19.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "tokens": "npm run generate -w @tact-ui/tokens",
+    "tokens:check": "npm run check -w @tact-ui/tokens",
+    "lib": "npm run build -w @tact-ui/react",
+    "predev": "npm run lib",
+    "dev": "concurrently -k -n ts,css,next \"npm run watch:ts -w @tact-ui/react\" \"npm run watch:css -w @tact-ui/react\" \"npm run dev -w showcase\"",
+    "build": "npm run tokens:check && npm run lib && npm run build -w showcase",
+    "start": "npm run start -w showcase",
+    "lint": "biome lint .",
+    "typecheck": "npm run lib && npm run typecheck -w showcase && tsc -p tests/tsconfig.json",
+    "test": "npm run test -w @tact-ui/tokens && vitest run",
+    "icons:check": "node scripts/icons.mjs",
+    "test:browser": "playwright test",
+    "test:consumer": "npm run lib && node tests/consumer/verify.mjs",
+    "verify": "npm run tokens:check && npm run icons:check && npm run lint && npm run typecheck && npm test && npm run build && npm run test:browser && npm run test:consumer",
+    "pretest": "npm run lib",
+    "pack:local": "npm run tokens:check && npm run lib && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && npm pack ./packages/tokens ./packages/react --pack-destination artifacts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "concurrently": "10.1.0",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

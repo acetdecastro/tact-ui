@@ -1,0 +1,73 @@
+# tact-ui design guide
+
+Quiet interfaces. Tangible interactions. One clear purpose.
+
+Use this guide when making a design decision. The [handoff](tact-ui-handoff-v2.md) sets the product requirements. The four [reference images](references/) set the visual baseline. [Current browser captures](docs/screenshots/) show the actual implementation.
+
+## Composition
+
+Start by naming the one question the screen should answer. Put the answer first, then the supporting detail and the next action. Check the result in grayscale. If hierarchy disappears, revisit the type, spacing and alignment.
+
+- **Marketing** uses one two-line promise, a brief benefit, one primary route into the product and a working preview. In Folio the book itself is a range control. Its value appears on focus or hover.
+- **Consumer utilities** keep a metric, its context and the action together. In the reader, progress takes the form of a moving bookmark. Recent sessions share a baseline, a dividing line and a right-aligned duration. At phone widths the timestamp moves below the author.
+- **Financial interfaces** lead with the same unboxed metrics across views. Match navigation, status words and row actions. Use a fixed reference date, integer centavos and tabular figures. Sorting and filtering operate on the full collection before pagination. Keep dates and actions available in narrow layouts.
+- **Documentation** puts a working example before implementation details. On the introduction, the shortcut keys open search. Elsewhere a quiet side index and labeled controls keep the content central.
+
+Give depth a physical reason. A book sits on its shadow. A dialog sits above a scrim that softly blurs the page behind it. Use `blur.backdrop` (2px at the default size) with the existing fade. Skip the blur for reduced transparency and forced colors. A row needs neither shadow nor blur. Limit each view to one tactile focus. Use genuine product content, selection and status for color. Keep illustration, domain data and logos in the application.
+
+## Foundations
+
+Edit [tokens.json](packages/tokens/tokens.json) and run `npm run tokens`. The [token guide](packages/tokens/README.md) describes the DTCG subset, aliases, units and output policy. The same inputs produce CSS variables, an optional Tailwind theme, typed ESM, resolved JSON and a Swift fixture.
+
+1. **Primitives** describe quantities and palette entries. A unit of spacing is four logical points at the reference size.
+2. **Semantic roles** express the reason for a value. For example use `--tact-color-text-secondary` on a metric label and `--tact-color-border-control` around a text field. Use subtle separators only where the boundary is optional.
+3. **Component aliases** are warranted when two uses of the same value must evolve independently. Avoid an alias for every declaration. Keep physical materials, responsive composition and optical adjustments local to their product.
+
+The default canvas is white with near-black ink. Under system dark mode, separate raised surfaces with tone and contrast. Check hairlines, selected states, focus and artwork in both modes. Product themes override semantic pairs at the scope boundary. Changes to a primitive in browser CSS do not recompute generated aliases.
+
+Use `data-tact-theme` for light, dark or system. Set `data-tact-density` separately. Comfortable controls start at 44 logical units. Compact controls start at 36, and row padding contracts from 16 to 8. Coarse pointers retain larger interaction areas. Compact rows can belong to a spacious page.
+
+## Type and geometry
+
+Use locally served [Sunghyun Sans Std](https://cho.sh/mini/sans) in the showcase. Its four bundled faces map to Regular (400), Medium (500), SemiBold (600) and Bold (700). Library users choose the font through `--tact-font-sans`. Avoid synthesized weights. Use rem units for web typography.
+
+| Role | Reference size | Weight |
+| --- | --- | --- |
+| Caption and metadata | 12 | 400 |
+| Label | 14 | 500 |
+| Body | 16 | 400 |
+| Button | 16 | 500 |
+| Section | 20 | 600 |
+| Title | 28 | 500 |
+| Metric | 40–48 | 500 |
+| Display | 48–64 | 500 |
+
+For prominent display text start near −0.04em tracking and 1.05 line height. The Folio promise and daily total scale beyond the base display role at desktop sizes. Use Medium for the Folio headline to preserve the open counters and space between adjacent letters. Keep body tracking close to natural. Test real long names, multi-line labels, dates and money before settling on a width.
+
+Use the small and medium radii for fields and list selections, large for contained previews, extra large for dialogs and full for primary capsules. A small optically aligned glyph can have a generous target. Avoid a capsule around each piece of data.
+
+## Scrollbars
+
+Apply [`tact-scrollbar` and `scrollbarRef`](http://localhost:3000/docs/layout-patterns#scrollbars) to the scrolling element. Keep its track transparent and leave room at rounded corners. The thumb fades in over 120ms while scrolling or hovering directly over the scrollbar. Keep it visible during a drag or while the pointer remains on the track. After the last scroll, allow 700ms before fading out over 280ms. A pointer over content and focus changes alone leave the thumb hidden. Skip both fades with reduced motion. On desktop browsers that expose scrollbar parts, the rounded thumb has a 12px hit area. Its visible width grows from 4px to 6px when hovered directly and 8px during a drag without moving content. Use the `color.scrollbar` roles for contrast on each surface. Retain native scrolling, focus behavior and system controls for touch and forced colors.
+
+## Components and behavior
+
+Prefer native elements for content, tables, links and simple inputs. Base UI manages composite interactions. Supply a real name, preserve the ref and compose triggers using `render`. Use the primary action once per task. Keep secondary controls quiet. Loading retains the action name and prevents duplicate activation. Keep unavailable, empty and filtered-out states distinct. Explain a recovery action when one is available. Use undo for reversible changes.
+
+Use the [Kubai adapter](packages/react/src/icons.tsx) with [the supplied mapping](references/KUBAI-ICONS.md). Line uses currentColor, 20 units and stroke 1.75 by default. Use 16 for dense actions and 24 for prominent navigation. Reserve 32, 48 and 64 for deliberate emphasis. Use two-tone sparingly and a layered mark for an empty state or introduction. Never depend on color alone. Hide decorative glyphs, label icon buttons and title meaningful standalone images.
+
+Controls respond in 120 ms, selection in 180 ms and larger moves in 280 ms. Allow up to 500 ms for the ribbon. Keep repeated controls still. To opt in, give the control `data-kubai-trigger` and the glyph `motion`. Under reduced motion, update the end state immediately. Keep progress and feedback available without movement.
+
+Dialogs open in 180 ms with the panel at full opacity. On dismissal, fade the panel and backdrop together over 120 ms. Keep the content in place until the fade finishes so the dialog never collapses during its exit.
+
+Keep stateful actions in place. Use the [Save book pattern](http://localhost:3000/docs/getting-started#stateful-action) to reserve both labels, switch the text and fill together, draw the checkmark in 180 ms and return the original icon in 120 ms. Keep the selected state readable under the pointer. Use `aria-pressed` for a persistent toggle. For a temporary confirmation, show the check only after success and announce the result in a status region.
+
+## Review before shipping
+
+- [ ] A first glance reveals the purpose and the main action. Look for competing chrome, stacked cards, idle motion or unexplained decoration.
+- [ ] Compare all four examples side by side with the reference PNGs. Examine line length, hierarchy, optical alignment, stroke weight, separators, shadows, density and numerical alignment.
+- [ ] Review light and dark at 320, 390, 768, 1024 and 1440 CSS pixels. Check touch and browser zoom at 200%. Test long and empty content.
+- [ ] Check normal text at 4.5 to 1 and large text and necessary control boundaries at 3 to 1. Prefer 44px touch targets. Keep focus visible without clipping.
+- [ ] Test Tab, Shift+Tab, arrows, Escape, focus return, names, announcements, dialog containment and errors. Check disabled, loading, selected, pressed and hover behavior.
+- [ ] Verify charts with textual equivalents and verify totals against the dataset. Verify the reading goal after adding, removing and undoing a session.
+- [ ] Run the [verification commands](README.md#verification). Inspect actual captures after updates. Test supported browsers and assistive technologies before making a conformance claim.

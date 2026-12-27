@@ -1,0 +1,62 @@
+.book,
+.large {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 777 / 117;
+  --binding: 83%;
+  container-type: inline-size;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.large {
+  aspect-ratio: 1038 / 262;
+  --binding: 63.5%;
+}
+
+.book::before,
+.large::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--binding) - 0.75cqw);
+  inset-inline: 1%;
+  height: 0.7cqw;
+  border-radius: 50%;
+  background: rgb(17 9 2 / 65%);
+  box-shadow:
+    0 0.1cqw 0.55cqw 0.18cqw rgb(18 10 3 / 55%),
+    0 0.5cqw 1.35cqw 0.5cqw rgb(25 12 3 / 35%),
+    0 0.95cqw 2.8cqw 1.25cqw rgb(24 11 2 / 14%);
+}
+
+.book::after,
+.large::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--binding);
+  background: url("/folio/pages.svg") center / 100% 100% no-repeat;
+}
+
+.ribbon {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: 7.5%;
+  height: 100%;
+  transform: translateX(-60%);
+  background: url("/folio/ribbon.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(-0.22cqw 0.16cqw 0.3cqw rgb(51 16 4 / 32%))
+    drop-shadow(0.12cqw 0.56cqw 0.95cqw rgb(85 19 5 / 33%));
+}
+
+.large .ribbon {
+  width: 8%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ribbon {
+    transition: left var(--tact-duration-gesture) var(--tact-ease-standard);
+  }
+}

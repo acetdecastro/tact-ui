@@ -1,0 +1,40 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true,
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@tact-ui/react/components": [
+        "../../packages/react/src/components"
+      ],
+      "@tact-ui/react/lib/utils": [
+        "../../packages/react/src/lib/utils"
+      ],
+      "@/*": [
+        "./*"
+      ],
+      "@tact-ui/react/components/*": [
+        "../../packages/react/src/components/*"
+      ],
+      "@tact-ui/react/lib/*": [
+        "../../packages/react/src/lib/*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

@@ -1,0 +1,871 @@
+.ledger {
+  --line: var(--tact-border-width) solid
+    color-mix(in srgb, var(--tact-color-text-primary) 19%, transparent);
+  --copy: clamp(1rem, 1.5vw, 1.4rem);
+  --label: clamp(1rem, 1.44vw, 1.34rem);
+  --unit: clamp(1rem, 1.35vw, 1.25rem);
+  font-size: var(--copy);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+
+.ledger-head {
+  border-bottom: var(--line);
+}
+.ledger-head > div,
+.ledger main {
+  width: min(90%, 84rem);
+  margin-inline: auto;
+}
+.ledger-head > div {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: clamp(4.5rem, 6vw, 5.6rem);
+  align-items: center;
+}
+.ledger-brand,
+.ledger-head nav,
+.ledger-settings,
+.ledger-title,
+.ledger-tools,
+.ledger-recent > div,
+.ledger-notice {
+  display: flex;
+  align-items: center;
+}
+.ledger-brand {
+  width: fit-content;
+  gap: 0.33em;
+  font-size: clamp(1.55rem, 2.15vw, 2rem);
+  font-weight: var(--tact-weight-semibold);
+  letter-spacing: -0.04em;
+}
+.ledger-brand svg {
+  width: 1.18em;
+}
+.ledger-head nav {
+  gap: 0.55em;
+}
+.ledger-head nav .tact-button {
+  gap: 0.52em;
+  font-size: var(--label);
+  font-weight: var(--tact-weight-regular);
+  padding: 0.33em 0.86em;
+  letter-spacing: -0.025em;
+}
+.ledger-head nav .tact-button[aria-current] {
+  font-weight: var(--tact-weight-medium);
+}
+.ledger-head nav svg {
+  width: 1.44em;
+  height: 1.44em;
+}
+.ledger-settings {
+  justify-content: end;
+  gap: 1.25em;
+}
+.ledger-settings svg {
+  width: clamp(1.5rem, 2.1vw, 2rem);
+  height: auto;
+}
+.ledger-avatar {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-radius: 50%;
+  width: 2.45em;
+  aspect-ratio: 1;
+  font-weight: var(--tact-weight-medium);
+  font-size: var(--unit);
+}
+
+.ledger-title {
+  flex-wrap: wrap;
+  gap: 1.15em;
+  padding-block: 2.35em 1.42em;
+}
+.ledger-invoices .ledger-title {
+  padding-block: 2.8em 2.05em;
+}
+.ledger-title h1 {
+  font-size: 2.46em;
+  line-height: 1.1;
+  font-weight: var(--tact-weight-medium);
+  letter-spacing: -0.032em;
+  margin-right: auto;
+}
+.ledger-title .ledger-create {
+  font-size: 1.04em;
+  padding: 0.52em 1.19em;
+  gap: 0.42em;
+  letter-spacing: -0.025em;
+}
+.ledger-title svg,
+.ledger-tools svg {
+  width: 1.21em;
+  height: 1.21em;
+}
+.ledger .tact-select {
+  padding: 0.41em 0.95em;
+  font-size: inherit;
+  gap: 0.5em;
+  letter-spacing: -0.02em;
+}
+.ledger-title .tact-select {
+  min-height: 2.55em;
+}
+.ledger .tact-select > span:last-child svg {
+  width: 1em;
+  height: 1em;
+}
+.ledger-metrics {
+  display: grid;
+  grid-template-columns: 35% 35% 30%;
+  border-bottom: var(--line);
+  padding-bottom: 1.85em;
+}
+.ledger .tact-metric {
+  font-size: inherit;
+}
+.ledger .tact-metric-label {
+  letter-spacing: -0.02em;
+}
+.ledger .tact-metric-value {
+  font-size: 1.97em;
+  margin-top: 0.15em;
+  line-height: 1.17;
+  letter-spacing: -0.03em;
+}
+.ledger-note {
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-muted);
+  padding: 2.5rem 0 1.5rem;
+  letter-spacing: 0;
+}
+.ledger-notice {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  gap: 0.4rem;
+}
+.ledger-notice > button:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ledger-customer {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ledger-customer > :first-child {
+  width: 1.85em;
+  flex: none;
+}
+.ledger-customer > span:first-child {
+  text-align: center;
+  font-weight: var(--tact-weight-semibold);
+  letter-spacing: -0.04em;
+}
+.ledger-detail > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-block: 0.75rem;
+  gap: 0.4rem;
+  border-top: 1px solid var(--tact-color-border-subtle);
+}
+.ledger-detail dd {
+  font-variant-numeric: tabular-nums;
+}
+.ledger-detail dt {
+  min-width: 0;
+}
+
+.ledger-charts {
+  display: grid;
+  grid-template-columns: 60.5% 34%;
+  justify-content: space-between;
+  padding-block: 1.25em 2.8em;
+  border-bottom: var(--line);
+}
+.ledger-charts h2,
+.ledger-recent h2 {
+  font-size: 1.44em;
+  letter-spacing: -0.029em;
+  font-weight: var(--tact-weight-semibold);
+  line-height: 1.25;
+}
+.ledger-payments p {
+  color: var(--tact-color-text-secondary);
+  font-size: var(--label);
+  margin-top: 0.12em;
+}
+.ledger-plot {
+  position: relative;
+  height: 9.65em;
+  margin: 1.75em 0 0 3.3em;
+  font-size: var(--unit);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.ledger-plot > div {
+  position: absolute;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  color: var(--tact-color-text-secondary);
+}
+.ledger-plot > div::after {
+  content: "";
+  width: 100%;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
+  opacity: 0.33;
+}
+.ledger-plot > div:last-of-type::after {
+  background: currentColor;
+}
+.ledger-plot > div span {
+  position: absolute;
+  right: calc(100% + 0.7em);
+}
+.ledger-plot svg,
+.ledger-plot > span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.ledger-plot svg {
+  width: 100%;
+}
+.ledger-point {
+  position: absolute;
+  width: 0.68em;
+  aspect-ratio: 1;
+  background: var(--tact-color-canvas);
+  border-radius: 50%;
+  border: 0.12em solid;
+  transform: translate(-50%, -50%);
+}
+.ledger-point-label {
+  position: absolute;
+  top: calc(100% + 0.65em);
+  transform: translateX(-50%);
+}
+.ledger-breakdown {
+  --paid: color-mix(in srgb, currentColor 92%, var(--tact-color-canvas));
+  --pending: color-mix(in srgb, currentColor 21%, var(--tact-color-canvas));
+  --overdue: color-mix(in srgb, var(--tact-color-error) 82%, var(--tact-color-canvas));
+  display: grid;
+  grid-template-columns: 50% 1fr;
+  align-items: center;
+  gap: 7%;
+  margin-top: 2.1em;
+}
+.ledger-ring,
+.ledger-ring > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.ledger-ring > div {
+  flex-direction: column;
+  width: 70%;
+  background: var(--tact-color-canvas);
+  line-height: 1.2;
+}
+.ledger-ring strong {
+  font-size: 2.1em;
+  font-weight: var(--tact-weight-medium);
+  letter-spacing: -0.045em;
+}
+.ledger-breakdown dl {
+  display: grid;
+  gap: 0.85em;
+}
+.ledger-breakdown dl > div,
+.ledger-breakdown dt {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  justify-content: space-between;
+}
+.ledger-breakdown dt span {
+  width: 0.75em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.ledger-breakdown dd {
+  font-variant-numeric: tabular-nums;
+}
+.ledger-recent > div {
+  justify-content: space-between;
+  padding: 0.68em 0 0.4em;
+}
+.ledger-recent .tact-button {
+  font-size: inherit;
+  font-weight: var(--tact-weight-regular);
+  padding-inline: 0.45em;
+  margin-right: -0.45em;
+  gap: 0.28em;
+}
+.ledger-recent svg:not(.ledger-customer svg) {
+  width: 1.2em;
+  height: 1.2em;
+}
+.ledger-recent button {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 33.5% 25% 1fr auto;
+  text-align: left;
+  min-height: 2.9em;
+  letter-spacing: inherit;
+}
+.ledger-recent li + li {
+  border-top: var(--line);
+}
+.ledger-recent .ledger-customer {
+  gap: 1.6em;
+}
+.ledger-recent button > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-recent button:hover .ledger-customer > span:last-child,
+.ledger-table button:not(.tact-button):hover,
+.ledger-mobile-sort button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ledger-tools {
+  gap: 0.9em;
+  margin: 1.45em 0 1.15em;
+}
+.ledger-tools > div {
+  position: relative;
+  width: 32.5%;
+  margin-right: auto;
+  font-size: var(--label);
+}
+.ledger-tools > div > svg {
+  position: absolute;
+  left: 0.83em;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ledger-tools .tact-input {
+  font-size: inherit;
+  padding: 0.38em 0.8em 0.38em 2.6em;
+  letter-spacing: -0.02em;
+}
+.ledger-tools .tact-select {
+  padding-block: 0.32em;
+}
+.ledger-tools .tact-icon-button {
+  font-size: inherit;
+  width: max(2.45em, 44px);
+  min-height: max(2.19em, 44px);
+}
+.ledger-table.tact-table {
+  table-layout: fixed;
+  font-size: inherit;
+  letter-spacing: -0.017em;
+}
+.ledger-table.tact-table :is(th, td) {
+  border-bottom: var(--line);
+  padding: 0.38em 0.33em;
+  height: 2.83em;
+}
+.ledger-table.tact-table th {
+  font-size: var(--label);
+  height: 3em;
+  font-weight: var(--tact-weight-medium);
+}
+.ledger-table th:nth-child(1) {
+  width: 14%;
+}
+.ledger-table th:nth-child(2) {
+  width: 21.5%;
+}
+.ledger-table th:nth-child(3),
+.ledger-table th:nth-child(4) {
+  width: 14.8%;
+}
+.ledger-table th:nth-child(5) {
+  width: 13%;
+}
+.ledger-table.tact-table :is(th, td):nth-child(6),
+.ledger-table.tact-table td:last-child {
+  text-align: right;
+}
+.ledger-table th:last-child {
+  width: 6.5%;
+}
+.ledger-table.tact-table td:last-child {
+  padding: 0;
+}
+.ledger-table td:last-child svg,
+.ledger .tact-page svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.ledger-table.tact-table td:last-child .tact-button {
+  font-size: inherit;
+}
+.ledger-table td:first-child button {
+  font-weight: var(--tact-weight-medium);
+}
+.ledger-table thead th > span:not(.sr-only) {
+  display: none;
+}
+.ledger-table th button,
+.ledger-table td:first-child button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  min-height: 44px;
+  letter-spacing: inherit;
+}
+.ledger-table td:nth-child(3) > span,
+.ledger-table td:nth-child(4) > span,
+.ledger-mobile-sort {
+  display: none;
+}
+.ledger .tact-page {
+  margin-top: 1.55em;
+  font-size: var(--label);
+  gap: 0.55em;
+}
+.ledger .tact-page .tact-button {
+  width: max(2.35em, 44px);
+  font-size: inherit;
+}
+.ledger .tact-page svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.ledger-invoices .ledger-metrics {
+  padding-bottom: 2.16em;
+}
+.ledger-table .tact-status[data-tone="warning"] {
+  --tact-dot: color-mix(in srgb, var(--tact-color-warning), var(--tact-palette-amber-bright) 57%);
+}
+.ledger-table.tact-table td:nth-child(6) {
+  overflow-wrap: anywhere;
+}
+.ledger-table.tact-table th:nth-child(6) {
+  padding-right: 1.5em;
+}
+.ledger-table .ledger-customer > span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ledger-detail-amount .tact-metric-value {
+  font-size: min(8.6vw, var(--tact-type-metric));
+}
+@media (max-width: 64rem) {
+  .ledger-head nav {
+    gap: 0.1em;
+  }
+  .ledger-head nav .tact-button {
+    padding-inline: 0.7em;
+  }
+  .ledger-charts {
+    grid-template-columns: 57% 38%;
+  }
+  .ledger-breakdown {
+    gap: 5%;
+    grid-template-columns: 45% 1fr;
+  }
+  .ledger-plot {
+    height: 8.5em;
+  }
+  .ledger-table.tact-table :is(th, td) {
+    padding-block: 0.25em;
+  }
+  .ledger-table th:nth-child(1) {
+    width: 13.5%;
+  }
+  .ledger-table th:nth-child(2) {
+    width: 20%;
+  }
+  .ledger-table th:nth-child(3),
+  .ledger-table th:nth-child(4) {
+    width: 15.8%;
+  }
+  .ledger-table.tact-table th:nth-child(6) {
+    padding-right: 0.33em;
+  }
+  .ledger-table .ledger-customer {
+    gap: 0.6em;
+  }
+  .ledger-metrics .tact-metric-value {
+    font-size: clamp(1.5rem, 3.1vw, 1.95rem);
+  }
+}
+@media (max-width: 56rem) {
+  .ledger-head > div {
+    grid-template-columns: 1fr auto;
+    padding-block: 0.75rem;
+    gap: 0.5rem;
+  }
+  .ledger-head nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-evenly;
+  }
+  .ledger-brand {
+    font-size: 1.65rem;
+  }
+  .ledger-settings {
+    gap: 0.5rem;
+  }
+  .ledger-title,
+  .ledger-invoices .ledger-title {
+    padding-block: 1.8em 1.4em;
+  }
+  .ledger .ledger-metrics {
+    padding-bottom: 1.55em;
+  }
+  .ledger-plot {
+    font-size: 0.875rem;
+    height: 9rem;
+  }
+  .ledger-breakdown {
+    grid-template-columns: 47% 1fr;
+    font-size: 0.9rem;
+    margin-top: 3.1em;
+  }
+  .ledger-recent .ledger-customer {
+    gap: 0.7em;
+  }
+  .ledger-tools {
+    gap: 0.7em;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+  .ledger-tools > div {
+    flex: 1;
+    width: auto;
+    min-width: 12rem;
+  }
+  .ledger-tools .tact-select {
+    padding-inline: 0.7em;
+  }
+  .ledger .tact-page {
+    font-size: var(--tact-type-label);
+  }
+  .ledger-table.tact-table {
+    display: block;
+  }
+  .ledger-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ledger-table thead th button {
+    display: none;
+  }
+  .ledger-table thead th > span:not(.sr-only) {
+    display: inline;
+  }
+  .ledger-table tbody {
+    display: block;
+    border-top: var(--line);
+  }
+  .ledger-table tbody tr {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.1fr) minmax(0, 1.12fr) 2.75rem;
+    grid-template-areas: "customer issued amount action" "id due status action";
+    border-bottom: var(--line);
+    padding: 0.85rem 0;
+    gap: 0.25rem 0.7rem;
+  }
+  .ledger-table.tact-table td {
+    border: 0;
+    padding: 0;
+    height: auto;
+  }
+  .ledger-table td:first-child {
+    grid-area: id;
+    color: var(--tact-color-text-secondary);
+    font-size: 0.9rem;
+  }
+  .ledger-table td:first-child button {
+    min-height: 1.6rem;
+    font-weight: var(--tact-weight-regular);
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+  }
+  .ledger-table td:nth-child(2) {
+    grid-area: customer;
+    font-weight: var(--tact-weight-medium);
+  }
+  .ledger-table td:nth-child(3),
+  .ledger-table td:nth-child(4) {
+    color: var(--tact-color-text-secondary);
+    font-size: var(--tact-type-label);
+  }
+  .ledger-table td:nth-child(3) > span,
+  .ledger-table td:nth-child(4) > span {
+    display: inline;
+  }
+  .ledger-table td:nth-child(3) {
+    grid-area: issued;
+  }
+  .ledger-table td:nth-child(4) {
+    grid-area: due;
+  }
+  .ledger-table.tact-table td:nth-child(5) {
+    grid-area: status;
+    text-align: right;
+    font-size: 0.9rem;
+  }
+  .ledger-table td:nth-child(6) {
+    grid-area: amount;
+    font-weight: var(--tact-weight-medium);
+  }
+  .ledger-table td:last-child {
+    grid-area: action;
+  }
+  .ledger-table .ledger-customer > :first-child {
+    width: 1.55em;
+  }
+  .ledger-mobile-sort {
+    display: flex;
+    align-items: center;
+    gap: 1.5em;
+    font-size: 0.9rem;
+    color: var(--tact-color-text-secondary);
+  }
+  .ledger-mobile-sort button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    letter-spacing: inherit;
+    gap: 0.15em;
+  }
+  .ledger-mobile-sort button[aria-pressed="true"] {
+    font-weight: var(--tact-weight-medium);
+    color: var(--tact-color-text-primary);
+  }
+}
+@media (max-width: 44rem) {
+  .ledger-title {
+    gap: 0.75em;
+  }
+  .ledger-title h1 {
+    font-size: clamp(1.8rem, 6vw, 2.25rem);
+  }
+  .ledger-title .ledger-create {
+    font-size: 1rem;
+    padding-inline: 1em;
+  }
+  .ledger-title .tact-select {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .ledger-charts {
+    grid-template-columns: 100%;
+    gap: 3.8rem;
+    padding-block: 1.4rem;
+  }
+  .ledger-payments p {
+    font-size: 0.9rem;
+  }
+  .ledger-plot {
+    height: 8.5rem;
+    font-size: 0.82rem;
+  }
+  .ledger-charts section + section {
+    border-top: var(--line);
+    padding-top: 1.4rem;
+  }
+  .ledger-breakdown {
+    font-size: 1rem;
+    margin-top: 1.2rem;
+    grid-template-columns: min(46%, 10rem) 1fr;
+    gap: 9%;
+    max-width: 25rem;
+  }
+  .ledger-breakdown dl {
+    gap: 0.65em;
+  }
+  .ledger-ring > div {
+    font-size: 0.87em;
+  }
+  .ledger-recent button {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.2em;
+    padding-block: 0.85em;
+  }
+  .ledger-recent button > span:last-child {
+    grid-area: 1 / 2;
+  }
+  .ledger-recent button > span:nth-child(2),
+  .ledger-recent time {
+    font-size: 0.875rem;
+    color: var(--tact-color-text-secondary);
+  }
+  .ledger-recent button > span:nth-child(2) {
+    padding-left: 2.9em;
+  }
+  .ledger-recent time {
+    text-align: right;
+  }
+  .ledger-tools > div {
+    flex-basis: 100%;
+  }
+  .ledger-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+    grid-template-areas: "customer amount action" "id status action" "issued due due";
+    gap: 0.2em 0.4em;
+  }
+  .ledger-table td:nth-child(3),
+  .ledger-table td:nth-child(4) {
+    font-size: 0.8rem;
+  }
+  .ledger-table.tact-table td:nth-child(4) {
+    text-align: end;
+  }
+  .ledger-table.tact-table td:nth-child(6) {
+    max-width: 10rem;
+  }
+}
+@media (max-width: 38rem) {
+  .ledger-head nav {
+    justify-content: space-between;
+  }
+  .ledger-head nav .tact-button {
+    flex-direction: column;
+    gap: 0.36em;
+    font-size: 0.82rem;
+    padding: 0.55em 0.75em;
+    border-radius: var(--tact-radius-md);
+  }
+  .ledger-head nav svg {
+    width: 1.58em;
+    height: 1.58em;
+  }
+  .ledger-avatar {
+    font-size: 0.9rem;
+  }
+  .ledger-title,
+  .ledger-invoices .ledger-title {
+    padding-block: 1.4em 1.1em;
+  }
+  .ledger .ledger-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 0.75rem;
+    padding-bottom: 1.35rem;
+  }
+  .ledger-metrics .tact-metric {
+    flex: 1 1 max-content;
+  }
+  .ledger-metrics .tact-metric:first-child {
+    flex-basis: 100%;
+  }
+  .ledger-metrics .tact-metric-label {
+    font-size: 0.94rem;
+  }
+  .ledger-metrics .tact-metric-value {
+    font-size: clamp(1.2rem, 5.55vw, 1.6rem);
+    margin-top: 0.1em;
+  }
+  .ledger-metrics .tact-metric:first-child .tact-metric-value {
+    font-size: clamp(2rem, 9vw, 2.55rem);
+  }
+  .ledger-recent h2,
+  .ledger-charts h2 {
+    font-size: 1.28rem;
+  }
+  .ledger-recent .tact-button {
+    font-size: 0.95rem;
+  }
+  .ledger-tools {
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+  .ledger-tools .tact-select {
+    flex: 1;
+    font-size: 0.94rem;
+    gap: 0.4em;
+  }
+  .ledger-tools .tact-select:nth-of-type(2) {
+    flex: 1.3;
+  }
+  .ledger-mobile-sort {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .ledger-note {
+    padding-top: 1.55rem;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 23rem) {
+  .ledger-head nav .tact-button {
+    padding-inline: 0.5em;
+    font-size: 0.76rem;
+  }
+  .ledger-settings {
+    gap: 0.25rem;
+  }
+  .ledger-title .ledger-create {
+    font-size: 0.9rem;
+    gap: 0.25rem;
+    padding-inline: 0.85em;
+  }
+  .ledger-tools .tact-select {
+    padding-inline: 0.6em;
+    font-size: 0.88rem;
+  }
+  .ledger-tools .tact-select:nth-of-type(2):not([data-placeholder]) > svg {
+    display: none;
+  }
+  .ledger-table .ledger-customer > :first-child {
+    display: none;
+  }
+  .ledger-table tbody tr {
+    gap: 0.16rem 0.3rem;
+  }
+  .ledger-table.tact-table td:nth-child(6) {
+    max-width: 8.75rem;
+  }
+  .ledger-table.tact-table td:nth-child(4) {
+    font-size: 0.75rem;
+  }
+  .ledger-mobile-sort {
+    font-size: 0.82rem;
+  }
+  .ledger-ring > div {
+    font-size: 0.75rem;
+  }
+  .ledger-breakdown {
+    font-size: 0.9rem;
+  }
+  .ledger-recent h2 {
+    font-size: 1.13rem;
+  }
+  .ledger-recent .tact-button {
+    font-size: 0.85rem;
+  }
+  .ledger-recent button {
+    font-size: 0.9rem;
+  }
+}

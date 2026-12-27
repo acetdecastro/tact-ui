@@ -1,0 +1,8 @@
+{
+  "compilerOptions":{
+    "target":"ES2022","lib":["DOM","DOM.Iterable","ES2022"],"strict":true,"skipLibCheck":true,
+    "jsx":"react-jsx","module":"ESNext","moduleResolution":"Bundler","isolatedModules":true,
+    "resolveJsonModule":true,"verbatimModuleSyntax":true
+  },
+  "files":[]
+}

@@ -1,0 +1,57 @@
+/* Keep the native scroll container, including its keyboard and drag behavior. */
+@media (pointer: fine) and (forced-colors: none) {
+  .tact-scrollbar {
+    /* Each nested region is independent. Keep the thumb visible without JS. */
+    --tact-scrollbar-opacity: 1;
+    --tact-scrollbar-ink: color-mix(
+      in srgb,
+      var(--tact-color-scrollbar-thumb) calc(100% * var(--tact-scrollbar-opacity)),
+      transparent
+    );
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .tact-scrollbar {
+      /* Non-auto standard values would override the individual scrollbar parts. */
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+    }
+    /* Chromium repaints the viewport thumb through body when the root color changes. */
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar {
+      width: var(--tact-space-3);
+      height: var(--tact-space-3);
+      background: transparent;
+    }
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-track,
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-track {
+      margin: var(--tact-space-1);
+    }
+    .tact-dialog::-webkit-scrollbar-track {
+      margin: var(--tact-space-4);
+    }
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb {
+      /* A 4px pill inside a 12px grab area. Only the paint changes on hover. */
+      border: var(--tact-space-1) solid transparent;
+      border-radius: var(--tact-radius-full);
+      background: var(--tact-scrollbar-ink) padding-box;
+      min-height: var(--tact-size-sm);
+      min-width: var(--tact-size-sm);
+    }
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb:hover {
+      border-width: calc(var(--tact-space-1) - var(--tact-border-width));
+      background-color: var(--tact-color-scrollbar-hover);
+    }
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb:active {
+      border-width: calc(var(--tact-space-1) / 2);
+      background-color: var(--tact-color-scrollbar-pressed);
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .tact-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: var(--tact-scrollbar-ink) transparent;
+    }
+  }
+}

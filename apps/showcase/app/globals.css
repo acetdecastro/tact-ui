@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "@tact-ui/tokens/theme.css";
+@source "../../../packages/react/src";
+
+html {
+  background: var(--tact-color-canvas);
+  color: var(--tact-color-text-primary);
+  font-family: var(--tact-font-sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light dark;
+}
+[data-tact-theme="light"] {
+  color-scheme: light;
+}
+[data-tact-theme="dark"] {
+  color-scheme: dark;
+}
+body {
+  isolation: isolate;
+}
+button,
+a,
+summary,
+input,
+select {
+  touch-action: manipulation;
+}
+button:not(:disabled),
+summary,
+select {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--tact-color-text-primary);
+  color: var(--tact-color-canvas);
+}
+.skip-main {
+  position: fixed;
+  z-index: 120;
+  top: var(--tact-space-3);
+  left: var(--tact-space-3);
+  padding: 0.6rem 1rem;
+  background: var(--tact-color-surface-raised);
+  border-radius: var(--tact-radius-sm);
+}
+.skip-main:not(:focus) {
+  clip-path: inset(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+.appearance legend {
+  font-size: var(--tact-type-label);
+  font-weight: var(--tact-weight-medium);
+  margin-bottom: var(--tact-space-2);
+}
+.appearance .tact-button {
+  flex: 1 1 auto;
+  padding-inline: 0.5rem;
+}

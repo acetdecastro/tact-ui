@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 166" preserveAspectRatio="none"><title>Paper edge</title>
+  <defs>
+    <linearGradient id="top" x2="0" y2="1">
+      <stop stop-color="#f1eee9"/><stop offset=".72" stop-color="#eee8df"/>
+      <stop offset="1" stop-color="#fbf6ee"/>
+    </linearGradient>
+    <linearGradient id="board" x2="0" y2="1">
+      <stop stop-color="#464139"/><stop offset=".5" stop-color="#130f0d"/>
+      <stop offset=".68" stop-color="#47433d"/><stop offset=".82" stop-color="#161411"/>
+      <stop offset="1" stop-color="#060605"/>
+    </linearGradient>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#dfcbab"/><stop offset=".13" stop-color="#e8dcca"/>
+      <stop offset=".38" stop-color="#eee4d5"/><stop offset=".74" stop-color="#f1e9da"/>
+      <stop offset="1" stop-color="#ede3d2"/>
+    </linearGradient>
+    <linearGradient id="fold">
+      <stop stop-color="#b19e82" stop-opacity=".52"/>
+      <stop offset=".011" stop-color="#e7d4bc" stop-opacity=".5"/>
+      <stop offset=".04" stop-color="#fff9ef" stop-opacity=".08"/>
+      <stop offset=".12" stop-color="#c2965a" stop-opacity=".05"/>
+      <stop offset=".28" stop-color="#fffaf1" stop-opacity=".18"/>
+      <stop offset=".63" stop-color="#fff8de" stop-opacity=".03"/>
+      <stop offset=".86" stop-color="#ead2b1" stop-opacity=".04"/>
+      <stop offset=".975" stop-color="#fff8ef" stop-opacity=".13"/>
+      <stop offset=".997" stop-color="#c1ab8b" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#c1ab8b" stop-opacity=".52"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".09 .83" numOctaves="3" seed="9" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="edge" d="M0 28Q0 16 63 17Q523 18 980 17Q1040 17 1040 29V146Q1040 157 1005 157Q506 155.5 32 157Q0 157 0 147Z"/>
+    <clipPath id="pages"><use href="#edge"/></clipPath>
+  </defs>
+  <!-- Rounded board, sewn binding and a sliver of the top leaf. -->
+  <path fill="url(#board)" d="M0 144H1040Q1040 165 1009 165H33Q0 165 0 144Z"/>
+  <path fill="none" stroke="#746e67" stroke-opacity=".35" stroke-dasharray="2 3" d="M5 155Q12 161 45 161H996Q1030 161 1035 155"/>
+  <path fill="url(#top)" d="M0 30Q0 2 85 2H952Q1040 2 1040 30Z"/>
+  <use href="#edge" fill="url(#paper)"/>
+  <g clip-path="url(#pages)" fill="none">
+    <!-- Slight changes in curvature and tone separate the folded signatures. -->
+    <path stroke="#ae8247" stroke-width="2.2" d="M0 26Q10 17 60 18Q369 20 642 19T987 18Q1031 18 1040 25"/>
+    <path stroke="#8d683e" stroke-opacity=".54" d="M0 28Q14 23 56 23L462 25L961 23Q1029 23 1040 30M0 33Q24 29 62 29Q382 28 792 29T1040 32M0 37Q23 34 57 34L360 35L640 34L969 35Q1024 33 1040 38"/>
+    <path stroke="#be955c" stroke-opacity=".54" d="M0 42Q25 39 61 39Q541 40 980 39Q1012 38 1040 43M0 48Q32 45 56 45Q422 46 652 44T1040 47M0 50Q66 46 216 49T649 49T1040 52M0 54Q46 51 325 53T962 53Q1010 52 1040 55M0 59Q20 57 71 57L786 58Q1022 57 1040 59M0 64Q29 62 99 62Q364 63 672 62T1040 64M0 69Q49 67 169 68T544 67T1005 67L1040 69"/>
+    <path stroke="#b19065" stroke-opacity=".62" stroke-width="1.2" d="M0 74Q73 71 255 73T705 73T1040 73M0 85Q46 83 133 84Q635 85 873 83Q1013 83 1040 85M0 95Q74 94 216 94Q523 96 899 95Q1000 95 1040 94M0 113Q217 114 447 111Q738 112 944 112Q1012 113 1040 111M0 124Q52 126 206 124L712 124L1008 123Q1027 123 1040 121M0 136Q17 139 90 138Q634 136 759 137Q1027 139 1040 133M0 149Q12 154 52 153L535 152L972 153Q1029 155 1040 148"/>
+    <path stroke="#bd9f6e" stroke-opacity=".6" d="M0 78Q92 80 283 77T672 78T1040 79M0 82Q190 80 546 81T1040 81M0 89Q222 88 670 89T1040 88M0 92Q113 93 580 92T1040 91M0 98Q245 100 523 99T1040 98M0 102Q40 105 397 104T1040 102M0 106Q98 109 296 108Q731 106 995 108L1040 106M0 116Q56 119 226 117L831 117Q1004 117 1040 115M0 120Q28 123 275 121T1040 118M0 128Q61 131 226 129L780 128Q1012 130 1040 126M0 132Q54 136 335 133T928 134Q1024 134 1040 130M0 139Q24 145 271 142Q572 142 993 142Q1028 142 1040 137M0 142Q39 149 251 146L986 146Q1028 147 1040 141M0 146Q21 151 199 150L790 149Q1008 152 1040 145"/>
+    <path stroke="#fffef7" stroke-opacity=".67" stroke-width="1.8" d="M0 27Q9 20 58 20Q364 22 959 20Q1023 19 1040 28M0 31Q20 25 91 26Q635 27 979 25Q1027 24 1040 31M0 39Q26 36 124 37Q600 36 972 37Q1027 36 1040 40M0 46Q52 41 292 42Q935 39 1040 45M0 56Q96 55 568 55T1040 57M0 66Q76 64 206 65Q721 64 997 65L1040 66M0 77Q81 74 321 75T1040 76M0 87Q122 87 269 86L963 86Q1026 87 1040 86M0 96Q69 98 334 97L1024 97M0 109Q264 110 709 110T1040 108M0 118Q137 120 426 119T1040 117M0 126Q153 128 350 126T976 126L1040 123M0 133Q44 137 201 136T997 136Q1030 135 1040 132M0 143Q29 150 359 148T1040 143M0 151Q25 156 103 155L990 155Q1026 155 1040 150"/>
+    <path stroke="#78552c" stroke-width=".6" stroke-opacity=".38" d="M0 35Q113 30 387 31M577 52Q789 50 1040 52M728 61Q901 60 1040 62M0 72Q118 68 364 72M412 90Q549 92 724 90M871 105Q993 106 1040 104M0 110Q36 112 330 110M303 140Q582 138 945 140"/>
+    <path fill="url(#fold)" d="M0 0H1040V166H0Z"/>
+    <path filter="url(#grain)" opacity=".24" d="M0 0H1040V166H0Z"/>
+  </g>
+</svg>

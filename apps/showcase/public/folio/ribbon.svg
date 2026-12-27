@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 262" preserveAspectRatio="none"><title>Woven bookmark</title>
+  <defs>
+    <path id="strip" d="M1 3Q1 0 4 0L70 .4Q83 6 83 18L82.6 260Q82.6 263 80.6 261L50 228L19 261Q17 263 17 260V22Q17 7 1 3Z"/>
+    <clipPath id="cut"><use href="#strip"/></clipPath>
+    <linearGradient id="silk" x2="0" y2="1">
+      <stop stop-color="#e5412c"/>
+      <stop offset=".036" stop-color="#ed5635"/>
+      <stop offset=".052" stop-color="#ff5431"/>
+      <stop offset=".087" stop-color="#e11906"/>
+      <stop offset=".194" stop-color="#af0c04"/>
+      <stop offset=".382" stop-color="#c91709"/>
+      <stop offset=".54" stop-color="#ba1007"/>
+      <stop offset=".81" stop-color="#db200b"/>
+      <stop offset="1" stop-color="#c2190d"/>
+    </linearGradient>
+    <linearGradient id="selvedge">
+      <stop stop-color="#991005"/>
+      <stop offset=".19" stop-color="#972016"/>
+      <stop offset=".22" stop-color="#490d09"/>
+      <stop offset=".24" stop-color="#ffa167"/>
+      <stop offset=".26" stop-color="#940b08"/>
+      <stop offset=".295" stop-color="#ef492d"/>
+      <stop offset=".34" stop-color="#ff8563"/>
+      <stop offset=".47" stop-color="#8d0b00"/>
+      <stop offset=".76" stop-color="#bb1d00"/>
+      <stop offset=".89" stop-color="#ff6535"/>
+      <stop offset=".95" stop-color="#9c0b03"/>
+      <stop offset=".98" stop-color="#ff8f67"/>
+      <stop offset="1" stop-color="#660600"/>
+    </linearGradient>
+    <linearGradient id="bend" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".34"/>
+      <stop offset=".38" stop-color="#f7a797" stop-opacity=".19"/>
+      <stop offset=".76" stop-color="#ffb087" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#e74828" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="twill" width="16" height="26" patternUnits="userSpaceOnUse" patternTransform="skewX(-1)">
+      <path fill="none" stroke="#741008" stroke-width="1.6" d="M0 0l8 13L16 0M0 6.5l8 13 8-13M0 13l8 13 8-13M0 19.5l4 6.5M12 26l4-6.5M4 0l4 6.5L12 0"/>
+      <path fill="none" stroke="#ff967a" stroke-width="1.5" d="M0 3.25l8 13 8-13M0 9.75l8 13 8-13M0 16.25l6 9.75M10 26l6-9.75M0 22.75l2 3.25M14 26l2-3.25M2 0l6 9.75L14 0M6 0l2 3.25L10 0"/>
+      <path fill="none" stroke="#f25d42" stroke-width=".9" d="M0 4.5l8 13 8-13M0 17.5l5 8.5M11 26l5-8.5M3 0l5 8.5L13 0"/>
+    </pattern>
+    <filter id="cotton" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".32 .58" numOctaves="2" seed="25"/>
+      <feColorMatrix type="matrix" values="1 1 1 0 -1   .3 .65 .85 0 -1  .35 .45 .7 0 -1  0 0 0 1 0"/>
+    </filter>
+  </defs>
+  <use href="#strip" fill="url(#silk)"/>
+  <g clip-path="url(#cut)">
+    <path fill="url(#twill)" opacity=".29" d="M0 0H84V262H0Z"/>
+    <use href="#strip" fill="url(#selvedge)" opacity=".28"/>
+    <path fill="#e9694e" filter="url(#cotton)" opacity=".28" d="M0 0H84V262H0Z"/>
+    <path fill="url(#bend)" d="M0 0H84V22H0Z"/>
+    <path fill="#ff8569" fill-opacity=".35" d="M1 0H72Q82 7 82 11Q46 6 13 12Z"/>
+    <path fill="none" stroke="#ff9581" stroke-opacity=".24" stroke-dasharray="2 5" d="M22 10V260M26 15V260M28 12V260M32 16V260M36 10V260M40 13V255M43 14V255M47 15V255M51 11V255M55 16V255M59 16V255M63 14V255M67 10V255M71 17V255M75 14V255M79 9V255"/>
+    <path fill="none" stroke="#ff9a77" stroke-opacity=".41" d="M19 258L50 225L80 258M8 2Q20 7 20 19V253M69 1Q81 6 81 19V252"/>
+    <use href="#strip" fill="none" stroke="#771200" stroke-opacity=".45" stroke-width="1.5"/>
+  </g>
+</svg>

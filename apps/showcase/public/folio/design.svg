@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 94"><title>The Design of Everyday Things</title>
+  <defs>
+    <linearGradient id="yellow" x2=".65" y2="1">
+      <stop stop-color="#f8bd2e"/><stop offset=".37" stop-color="#ffde6a"/>
+      <stop offset="1" stop-color="#f7bf2d"/>
+    </linearGradient>
+    <radialGradient id="glaze" cx=".37" cy=".42" r=".62">
+      <stop stop-color="#ff5931"/><stop offset=".52" stop-color="#cd2813"/><stop offset=".83" stop-color="#971807"/><stop offset="1" stop-color="#791105"/>
+    </radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </defs>
+  <rect width="70" height="94" fill="url(#yellow)"/>
+  <g font-family="Arial, sans-serif" font-weight="900" fill="#0c0a06" letter-spacing="-.34" font-size="7.5">
+    <text x="10" y="14">The Design of</text>
+    <text x="10" y="22">Everyday</text>
+    <text x="10" y="30">Things</text>
+    <text x="10" y="86" letter-spacing="0" font-weight="700" font-size="4.6">Don Norman</text>
+  </g>
+  <ellipse cx="43" cy="76" rx="18" ry="2.6" fill="#9c4c11" opacity=".59" filter="url(#blur)"/>
+  <g stroke="#a21f0e" stroke-width="3" fill="none">
+    <path d="M39 49Q50 46 48 56T46 66"/>
+    <path d="M46 65C50 56 57 59 55 64Q53 70 46 70"/>
+  </g>
+  <path fill="url(#glaze)" d="M29 44H41C40 53 42 57 46 62Q57 78 35 77Q15 78 25 62Q31 57 29 44Z"/>
+  <path fill="#bd250a" d="M28 44Q35 38 42 44Q40 46 28 44Z"/>
+  <ellipse cx="35" cy="41" rx="2" ry="2.3" fill="#9e2311"/>
+  <path fill="none" stroke="#ffbb83" stroke-linecap="round" stroke-width="1.4" d="M27 64L26 66M32 49V47M34 41V40"/>
+</svg>

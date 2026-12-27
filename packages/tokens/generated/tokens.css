@@ -1,0 +1,203 @@
+/* Generated from tokens.json. Run npm run tokens to refresh. */
+:where(:root) {
+  --tact-palette-white: #ffffff;
+  --tact-palette-snow: #f7f7f7;
+  --tact-palette-silver: #ebebeb;
+  --tact-palette-mist: #d3d3d3;
+  --tact-palette-pewter: #adadad;
+  --tact-palette-ash: #909090;
+  --tact-palette-steel: #858585;
+  --tact-palette-stone: #6e6e6e;
+  --tact-palette-slate: #686868;
+  --tact-palette-smoke: #535353;
+  --tact-palette-coal: #303030;
+  --tact-palette-charcoal: #202020;
+  --tact-palette-pitch: #171717;
+  --tact-palette-black: #151516;
+  --tact-palette-ink: #111111;
+  --tact-palette-night: #0c0c0c;
+  --tact-palette-green-deep: #24643b;
+  --tact-palette-green-pale: #edf8ef;
+  --tact-palette-green-bright: #86d59b;
+  --tact-palette-green-dim: #132b1c;
+  --tact-palette-amber-deep: #845300;
+  --tact-palette-amber-pale: #fff5dc;
+  --tact-palette-amber-bright: #f8c16d;
+  --tact-palette-amber-dim: #342409;
+  --tact-palette-red-deep: #a73732;
+  --tact-palette-red-pale: #fff0ef;
+  --tact-palette-red-bright: #ff938c;
+  --tact-palette-red-dim: #381917;
+  --tact-palette-blue-deep: #1554aa;
+  --tact-palette-blue-pale: #edf4ff;
+  --tact-palette-blue-bright: #89bbff;
+  --tact-palette-blue-dim: #13253e;
+  --tact-palette-frost: #f5f5f5;
+  --tact-font-sans: "Sunghyun Sans", system-ui, sans-serif;
+  --tact-type-caption: 0.75rem;
+  --tact-type-label: 0.875rem;
+  --tact-type-body: 1rem;
+  --tact-type-section: 1.25rem;
+  --tact-type-title: 1.75rem;
+  --tact-type-metric: 2.5rem;
+  --tact-type-display: 3rem;
+  --tact-type-hero: 4rem;
+  --tact-weight-regular: 400;
+  --tact-weight-medium: 500;
+  --tact-weight-semibold: 600;
+  --tact-weight-bold: 700;
+  --tact-space-1: 0.25rem;
+  --tact-space-2: 0.5rem;
+  --tact-space-3: 0.75rem;
+  --tact-space-4: 1rem;
+  --tact-space-5: 1.25rem;
+  --tact-space-6: 1.5rem;
+  --tact-space-8: 2rem;
+  --tact-space-12: 3rem;
+  --tact-space-16: 4rem;
+  --tact-size-sm: 2.25rem;
+  --tact-size-md: 2.75rem;
+  --tact-size-lg: 3.25rem;
+  --tact-radius-sm: 0.5rem;
+  --tact-radius-md: 0.75rem;
+  --tact-radius-lg: 1rem;
+  --tact-radius-xl: 1.5rem;
+  --tact-radius-2xl: 2rem;
+  --tact-radius-full: 624.9375rem;
+  --tact-border-width: 0.0625rem;
+  --tact-blur-backdrop: 0.125rem;
+  --tact-duration-press: 120ms;
+  --tact-duration-selection: 180ms;
+  --tact-duration-transition: 280ms;
+  --tact-duration-gesture: 500ms;
+  --tact-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --tact-icon-16: 1rem;
+  --tact-icon-20: 1.25rem;
+  --tact-icon-24: 1.5rem;
+  --tact-icon-32: 2rem;
+  --tact-icon-48: 3rem;
+  --tact-icon-64: 4rem;
+  --tact-icon-control: 1.25rem;
+  --tact-icon-stroke: 1.75;
+  --tact-density-comfortable-control-height: 2.75rem;
+  --tact-density-comfortable-row-gap: 1rem;
+  --tact-density-compact-control-height: 2.25rem;
+  --tact-density-compact-row-gap: 0.5rem;
+}
+:where(:root, [data-tact-density="comfortable"]) {
+  --tact-control-height: var(--tact-density-comfortable-control-height);
+  --tact-row-gap: var(--tact-density-comfortable-row-gap);
+}
+:where([data-tact-density="compact"]) {
+  --tact-control-height: var(--tact-density-compact-control-height);
+  --tact-row-gap: var(--tact-density-compact-row-gap);
+}
+:where(:root, [data-tact-theme="light"], [data-tact-theme="system"]) {
+  --tact-color-canvas: #ffffff;
+  --tact-color-surface: #ffffff;
+  --tact-color-surface-raised: #ffffff;
+  --tact-color-surface-subtle: #f7f7f7;
+  --tact-color-text-primary: #111111;
+  --tact-color-text-secondary: #535353;
+  --tact-color-text-muted: #686868;
+  --tact-color-text-tertiary: #6e6e6e;
+  --tact-color-action-primary-background: #151516;
+  --tact-color-action-primary-foreground: #ffffff;
+  --tact-color-action-secondary-background: #f7f7f7;
+  --tact-color-action-secondary-foreground: #111111;
+  --tact-color-action-destructive-background: #a73732;
+  --tact-color-action-destructive-foreground: #ffffff;
+  --tact-color-border-subtle: #ebebeb;
+  --tact-color-border-control: #858585;
+  --tact-color-scrollbar-thumb: #858585;
+  --tact-color-scrollbar-hover: #535353;
+  --tact-color-scrollbar-pressed: #303030;
+  --tact-color-focus: #1554aa;
+  --tact-color-success: #24643b;
+  --tact-color-success-background: #edf8ef;
+  --tact-color-warning: #845300;
+  --tact-color-warning-background: #fff5dc;
+  --tact-color-error: #a73732;
+  --tact-color-error-background: #fff0ef;
+  --tact-color-information: #1554aa;
+  --tact-color-information-background: #edf4ff;
+  --tact-shadow-sm: 0rem 0.0625rem 0.1875rem 0rem #00000014;
+  --tact-shadow-md: 0rem 0.25rem 1rem 0rem #0000001a;
+  --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #00000024;
+}
+:where([data-tact-theme="dark"]) {
+  --tact-color-canvas: #0c0c0c;
+  --tact-color-surface: #0c0c0c;
+  --tact-color-surface-raised: #171717;
+  --tact-color-surface-subtle: #202020;
+  --tact-color-text-primary: #f5f5f5;
+  --tact-color-text-secondary: #d3d3d3;
+  --tact-color-text-muted: #adadad;
+  --tact-color-text-tertiary: #adadad;
+  --tact-color-action-primary-background: #f7f7f7;
+  --tact-color-action-primary-foreground: #111111;
+  --tact-color-action-secondary-background: #303030;
+  --tact-color-action-secondary-foreground: #f7f7f7;
+  --tact-color-action-destructive-background: #ff938c;
+  --tact-color-action-destructive-foreground: #0c0c0c;
+  --tact-color-border-subtle: #303030;
+  --tact-color-border-control: #909090;
+  --tact-color-scrollbar-thumb: #6e6e6e;
+  --tact-color-scrollbar-hover: #adadad;
+  --tact-color-scrollbar-pressed: #d3d3d3;
+  --tact-color-focus: #89bbff;
+  --tact-color-success: #86d59b;
+  --tact-color-success-background: #132b1c;
+  --tact-color-warning: #f8c16d;
+  --tact-color-warning-background: #342409;
+  --tact-color-error: #ff938c;
+  --tact-color-error-background: #381917;
+  --tact-color-information: #89bbff;
+  --tact-color-information-background: #13253e;
+  --tact-shadow-sm: 0rem 0.0625rem 0.1875rem 0rem #00000042;
+  --tact-shadow-md: 0rem 0.25rem 1rem 0rem #0000005c;
+  --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #0000007a;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-tact-theme="light"]), [data-tact-theme="system"]) {
+    --tact-color-canvas: #0c0c0c;
+    --tact-color-surface: #0c0c0c;
+    --tact-color-surface-raised: #171717;
+    --tact-color-surface-subtle: #202020;
+    --tact-color-text-primary: #f5f5f5;
+    --tact-color-text-secondary: #d3d3d3;
+    --tact-color-text-muted: #adadad;
+    --tact-color-text-tertiary: #adadad;
+    --tact-color-action-primary-background: #f7f7f7;
+    --tact-color-action-primary-foreground: #111111;
+    --tact-color-action-secondary-background: #303030;
+    --tact-color-action-secondary-foreground: #f7f7f7;
+    --tact-color-action-destructive-background: #ff938c;
+    --tact-color-action-destructive-foreground: #0c0c0c;
+    --tact-color-border-subtle: #303030;
+    --tact-color-border-control: #909090;
+    --tact-color-scrollbar-thumb: #6e6e6e;
+    --tact-color-scrollbar-hover: #adadad;
+    --tact-color-scrollbar-pressed: #d3d3d3;
+    --tact-color-focus: #89bbff;
+    --tact-color-success: #86d59b;
+    --tact-color-success-background: #132b1c;
+    --tact-color-warning: #f8c16d;
+    --tact-color-warning-background: #342409;
+    --tact-color-error: #ff938c;
+    --tact-color-error-background: #381917;
+    --tact-color-information: #89bbff;
+    --tact-color-information-background: #13253e;
+    --tact-shadow-sm: 0rem 0.0625rem 0.1875rem 0rem #00000042;
+    --tact-shadow-md: 0rem 0.25rem 1rem 0rem #0000005c;
+    --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #0000007a;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(:root) {
+    --tact-duration-press: 0ms;
+    --tact-duration-selection: 0ms;
+    --tact-duration-transition: 0ms;
+    --tact-duration-gesture: 0ms;
+  }
+}

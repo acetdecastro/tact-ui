@@ -1,0 +1,27 @@
+{
+  "name": "@tact-ui/tokens",
+  "version": "0.1.0",
+  "description": "Portable design tokens and web adapters for tact-ui",
+  "type": "module",
+  "files": [
+    "generated",
+    "tokens.json"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./generated/index.d.ts",
+      "import": "./generated/index.js"
+    },
+    "./tokens.css": "./generated/tokens.css",
+    "./theme.css": "./generated/theme.css",
+    "./manifest.json": "./generated/manifest.json"
+  },
+  "scripts": {
+    "generate": "node generate.mjs",
+    "check": "node generate.mjs --check",
+    "test": "node --test *.test.mjs"
+  }
+}

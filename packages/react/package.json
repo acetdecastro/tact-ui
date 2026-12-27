@@ -1,0 +1,44 @@
+{
+  "name": "@tact-ui/react",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist",
+    "fonts",
+    "NOTICE.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./fonts.css": "./fonts/fonts.css",
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc && npm run css",
+    "css": "tailwindcss -i src/styles/globals.css -o dist/styles.css --minify",
+    "watch:ts": "tsc --watch",
+    "watch:css": "npm run css -- --watch=always"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.10.0",
+    "kubai-icons-react": "0.35.2",
+    "@tact-ui/tokens": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

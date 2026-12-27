@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "paths": {
+      "@tact-ui/react/components": [
+        "./src/components"
+      ],
+      "@tact-ui/react/lib/utils": [
+        "./src/lib/utils"
+      ],
+      "@tact-ui/react/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

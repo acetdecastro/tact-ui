@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Independent tact-ui consumer</title>
+    <link rel="stylesheet" href="/host.css" />
+  </head>
+  <body>
+    <button class="p-2" type="button">Host control</button>
+    <input aria-label="Host field" />
+    <h2>Host heading</h2>
+    <main id="app"></main>
+    <script type="module">
+      // Measure host styles before Vite loads the library's CSS.
+      document.querySelector("button").onclick = () => import("./consumer.tsx");
+    </script>
+  </body>
+</html>
