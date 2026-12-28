@@ -1,6 +1,8 @@
 import { Heading, Metric, Stack, Status, Text } from "@tact-ui/react";
 import { tokens } from "@tact-ui/tokens";
 import Link from "next/link";
+import { TailwindPreview } from "./TailwindPreview";
+import { bridgeCSS, nativeCSS, profileCode, variableClasses } from "./tailwind";
 import { Customizer } from "./Customizer";
 import { IconDirectory, TokenDirectory } from "./Directory";
 import { FirstComponent } from "./First";
@@ -149,10 +151,94 @@ struct ReadingAction: View {
 }`}</Code>
       <h2>Using Tailwind</h2>
       <p>
-        Tailwind v4 projects can opt into the shared theme. Review semantic aliases such as primary and
-        muted if your project already defines them.
+        Keep your existing Tailwind v4 setup. Import the component stylesheet once. See{" "}
+        <Link href="/docs/tailwind-css">Tailwind CSS</Link> for import order, local overrides and
+        optional token utilities.
       </p>
-      <Code language="css">{'@import "tailwindcss";\n@import "@tact-ui/tokens/theme.css";'}</Code>
+    </>,
+  ],
+  "Tailwind CSS": [
+    "Keep your Tailwind v4 utilities. Use them to arrange components, adjust one instance or follow a shared tact-ui theme.",
+    <>
+      <h2>Start with your app stylesheet</h2>
+      <p>
+        After <Link href="/docs/installation">installing tact-ui</Link>, add the second import to the
+        global CSS file your app already loads. If you imported the same component stylesheet in your
+        layout, remove that duplicate. The package includes its CSS variables and compiled styles.
+        Tailwind only needs to scan your own code.
+      </p>
+      <Code language="css" label="Copy standard imports">
+        {nativeCSS}
+      </Code>
+      <h2>Compare card styles</h2>
+      <p>
+        Pass utilities through <code>className</code> to change one Card. Switch from Round to Sharp. The default card and the token example follow the preset. The middle
+        card keeps Tailwind’s <code>rounded-lg</code>. Both custom cards use 24px of padding at the
+        default scale. Select a tab below to copy the corresponding card.
+      </p>
+      <TailwindPreview />
+      <p>
+        The Tokens example requires the optional import below. The other two work with the standard
+        imports. Preview settings apply only to these cards. Set <code>data-tact-theme</code> and{" "}
+        <code>data-tact-corners</code> on a parent to reproduce them in your app.
+      </p>
+      <h2>Use design tokens</h2>
+      <p>
+        For named utilities, use this complete import block in place of the first one. The last file maps
+        tact-ui variables to Tailwind v4 utilities.
+      </p>
+      <Code language="css" label="Copy token imports">
+        {bridgeCSS}
+      </Code>
+      <ul>
+        <li>
+          <code>rounded-tact-surface</code> follows the corner preset for cards.
+        </li>
+        <li>
+          <code>bg-tact-surface-subtle</code> follows the nearest light or dark theme.
+        </li>
+        <li>
+          <code>p-tact-6</code> uses the spacing scale. Compact density does not shrink a fixed spacing
+          token.
+        </li>
+      </ul>
+      <p>
+        The bridge also defines aliases such as <code>primary</code>, <code>muted</code> and{" "}
+        <code>ring</code>. If your app already defines them, keep the standard imports and reference
+        variables directly. This class list gives the same result as the Tokens card.
+      </p>
+      <Code label="Copy variable classes">{variableClasses}</Code>
+      <p>
+        For a brand color, set the primary background and foreground together in the{" "}
+        <Link href="/docs/theming#customizer">theme customizer</Link>. Check contrast at rest and on
+        hover. A background utility alone can leave the button’s sheen visible.
+      </p>
+      <h2>Compose a responsive form</h2>
+      <p>
+        The form stacks on phones. At the <code>sm</code> breakpoint the Save button sits beside the
+        field and takes only the width it needs. Connect the form to your own save handler.
+      </p>
+      <Code label="Copy responsive form">{profileCode}</Code>
+      <h2>When a utility has no effect</h2>
+      <ul>
+        <li>
+          Check which element receives <code>className</code>. On Card it styles the outer container. For
+          a title, put the utility on CardTitle.
+        </li>
+        <li>
+          Check the CSS layers. Tailwind utilities override tact-ui component defaults in the components
+          layer. Unlayered app rules and inline styles can take priority. Reordering class names in JSX
+          does not change the cascade.
+        </li>
+        <li>
+          Keep class names complete in your source so Tailwind can find them. Check the optional import
+          if only token utilities are missing.
+        </li>
+        <li>
+          The bridge does not configure <code>dark:</code>. For a section with its own appearance, use
+          semantic color utilities or match your app’s dark selector to the theme.
+        </li>
+      </ul>
     </>,
   ],
   "Design philosophy": [
@@ -372,6 +458,10 @@ struct ReadingAction: View {
       <p>
         Use light, dark or system for appearance and comfortable or compact for density. The showcase
         restores appearance and corners before paint. A consuming app owns its preference storage.
+      </p>
+      <p>
+        See <Link href="/docs/tailwind-css">Tailwind CSS</Link> to compare fixed utilities with styles
+        that follow the selected theme.
       </p>
       <h2>Product colors</h2>
       <p>

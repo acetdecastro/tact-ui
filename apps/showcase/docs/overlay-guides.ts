@@ -217,7 +217,7 @@ export const overlayGuides = {
       ["className", "string", "Extra class on the visible message row."],
     ],
     usage:
-      "Place the notice near the affected content. Let the application own changes and undo history. Leave time-sensitive decisions out of a Toast.",
+      "Place the notice near the affected content. Neutral, information and success use a plain surface. Warning and error add a tint and matching border. Describe the outcome in words so it is clear without color.",
     accessibility:
       "Tone and announcement priority are independent. Updates are polite by default, including errors. Move focus to a stable target if the focused action disappears.",
     states: "Log time, then undo the latest entry or dismiss the notice. Dismiss keeps the added time.",

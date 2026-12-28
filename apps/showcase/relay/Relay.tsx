@@ -265,7 +265,7 @@ function WorkspaceView({
           />
         )}
         {!workspace.projects.length ? (
-          <div className="relay-work">
+          <div className="relay-empty-projects">
             <h1 id="relay-heading" tabIndex={-1}>
               No projects yet
             </h1>

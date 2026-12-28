@@ -1,3 +1,11 @@
+import {
+  nativeCSS,
+  bridgeCSS,
+  cards,
+  cardCode,
+  profileCode,
+  variableClasses,
+} from "../../apps/showcase/docs/tailwind.ts";
 import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -321,6 +329,81 @@ async function checkPage(page, tailwind, tokens) {
   );
 }
 
+async function checkNotices(page) {
+  const notices = page.locator(".notice-samples .tact-notice");
+  await expect(notices).toHaveCount(10);
+  const results = await notices.evaluateAll((nodes) => {
+    // Composite the translucent Kubai fill over each actual notice before checking the mark.
+    const ctx = document.createElement("canvas").getContext("2d");
+    function luminance(...layers) {
+      ctx.clearRect(0, 0, 1, 1);
+      for (const color of layers) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+      }
+      const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (byte) => {
+        const c = byte / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+    }
+    const ratio = (a, b) => Math.max(a / b, b / a);
+    return nodes.map((node) => {
+      const style = getComputedStyle(node);
+      const bg = style.backgroundColor;
+      const surface = luminance(bg);
+      const icon = node.querySelector(".tact-status svg");
+      const [action, dismiss] = node.querySelectorAll("button");
+      return {
+        text: ratio(surface, luminance(style.color)),
+        action: ratio(surface, luminance(getComputedStyle(action).color)),
+        dismiss: ratio(surface, luminance(getComputedStyle(dismiss).color)),
+        mark:
+          icon &&
+          ratio(
+            luminance(bg, getComputedStyle(icon.querySelector("path")).fill),
+            luminance(getComputedStyle(icon.querySelector("[stroke]")).stroke),
+          ),
+      };
+    });
+  });
+  for (const [index, sample] of results.entries()) {
+    const notice = notices.nth(index);
+    const tone = await notice.getAttribute("data-tone");
+    const urgent = tone === "warning" || tone === "error";
+    const colors = await notice.evaluate(
+      (node, role) => {
+        const style = getComputedStyle(node);
+        const probe = document.createElement("span");
+        probe.style.color = `var(--tact-color-${role})`;
+        node.append(probe);
+        const background = getComputedStyle(probe).color;
+        probe.style.color = "var(--tact-color-border-subtle)";
+        const border = getComputedStyle(probe).color;
+        probe.remove();
+        return { background, subtle: style.borderTopColor === border };
+      },
+      urgent ? `${tone}-background` : "surface",
+    );
+    await expect(notice).toHaveCSS("background-color", colors.background);
+    await expect(notice).toHaveCSS("border-top-width", "1px");
+    await expect(notice).toHaveCSS("border-radius", "12px");
+    assert.equal(colors.subtle, !urgent);
+    assert(sample.text >= 4.5 && sample.action >= 4.5 && sample.dismiss >= 3, tone);
+    if (tone === "neutral") assert.equal(sample.mark, null);
+    else assert(sample.mark >= 3, `${tone} mark contrast: ${sample.mark}`);
+  }
+  await page.emulateMedia({ forcedColors: "active" });
+  const canvasText = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "CanvasText";
+    document.body.append(probe);
+    return getComputedStyle(probe).color;
+  });
+  for (const notice of await notices.all())
+    await expect(notice).toHaveCSS("border-top-color", canvasText);
+}
+
 async function checkBuild(tailwind, browser) {
   console.log(tailwind ? "Existing Tailwind host" : "Plain React host");
   const { build, preview } = await load("vite");
@@ -341,7 +424,92 @@ async function checkBuild(tailwind, browser) {
   try {
     await page.goto(server.resolvedUrls.local[0]);
     await checkPage(page, tailwind, tokens);
+    await checkNotices(page);
     assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+    await server.close();
+  }
+}
+
+// Build the copyable guide examples in isolation so the showcase cannot supply missing utilities.
+async function checkGuide(browser, bridge) {
+  const { build, preview } = await load("vite");
+  const postcss = (await load("@tailwindcss/postcss")).default;
+  const config = {
+    root,
+    configFile: false,
+    logLevel: "error",
+    css: { postcss: { plugins: [postcss({ base: root })] } },
+  };
+  const examples = bridge
+    ? cards
+    : [...cards.slice(0, 2), { name: "Variables", classes: variableClasses }];
+  writeFileSync(join(root, "host.css"), bridge ? bridgeCSS : nativeCSS);
+  writeFileSync(
+    join(root, "index.html"),
+    '<main></main><script type="module" src="/guide.tsx"></script>',
+  );
+  writeFileSync(join(root, "Profile.tsx"), profileCode);
+  for (const sample of examples) {
+    writeFileSync(join(root, `${sample.name}.tsx`), cardCode(sample.classes));
+  }
+  writeFileSync(
+    join(root, "guide.tsx"),
+    `import "./host.css";
+import { createRoot } from "react-dom/client";
+import { Profile } from "./Profile";
+${examples.map(({ name }) => `import { Digest as ${name} } from "./${name}";`).join("\n")}
+createRoot(document.querySelector("main")!).render(<>
+  ${examples.map(({ name }) => `<${name} />`).join("\n")}
+  <Profile />
+</>);`,
+  );
+  await build(config);
+  const server = await preview({ ...config, preview: { host: "127.0.0.1", port: 0 } });
+  const page = await browser.newPage();
+  try {
+    await page.goto(server.resolvedUrls.local[0]);
+    const samples = page.locator(".tact-card");
+    await expect(samples).toHaveCount(3);
+    await expect(samples.nth(0)).toHaveCSS("padding", "20px");
+    await expect(samples.nth(1)).toHaveCSS("padding", "24px");
+    await expect(samples.nth(2)).toHaveCSS("padding", "24px");
+    const backgrounds = new Set();
+    for (const [theme, corners, radius] of [
+      ["light", "round", "16px"],
+      ["dark", "sharp", "6px"],
+    ]) {
+      await page.locator("main").evaluate(
+        (node, [theme, corners]) => {
+          node.dataset.tactTheme = theme;
+          node.dataset.tactCorners = corners;
+        },
+        [theme, corners],
+      );
+      await expect(samples.nth(0)).toHaveCSS("border-radius", radius);
+      await expect(samples.nth(1)).toHaveCSS("border-radius", "8px");
+      await expect(samples.nth(2)).toHaveCSS("border-radius", radius);
+      const color = await samples.nth(2).evaluate((node) => {
+        const probe = document.createElement("span");
+        probe.style.backgroundColor = "var(--tact-color-surface-subtle)";
+        node.append(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return expected;
+      });
+      await expect(samples.nth(2)).toHaveCSS("background-color", color);
+      backgrounds.add(color);
+    }
+    assert.equal(backgrounds.size, 2);
+    for (const width of [320, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const columns = await page
+        .locator("form")
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns);
+      assert.equal(columns.split(" ").length, width === 320 ? 1 : 2);
+    }
+    console.log("Tailwind guide passed", bridge ? "with bridge" : "without bridge");
   } finally {
     await page.close();
     await server.close();
@@ -363,6 +531,8 @@ try {
   await checkBuild(false, browser);
   install(dep("tailwindcss"), dep("@tailwindcss/postcss"), dep("postcss"));
   await checkBuild(true, browser);
+  await checkGuide(browser, false);
+  await checkGuide(browser, true);
   console.log("Both packed-package consumers passed.");
 } finally {
   await browser?.close();

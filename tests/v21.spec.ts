@@ -24,6 +24,9 @@ for (const outcome of ["Warning", "Error", "Offline mode"]) {
       await choose(page, "Next action", outcome);
     }
     await page.keyboard.press("Escape");
+    await expect(
+      page.locator(".tact-notice").filter({ hasText: "Reset demo controls" }),
+    ).toHaveAttribute("data-tone", outcome === "Offline mode" ? "warning" : "information");
     await invoice(page);
     await page.keyboard.press("Escape");
     await expect(button(page, "Keep editing")).toBeFocused();

@@ -166,3 +166,47 @@ test("Ledger export animates only when enabled and motion is allowed", async ({ 
   await expect(action).toBeDisabled();
   await checkHover(false);
 });
+
+test("Tailwind guide scopes the live comparison and copies each card", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs/installation");
+  await page.locator("article").getByRole("link", { name: "Tailwind CSS" }).click();
+  await expect(page).toHaveURL(/\/docs\/tailwind-css$/);
+  const sample = page.locator(".tailwind-samples");
+  const cards = sample.locator(".tact-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toHaveCSS("padding", "20px");
+  await expect(cards.nth(1)).toHaveCSS("padding", "24px");
+  await expect(cards.nth(2)).toHaveCSS("padding", "24px");
+  const positions = () => cards.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().top));
+  expect(new Set(await positions()).size).toBe(1);
+  const root = page.locator("html");
+  const theme = await root.getAttribute("data-tact-theme");
+  const corners = await root.getAttribute("data-tact-corners");
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await page.getByRole("radio", { name: "Sharp" }).click();
+  await expect(sample).toHaveAttribute("data-tact-theme", "dark");
+  await expect(cards.nth(0)).toHaveCSS("border-radius", "6px");
+  await expect(cards.nth(1)).toHaveCSS("border-radius", "8px");
+  await expect(cards.nth(2)).toHaveCSS("border-radius", "6px");
+  expect(await root.getAttribute("data-tact-theme")).toBe(theme);
+  expect(await root.getAttribute("data-tact-corners")).toBe(corners);
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(new Set(await positions()).size).toBe(3);
+  const toggle = cards.first().getByRole("switch");
+  await toggle.press("Space");
+  await expect(toggle).not.toBeChecked();
+  await expect(cards.last().getByRole("switch")).toBeChecked();
+  const tabs = page.getByRole("tablist", { name: "Card source" });
+  for (const [index, name] of ["Default", "Native", "Tokens"].entries()) {
+    const tab = tabs.getByRole("tab", { name });
+    if (index) await tabs.getByRole("tab", { selected: true }).press("ArrowRight");
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const panel = page.getByRole("tabpanel", { name });
+    const source = await panel.locator("code").textContent();
+    expect(source).toContain(["<Card>", "rounded-lg p-6", "rounded-tact-surface"][index]);
+    await panel.getByRole("button", { name: `Copy ${name} card` }).press("Enter");
+    await expect(panel.getByRole("status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source);
+  }
+});

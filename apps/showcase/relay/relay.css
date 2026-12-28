@@ -228,6 +228,21 @@
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
+.relay-empty-projects {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tact-space-3);
+  padding-block-start: var(--tact-space-2);
+  text-align: center;
+}
+.relay-empty-projects p {
+  color: var(--tact-color-text-secondary);
+  text-wrap: balance;
+}
+.relay-empty-projects .tact-button {
+  margin-block-start: var(--tact-space-2);
+}
 .relay-meta,
 .relay-heading {
   display: flex;
@@ -255,6 +270,7 @@
   font-weight: var(--tact-weight-medium);
   letter-spacing: -0.04em;
 }
+.relay-main > [role="status"] > .tact-notice,
 .relay-warning {
   margin-bottom: var(--tact-space-4);
 }

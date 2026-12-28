@@ -113,6 +113,21 @@ function Consumer() {
           </CardFooter>
         </Card>
       </Stack>
+      <div className="notice-samples">
+        {(["neutral", "information", "success", "warning", "error"] as const).map((tone) => (
+          <Notice
+            key={tone}
+            tone={tone}
+            message={tone}
+            action={
+              <Button variant="ghost" size="sm">
+                Details
+              </Button>
+            }
+            onDismiss={() => {}}
+          />
+        ))}
+      </div>
     </section>
   ));
 }

@@ -63,6 +63,7 @@ export interface Destination {
 
 const aliases: Record<string, string> = {
   "Relay · Project management": "SaaS dashboard workspace tasks sign in register sidebar",
+  "Tailwind CSS": "tailwindcss v4 utilities className overrides layers theme bridge design tokens",
   Theming: "theme appearance branding accent color customizer",
   Iconography: "icons kubai",
   Avatar: "profile photo initials",

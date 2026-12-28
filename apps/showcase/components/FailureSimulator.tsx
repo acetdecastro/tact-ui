@@ -228,7 +228,7 @@ export function DemoIndicator({ product }: { product: Product }) {
   return (
     <>
       <Notice
-        tone="information"
+        tone={state.offline ? "warning" : "information"}
         message={message}
         action={
           <Button

@@ -558,10 +558,10 @@
 .tact-status[data-tone="success"] {
   --tact-dot: var(--tact-color-success);
 }
-.tact-status[data-tone="warning"] {
+:is(.tact-status, .tact-notice)[data-tone="warning"] {
   --tact-dot: var(--tact-color-warning);
 }
-.tact-status[data-tone="error"] {
+:is(.tact-status, .tact-notice)[data-tone="error"] {
   --tact-dot: var(--tact-color-error);
 }
 .tact-status[data-tone="information"] {

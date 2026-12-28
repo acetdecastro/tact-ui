@@ -12,6 +12,7 @@ import {
   downloadCode,
   toneCode,
 } from "../apps/showcase/docs/snippets.ts";
+import { cardCode, cards, profileCode } from "../apps/showcase/docs/tailwind.ts";
 import { exampleCode } from "../apps/showcase/docs/source.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -38,6 +39,8 @@ try {
     ["SaveBook", readFileSync("docs/SaveBook.tsx", "utf8")],
     ["Install", installCode],
     ["RootLayout", layoutCode],
+    ["TailwindProfile", profileCode],
+    ...cards.map(({ name, classes }) => [`Tailwind${name}`, cardCode(classes)]),
     ["CopyIcon", copyCode],
     ["SizedIcons", lockCode(32, 1.75)],
     ["AnimatedIcon", downloadCode(true)],

@@ -323,6 +323,9 @@
   font-size: 0.9375rem;
   letter-spacing: -0.01em;
 }
+.guide-links a + a {
+  margin-block-start: var(--tact-space-1);
+}
 .guide-links a:is([aria-current], :hover) {
   background: var(--soft);
   color: var(--ink);
@@ -424,6 +427,9 @@
 }
 .guide-preview-tools h2 {
   margin-inline-end: auto;
+}
+.guide-article > .tact-inline + .guide-code {
+  margin-block-start: var(--tact-space-4);
 }
 .guide-code {
   position: relative;
@@ -929,4 +935,28 @@
 }
 .theme-sample .tact-button {
   transition-property: transform, opacity;
+}
+
+.tailwind-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--tact-space-4);
+  align-items: start;
+  background: var(--tact-color-canvas);
+  color: var(--tact-color-text-primary);
+  border: var(--tact-border-width) solid var(--tact-color-border-subtle);
+  border-radius: var(--tact-radius-overlay);
+  padding: var(--tact-space-4);
+  margin-block-end: var(--tact-space-4);
+}
+.tailwind-samples fieldset {
+  min-width: 0;
+}
+.tailwind-samples legend {
+  margin-block-end: var(--tact-space-2);
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-secondary);
+}
+.tailwind-samples + .tact-tabs .tact-tab-panel {
+  padding-block-start: var(--tact-space-4);
 }

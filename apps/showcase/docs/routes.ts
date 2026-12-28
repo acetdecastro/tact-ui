@@ -10,7 +10,7 @@ export const sections = {
     "Motion",
     "Iconography",
   ],
-  Guides: ["Layout patterns", "Theming", "Accessibility"],
+  Guides: ["Layout patterns", "Theming", "Tailwind CSS", "Accessibility"],
 };
 export const groups = {
   Navigation: ["Sidebar", "NavigationGroup", "Breadcrumbs", "CommandPalette"],

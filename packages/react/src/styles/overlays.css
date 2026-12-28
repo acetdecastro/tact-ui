@@ -165,7 +165,6 @@
   font-weight: var(--tact-weight-regular);
   color: var(--tact-color-text-primary);
   overflow-wrap: anywhere;
-  border-radius: var(--tact-radius-surface);
 }
 .tact-notice,
 .tact-notice-actions {
@@ -175,9 +174,26 @@
   gap: var(--tact-space-2);
 }
 .tact-notice {
+  border-radius: var(--tact-radius-control);
+  font-size: var(--tact-type-label);
+  border: var(--tact-border-width) solid var(--tact-color-border-subtle);
   padding: var(--tact-space-2) var(--tact-space-3) var(--tact-space-2) var(--tact-space-4);
   min-height: var(--tact-control-height);
-  background: var(--tact-color-surface-subtle);
+  background: var(--tact-color-surface);
+}
+.tact-notice[data-tone="warning"] {
+  background: var(--tact-color-warning-background);
+}
+.tact-notice[data-tone="error"] {
+  background: var(--tact-color-error-background);
+}
+.tact-notice:is([data-tone="warning"], [data-tone="error"]) {
+  border-color: color-mix(in srgb, var(--tact-dot) 30%, var(--tact-color-border-subtle));
+}
+@media (forced-colors: active) {
+  .tact-notice[data-tone] {
+    border-color: CanvasText;
+  }
 }
 .tact-feedback-message {
   display: flex;
@@ -216,6 +232,7 @@
   pointer-events: none;
 }
 .tact-toast {
+  border-radius: var(--tact-radius-surface);
   --gap: var(--tact-space-2);
   --lift: calc(var(--toast-index) * var(--gap));
   --scale: max(0, 1 - var(--toast-index) * 0.05);

@@ -129,6 +129,8 @@ The [theme customizer](http://localhost:3000/docs/theming#customizer) exports bo
 }
 ```
 
+See the [Tailwind CSS guide](http://localhost:3000/docs/tailwind-css) in the local showcase for responsive layouts, component overrides and an interactive comparison of native and token utilities.
+
 A Tailwind v4 host may add `@import "@tact-ui/tokens/theme.css";` after its Tailwind import to opt into semantic utility aliases. The alias layer includes shadcn names such as primary, muted and foreground. Skip that optional layer if the host already defines them.
 
 ### Scrollable regions
