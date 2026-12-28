@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openPreview } from "./preview";
 
 // Keep a real page gutter when measuring the drawer against the viewport edge.
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
@@ -8,7 +9,7 @@ test("popover keeps filters in scope and lets the next control respond on first 
 }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/components/popover");
+  await openPreview(page, "popover");
   const preview = page.locator(".guide-preview");
   const trigger = preview.getByRole("button", { name: "Filters" });
   const compact = page.getByRole("button", { name: "Compact", exact: true });
@@ -36,7 +37,7 @@ test("popover keeps filters in scope and lets the next control respond on first 
 test("dialog footer cancels changes, submits the associated form and returns focus", async ({
   page,
 }) => {
-  await page.goto("/components/dialog");
+  await openPreview(page, "dialog");
   const trigger = page.getByRole("button", { name: "Rename" });
   await trigger.click();
   const panel = page.getByRole("dialog", { name: "Rename list" });
@@ -57,7 +58,7 @@ test("dialog footer cancels changes, submits the associated form and returns foc
 });
 
 test("alert requires a decision and Escape never resets the goal", async ({ page }) => {
-  await page.goto("/components/alert-dialog");
+  await openPreview(page, "alert-dialog");
   const trigger = page.getByRole("button", { name: "Reset daily goal", exact: true });
   await trigger.click();
   const alert = page.getByRole("alertdialog", { name: "Reset reading goal?" });
@@ -78,7 +79,7 @@ test("alert requires a decision and Escape never resets the goal", async ({ page
 test("a compact drawer is flush with the window and reachable without a swipe", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.goto("/components/drawer");
+  await openPreview(page, "drawer");
   await page.getByRole("button", { name: "Compact", exact: true }).click();
   const opener = page.getByRole("button", { name: "Open library" });
   await opener.click();
@@ -100,7 +101,7 @@ test("a compact drawer is flush with the window and reachable without a swipe", 
 });
 
 test("menu exposes a named group, native link and reversible keyboard command", async ({ page }) => {
-  await page.goto("/components/menu");
+  await openPreview(page, "menu");
   const trigger = page.getByRole("button", { name: "Book actions" });
   await trigger.press("Enter");
   const menu = page.getByRole("menu");
@@ -124,7 +125,7 @@ test("menu exposes a named group, native link and reversible keyboard command", 
 });
 
 test("neighboring tooltips share a provider and follow keyboard focus", async ({ page }) => {
-  await page.goto("/components/tooltip");
+  await openPreview(page, "tooltip");
   const first = page.getByRole("button", { name: "Add 5 minutes" });
   const second = page.getByRole("button", { name: "Reset minutes" });
   const reset = page.getByRole("button", { name: "Reset example" });
@@ -150,7 +151,7 @@ test("neighboring tooltips share a provider and follow keyboard focus", async ({
 
 test("notice keeps Undo and dismiss together on a phone and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/components/notice");
+  await openPreview(page, "notice");
   const log = page.getByRole("button", { name: "Log 5 min" });
   await log.click();
   const status = page.getByRole("status").filter({ hasText: "5 min logged" });
@@ -169,7 +170,7 @@ test("notice keeps Undo and dismiss together on a phone and restores focus", asy
 });
 
 test("notification is polite, dismissible and never steals focus on arrival", async ({ page }) => {
-  await page.goto("/components/toast");
+  await openPreview(page, "toast");
   const show = page.getByRole("button", { name: "Preview notification" });
   const region = page.getByRole("region", { name: "Notifications" });
   await show.click();
@@ -202,7 +203,7 @@ test("toasts overlap at rest and stay open across gaps, keyboard focus and dismi
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 780 });
-  await page.goto("/components/toast");
+  await openPreview(page, "toast");
   const preview = page.getByRole("button", { name: "Preview stack" });
   const region = page.getByRole("region", { name: "Notifications" });
   const messages = region.getByRole("dialog");

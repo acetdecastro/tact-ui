@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { openPreview } from "./preview";
 
 test("free entry keeps new text and accepts matching suggestions from the keyboard", async ({
   page,
 }) => {
-  await page.goto("/components/autocomplete");
+  await openPreview(page, "autocomplete");
   const input = page.getByRole("combobox", { name: "Book title" });
   await input.fill("The");
   await expect(page.getByRole("option")).toHaveCount(2);
@@ -16,7 +17,7 @@ test("free entry keeps new text and accepts matching suggestions from the keyboa
 });
 
 test("Combobox uses one focus ring and aligns group headings with options", async ({ page }) => {
-  await page.goto("/components/combobox");
+  await openPreview(page, "combobox");
   const input = page.getByRole("combobox", { name: "Customer" });
   await input.click();
   await expect(input).toBeFocused();
@@ -36,7 +37,7 @@ test("Combobox uses one focus ring and aligns group headings with options", asyn
 });
 
 test("a searchable selection keeps the last choice after an unmatched query", async ({ page }) => {
-  await page.goto("/components/combobox");
+  await openPreview(page, "combobox");
   const input = page.getByRole("combobox", { name: "Customer" });
   await page.getByRole("button", { name: "Show options" }).click();
   await expect(page.getByRole("option")).toHaveCount(5);
@@ -52,7 +53,7 @@ test("a searchable selection keeps the last choice after an unmatched query", as
 test("Combobox filters labels, describes duplicate choices and disables archived items", async ({
   page,
 }) => {
-  await page.goto("/components/combobox");
+  await openPreview(page, "combobox");
   const input = page.getByRole("combobox", { name: "Customer" });
   await input.fill("c-24");
   await expect(page.getByText("No matches. Try another search.", { exact: true })).toBeVisible();
@@ -78,7 +79,7 @@ test("Combobox filters labels, describes duplicate choices and disables archived
 });
 
 test("grouped options have distinct labels and descriptions", async ({ page }) => {
-  await page.goto("/components/select");
+  await openPreview(page, "select");
   const trigger = page.getByRole("combobox", { name: "Daily goal" });
   await trigger.click();
   const group = page.getByRole("group", { name: "Every day" });
@@ -91,7 +92,7 @@ test("grouped options have distinct labels and descriptions", async ({ page }) =
 });
 
 test("a decorated search clears without submitting or losing focus", async ({ page }) => {
-  await page.goto("/components/text-input");
+  await openPreview(page, "text-input");
   const input = page.getByRole("searchbox", { name: "Search books" });
   const clear = page.getByRole("button", { name: "Clear book search" });
   await expect(clear).toBeHidden();
@@ -106,7 +107,7 @@ test("a decorated search clears without submitting or losing focus", async ({ pa
 
 test("tabs activate the next panel on focus and respect reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/components/tabs");
+  await openPreview(page, "tabs");
   await page.getByRole("tab", { name: "Reading", exact: true }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Up next", selected: true })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Up next" })).toHaveText(/Just Kids/);
@@ -119,7 +120,7 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
   }) => {
     const page = await browser.newPage({ timezoneId, viewport: { width: 320, height: 720 } });
     try {
-      await page.goto("/components/date-field");
+      await openPreview(page, "date-field");
       const field = page.getByLabel("Due date");
       const trigger = page.locator(".guide-preview").getByRole("button", { name: "Choose date" });
       const picker = page.getByRole("dialog", { name: "Choose date" });

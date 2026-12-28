@@ -123,6 +123,11 @@ function stateExamples(name: string) {
   return null;
 }
 
+// The server-rendered controls are visible before the lazy example hydrates.
+function markReady(node: HTMLDivElement | null) {
+  if (node) node.dataset.ready = "true";
+}
+
 export function Preview({ name, heading }: { name: string; heading?: ReactNode }) {
   const [theme, setTheme] = useState(themes[0]);
   const [compact, setCompact] = useState(false);
@@ -167,7 +172,7 @@ export function Preview({ name, heading }: { name: string; heading?: ReactNode }
           </IconButton>
         </div>
       </div>
-      <div className="guide-preview" {...scope}>
+      <div ref={markReady} className="guide-preview" {...scope}>
         <Example key={name + key} />
       </div>
       {states && !heading && (
