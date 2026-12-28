@@ -27,13 +27,10 @@ export function useCopy(text: string) {
   return { copy, copied: success === true, failed: success === false };
 }
 
-export function Code({ children, label = "Copy code" }: { children: string; label?: string }) {
-  const { copy, copied, failed } = useCopy(children);
+export function CopyCode({ text, label = "Copy code" }: { text: string; label?: string }) {
+  const { copy, copied, failed } = useCopy(text);
   return (
-    <div className="guide-code">
-      <pre>
-        <code>{children}</code>
-      </pre>
+    <>
       <IconButton
         size="sm"
         aria-label={label}
@@ -45,6 +42,6 @@ export function Code({ children, label = "Copy code" }: { children: string; labe
       <span role="status">
         {copied ? "Copied" : failed ? "Select the code and copy it manually." : ""}
       </span>
-    </div>
+    </>
   );
 }

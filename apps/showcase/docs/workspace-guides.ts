@@ -22,7 +22,7 @@ export const workspaceGuides: Record<string, Guide> = {
       "Keep widths and order per table. Switching the table to block display restores source order for stacked rows.",
     accessibility:
       "Use the left and right arrow keys on a resize handle. Provide buttons for reordering.",
-    states: "Resize the title column, swap columns or pin the title.",
+    states: "Resize the first column, swap columns, pin the title or toggle Compact to compare row heights.",
   },
   AvatarGroup: {
     group: "Information",

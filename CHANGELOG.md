@@ -1,5 +1,12 @@
 # tact-ui changes
 
+## 2.3.0
+
+- Avatar groups overlap through the overflow button. Compact secondary controls use smaller corners. Resize handles appear on header hover or keyboard focus and stop before the last visible column.
+- Component CSS uses the components layer. Tailwind utilities can adjust spacing directly. Relay and Ledger refine completion marks, sidebar controls and payment trends.
+- Guides render on the server and load individual examples. DataTable reuses its layout and animated icons share a motion preference listener. Folio separates reading, history and settings.
+- Local packages include the MIT license. React includes an offline catalog and calendar, charts and data-table entry points. The installer detects the app’s package manager.
+
 ## 2.2.0
 
 - DataTable adds keyboard and pointer resizing, column ordering, a pinned column and compact rows. Ledger and Relay remember each layout in the current tab.

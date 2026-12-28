@@ -43,7 +43,7 @@
   margin-left: auto;
   height: 100%;
   max-height: 100%;
-  border-radius: var(--tact-radius-xl) 0 0 var(--tact-radius-xl);
+  border-radius: var(--tact-radius-overlay) 0 0 var(--tact-radius-overlay);
   overscroll-behavior: contain;
   padding-top: max(var(--tact-space-6), env(safe-area-inset-top));
   padding-bottom: max(var(--tact-space-6), env(safe-area-inset-bottom));
@@ -55,7 +55,7 @@
   --tact-drawer-exit: -100%;
   margin-right: auto;
   margin-left: 0;
-  border-radius: 0 var(--tact-radius-xl) var(--tact-radius-xl) 0;
+  border-radius: 0 var(--tact-radius-overlay) var(--tact-radius-overlay) 0;
 }
 .tact-drawer-content {
   min-height: 100%;
@@ -106,7 +106,7 @@
   width: 22rem;
   min-width: 0;
   padding: var(--tact-space-4);
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
   overscroll-behavior: contain;
   transform-origin: var(--transform-origin);
   transition: scale var(--tact-duration-selection) var(--tact-ease-standard);
@@ -165,7 +165,7 @@
   font-weight: var(--tact-weight-regular);
   color: var(--tact-color-text-primary);
   overflow-wrap: anywhere;
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
 }
 .tact-notice,
 .tact-notice-actions {
@@ -212,7 +212,7 @@
   bottom: max(var(--tact-space-4), env(safe-area-inset-bottom));
   width: min(22rem, calc(100% - var(--tact-space-8) - var(--gutter)));
   height: var(--toast-frontmost-height, 0px);
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
   pointer-events: none;
 }
 .tact-toast {

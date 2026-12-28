@@ -50,9 +50,9 @@
 }
 .tact-avatars .tact-avatar {
   background: color-mix(in srgb, var(--tact-color-text-primary) 9%, var(--tact-color-canvas));
-  border: 2px solid var(--tact-color-canvas);
+  border: 2px solid var(--tact-avatar-ring, var(--tact-color-surface));
 }
-.tact-avatars .tact-avatar + .tact-avatar {
+.tact-avatars .tact-avatar ~ .tact-avatar {
   margin-inline-start: calc(-1 * var(--tact-space-2));
 }
 .tact-avatars button.tact-avatar {

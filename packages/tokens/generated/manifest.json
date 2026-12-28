@@ -377,11 +377,197 @@
     "light": 32,
     "dark": 32
   },
+  "radius.xs": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 4,
+    "dark": 4
+  },
+  "radius.detail": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 4,
+    "dark": 4
+  },
+  "radius.item": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 8,
+    "dark": 8
+  },
+  "radius.control": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 12,
+    "dark": 12
+  },
+  "radius.surface": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 16,
+    "dark": 16
+  },
+  "radius.overlay": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 24,
+    "dark": 24
+  },
+  "radius.display": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 32,
+    "dark": 32
+  },
   "radius.full": {
     "type": "dimension",
     "unit": "logical",
     "light": 9999,
     "dark": 9999
+  },
+  "corners.sharp.detail": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 1,
+    "dark": 1
+  },
+  "corners.sharp.item": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 2,
+    "dark": 2
+  },
+  "corners.sharp.control": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 4,
+    "dark": 4
+  },
+  "corners.sharp.surface": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 6,
+    "dark": 6
+  },
+  "corners.sharp.overlay": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 8,
+    "dark": 8
+  },
+  "corners.sharp.display": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 12,
+    "dark": 12
+  },
+  "corners.crisp.detail": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 2,
+    "dark": 2
+  },
+  "corners.crisp.item": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 4,
+    "dark": 4
+  },
+  "corners.crisp.control": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 6,
+    "dark": 6
+  },
+  "corners.crisp.surface": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 8,
+    "dark": 8
+  },
+  "corners.crisp.overlay": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 12,
+    "dark": 12
+  },
+  "corners.crisp.display": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 16,
+    "dark": 16
+  },
+  "corners.round.detail": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 4,
+    "dark": 4
+  },
+  "corners.round.item": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 8,
+    "dark": 8
+  },
+  "corners.round.control": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 12,
+    "dark": 12
+  },
+  "corners.round.surface": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 16,
+    "dark": 16
+  },
+  "corners.round.overlay": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 24,
+    "dark": 24
+  },
+  "corners.round.display": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 32,
+    "dark": 32
+  },
+  "corners.soft.detail": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 6,
+    "dark": 6
+  },
+  "corners.soft.item": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 12,
+    "dark": 12
+  },
+  "corners.soft.control": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 16,
+    "dark": 16
+  },
+  "corners.soft.surface": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 20,
+    "dark": 20
+  },
+  "corners.soft.overlay": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 28,
+    "dark": 28
+  },
+  "corners.soft.display": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 36,
+    "dark": 36
   },
   "border.width": {
     "type": "dimension",

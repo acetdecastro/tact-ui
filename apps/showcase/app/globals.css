@@ -37,9 +37,12 @@ summary,
 select {
   cursor: pointer;
 }
-:focus-visible {
-  outline: 2px solid var(--tact-color-focus);
-  outline-offset: 3px;
+/* Compound fields draw their focus ring on the wrapper. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--tact-color-focus);
+    outline-offset: 3px;
+  }
 }
 ::selection {
   background: var(--tact-color-text-primary);
@@ -52,7 +55,7 @@ select {
   left: var(--tact-space-3);
   padding: 0.6rem 1rem;
   background: var(--tact-color-surface-raised);
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
 }
 .skip-main:not(:focus) {
   clip-path: inset(100%);
@@ -61,6 +64,16 @@ select {
   html {
     scroll-behavior: auto;
   }
+}
+.appearance {
+  min-width: 0;
+}
+.corners .tact-segments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.corners .tact-segments .tact-segment {
+  padding-inline: var(--tact-space-1);
 }
 .appearance legend {
   font-size: var(--tact-type-label);

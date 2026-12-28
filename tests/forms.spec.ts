@@ -15,6 +15,26 @@ test("free entry keeps new text and accepts matching suggestions from the keyboa
   await expect(input).toHaveValue("A new title");
 });
 
+test("Combobox uses one focus ring and aligns group headings with options", async ({ page }) => {
+  await page.goto("/components/combobox");
+  const input = page.getByRole("combobox", { name: "Customer" });
+  await input.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".guide-preview .tact-input-wrap")).toHaveCSS("outline-style", "solid");
+  await expect(input).toHaveCSS("padding-inline-start", "16px");
+  await expect(page.getByRole("option")).toHaveCount(5);
+  const offsets = await page.locator(".tact-suggestions").evaluate((popup) => {
+    const left = popup.getBoundingClientRect().left;
+    return Array.from(popup.querySelectorAll(".tact-option-heading, [role=option]"), (row) =>
+      row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft) - left,
+    );
+  });
+  expect(offsets).toHaveLength(7);
+  expect(offsets[0]).toBeGreaterThanOrEqual(16);
+  expect(new Set(offsets).size).toBe(1);
+});
+
 test("a searchable selection keeps the last choice after an unmatched query", async ({ page }) => {
   await page.goto("/components/combobox");
   const input = page.getByRole("combobox", { name: "Customer" });

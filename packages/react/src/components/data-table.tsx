@@ -6,6 +6,7 @@ import {
   isValidElement,
   useContext,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -25,12 +26,16 @@ export interface DataTableProps extends ComponentProps<typeof Table> {
   /** Signed change in percentage points of table width. */
   onColumnResize?: (column: string, delta: number) => void;
 }
-type Layout = Pick<DataTableProps, "columns" | "order" | "pinned" | "resizable" | "onColumnResize">;
+type Layout = Pick<DataTableProps, "pinned" | "resizable" | "onColumnResize"> & {
+  columnIndex: ReadonlyMap<string, number>;
+  sequence: string[];
+};
+const sourceOrder: readonly string[] = [];
 const Context = createContext<Layout | null>(null);
 
 export function DataTable({
   columns,
-  order = [],
+  order = sourceOrder,
   pinned,
   density = "regular",
   resizable,
@@ -44,17 +49,31 @@ export function DataTable({
     const box = viewport.current;
     const table = box?.querySelector("table");
     if (!box || !table) return;
-    const sync = () => setStacked(getComputedStyle(table).display !== "table");
+    let previous = false;
+    const sync = () => {
+      const next = getComputedStyle(table).display !== "table";
+      if (next === previous) return;
+      previous = next;
+      setStacked(next);
+    };
     sync();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(sync);
-    observer.observe(box);
     observer.observe(table);
     return () => observer.disconnect();
   }, []);
-  const pin = !stacked && pinned && columns.includes(pinned) ? pinned : undefined;
-  const sequence = [...new Set([...(pin ? [pin] : []), ...order, ...columns])].filter((name) =>
-    columns.includes(name),
+  const columnIndex = useMemo(() => new Map(columns.map((name, index) => [name, index])), [columns]);
+  const pin = !stacked && pinned && columnIndex.has(pinned) ? pinned : undefined;
+  const sequence = useMemo(
+    () =>
+      [...new Set([...(pin ? [pin] : []), ...order, ...columns])].filter((name) =>
+        columnIndex.has(name),
+      ),
+    [pin, order, columns, columnIndex],
+  );
+  const layout = useMemo(
+    () => (stacked ? null : { columnIndex, sequence, pinned: pin, resizable, onColumnResize }),
+    [stacked, columnIndex, sequence, pin, resizable, onColumnResize],
   );
   return (
     <TableContainer
@@ -62,9 +81,7 @@ export function DataTable({
       aria-label={`${props["aria-label"]} columns`}
       className={pin ? "tact-data-pinned" : "tact-data-fit"}
     >
-      <Context.Provider
-        value={stacked ? null : { columns, order: sequence, pinned: pin, resizable, onColumnResize }}
-      >
+      <Context.Provider value={layout}>
         <Table {...props} data-density={stacked ? undefined : density} />
       </Context.Provider>
     </TableContainer>
@@ -114,24 +131,35 @@ function Grip({ name, resize }: { name: string; resize: NonNullable<Layout["onCo
 export function DataTableRow({ children, ...props }: ComponentProps<typeof TableRow>) {
   const layout = useContext(Context);
   const cells = Children.toArray(children);
-  if (!layout || cells.length !== layout.columns.length)
+  if (!layout || cells.length !== layout.columnIndex.size)
     return <TableRow {...props}>{children}</TableRow>;
-  const { columns, order, pinned, resizable, onColumnResize } = layout;
+  const { columnIndex, sequence, pinned, resizable, onColumnResize } = layout;
+  const ordered = sequence.map((name) => cells[columnIndex.get(name) ?? -1]);
+  let last = ordered.length - 1;
+  while (last >= 0) {
+    const cell = ordered[last];
+    if (isValidElement<{ hidden?: boolean }>(cell) && !cell.props.hidden) break;
+    last--;
+  }
   return (
     <TableRow {...props}>
-      {(order ?? columns).map((name) => {
-        const cell = cells[columns.indexOf(name)];
+      {ordered.map((cell, index) => {
+        const name = sequence[index];
         if (!isValidElement<Record<string, unknown>>(cell)) return cell;
         const attributes: Record<string, ReactNode> = {
           "data-column": name,
           "data-pinned": name === pinned || undefined,
         };
         if (
-          (cell.type === TableHead || cell.type === TableSortHead) &&
+          index < last &&
+          !cell.props.hidden &&
           onColumnResize &&
           (!resizable || resizable.includes(name))
         ) {
-          attributes.resizeHandle = <Grip name={name} resize={onColumnResize} />;
+          attributes["data-resizable"] = true;
+          if (cell.type === TableHead || cell.type === TableSortHead) {
+            attributes.resizeHandle = <Grip name={name} resize={onColumnResize} />;
+          }
         }
         return cloneElement(cell, attributes);
       })}

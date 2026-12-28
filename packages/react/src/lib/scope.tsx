@@ -9,7 +9,7 @@ export function usePortalScope() {
     <span
       hidden
       ref={(node) => {
-        const scope = node?.closest<HTMLElement>("[data-tact-theme],[data-tact-density]");
+        const scope = node?.closest<HTMLElement>("[data-tact-theme],[data-tact-density],[data-tact-corners]");
         container.current = scope && scope !== node?.ownerDocument.documentElement ? scope : null;
       }}
     />

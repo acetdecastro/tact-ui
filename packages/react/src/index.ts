@@ -1,6 +1,8 @@
 export * from "./components/button.js";
 export * from "./components/input.js";
-export * from "./components/dialog.js";
+export { Dialog, DialogClose, type DialogProps, type DialogCloseProps } from "./components/dialog.js";
+export * from "./components/alert-dialog.js";
+export * from "./components/drawer.js";
 export * from "./icons.js";
 export * from "./components/layout.js";
 export * from "./components/card.js";
@@ -23,5 +25,7 @@ export * from "./components/date-field.js";
 export * from "./components/action-bar.js";
 export * from "./components/navigation.js";
 export * from "./components/advanced-forms.js";
-export * from "./components/charts.js";
+export * from "./charts.js";
+export * from "./components/form-layout.js";
+export * from "./components/navigation-layout.js";
 export * from "./components/data-table.js";

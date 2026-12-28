@@ -12,6 +12,18 @@ import Testing
 import SwiftUI
 @testable import TactUI
 
+@Test func cornerPresets() {
+    var values = EnvironmentValues()
+    #expect(values.tactCorners == .round)
+    #expect(values.tactCorners.control == TactTokens.radiusMd)
+    #expect(values.tactCorners.surface == TactTokens.radiusLg)
+    for preset in TactTokens.Corners.allCases {
+        values.tactCorners = preset
+        #expect(values.tactCorners.control < values.tactCorners.surface)
+        #expect(values.tactCorners.surface < values.tactCorners.overlay)
+    }
+}
+
 @Test func kubaiPathsFitViewBox() {
     let viewBox = CGRect(x: 0, y: 0, width: 24, height: 24)
     for name in TactIcon.Name.allCases {

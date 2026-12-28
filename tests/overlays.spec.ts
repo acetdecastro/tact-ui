@@ -183,7 +183,9 @@ test("notification is polite, dismissible and never steals focus on arrival", as
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
   await notification.getByRole("button", { name: "Details" }).click();
   await expect(notification).toBeHidden();
-  await expect(page.getByText("Synced 3 books and 12 reading sessions.", { exact: true })).toBeVisible();
+  const details = page.locator(".guide-preview output");
+  await expect(details).toBeVisible();
+  await expect(details).toHaveText("Synced 3 books and 12 reading sessions.");
   await show.click();
   await page.getByRole("button", { name: "Preview failed sync" }).click();
   const failed = region.getByRole("dialog");

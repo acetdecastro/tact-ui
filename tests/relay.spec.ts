@@ -151,6 +151,7 @@ test("Relay refreshes a task's five-second toast and preserves Undo after expiry
   const toast = page.getByRole("region", { name: "Notifications" }).getByRole("dialog");
   await complete.press("Space");
   await expect(toast).toContainText("Task completed.");
+  await expect(toast.locator(".tact-toast-countdown")).toHaveCount(0);
   await page.clock.fastForward(3000);
   await complete.press("Space");
   await expect(toast).toHaveCount(1);

@@ -153,6 +153,13 @@ test("the contributor roster opens by keyboard and timeline updates without navi
 }) => {
   await page.goto("/components/avatar-group");
   const more = btn(page, "+2 · Show all 4 members");
+  await expect(more).toBeVisible();
+  const overlaps = await page.locator(".guide-preview .tact-avatar").evaluateAll((avatars) => {
+    const boxes = avatars.map((el) => el.getBoundingClientRect());
+    return boxes.slice(1).map((box, i) => boxes[i].right - box.left);
+  });
+  expect(overlaps[0]).toBeGreaterThan(0);
+  expect(overlaps).toEqual([overlaps[0], overlaps[0]]);
   await more.press("Enter");
   await expect(page.getByRole("dialog", { name: "Contributors" }).getByRole("listitem")).toHaveCount(4);
   await page.keyboard.press("Escape");
@@ -193,8 +200,15 @@ test("Ledger columns resize by keyboard and pointer, reorder and pin only on des
   const grip = btn(page, "Adjust Customer width");
   const cell = table.locator('th[data-column="Customer"]');
   const width = () => cell.evaluate((el) => el.getBoundingClientRect().width);
+  const opacity = () => grip.evaluate((el) => getComputedStyle(el, "::after").opacity);
+  await page.mouse.move(1, 1);
+  await expect.poll(opacity).toBe("0");
+  await cell.hover();
+  await expect.poll(opacity).toBe("1");
+  await page.mouse.move(1, 1);
   const before = await width();
   await grip.press("ArrowRight");
+  await expect.poll(opacity).toBe("1");
   await expect.poll(width).toBeGreaterThan(before);
   const current = await width();
   const box = await grip.boundingBox();
@@ -220,3 +234,68 @@ test("Ledger columns resize by keyboard and pointer, reorder and pin only on des
   await expect(table.locator("td").first()).toContainText("INV-");
   await expect(page.locator("body").evaluate((el) => el.scrollWidth)).resolves.toBeLessThanOrEqual(320);
 });
+
+for (const route of ["invoices", "relay?view=tasks"]) {
+  test(`Compact rows changes actual row height and survives reload in ${route}`, async ({ page }) => {
+    await page.goto(`/examples/${route}`);
+    if (route.startsWith("relay")) await btn(page, "Sign in").click();
+    const table = page.locator("table[data-density]:visible").first();
+    const row = table.locator("tbody tr").first();
+    await expect(row).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const height = () => row.evaluate((el) => el.getBoundingClientRect().height);
+    const regular = await height();
+    const compact = page.getByRole("checkbox", { name: "Compact rows" });
+    await btn(page, "Columns").click();
+    await compact.check();
+    await expect.poll(height).toBeLessThan(regular);
+    await page.reload();
+    await expect(table).toHaveAttribute("data-density", "compact");
+    await expect.poll(height).toBeLessThan(regular);
+    await btn(page, "Columns").click();
+    await compact.uncheck();
+    await expect.poll(height).toBe(regular);
+  });
+}
+
+test("Ledger keeps the Amount sort control clear of its resize target", async ({ page }) => {
+  await page.goto("/examples/invoices");
+  const amount = page.locator('th[data-column="Amount"]');
+  const grip = btn(page, "Adjust Amount width");
+  const gap = () =>
+    amount.evaluate((th) => {
+      const sort = th.querySelector(".tact-table-sort");
+      const handle = th.querySelector(".tact-grip");
+      if (!sort || !handle) throw Error("Missing Amount controls");
+      return handle.getBoundingClientRect().left - sort.getBoundingClientRect().right;
+    });
+  await expect.poll(gap).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 930, height: 900 });
+  for (let step = 0; step < 5; step++) await grip.press("ArrowLeft");
+  await expect.poll(gap).toBeGreaterThan(0);
+  await amount.locator(".tact-table-sort").click();
+  await expect(amount).toHaveAttribute("aria-sort", /ascending|descending/);
+});
+
+for (const name of ["table", "data-table"]) {
+  test(`Compact toggles row spacing in the ${name} guide`, async ({ page }) => {
+    await page.goto(`/components/${name}`);
+    const row = page.locator(".guide-preview tbody tr").first();
+    await expect(row).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const height = () => row.evaluate((el) => el.getBoundingClientRect().height);
+    const regular = await height();
+    await btn(page, "Compact").click();
+    await expect.poll(height).toBeLessThan(regular);
+    await btn(page, "Compact").click();
+    await expect.poll(height).toBe(regular);
+    if (name === "data-table") {
+      await btn(page, "Swap columns").click();
+      const handle = btn(page, "Adjust Minutes width");
+      const left = () => handle.evaluate((el) => el.getBoundingClientRect().left);
+      const before = await left();
+      await handle.press("ArrowRight");
+      await expect.poll(left).toBeGreaterThan(before);
+    }
+  });
+}

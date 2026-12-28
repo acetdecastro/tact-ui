@@ -9,6 +9,10 @@ import {
 } from "../apps/showcase/folio/reading";
 import {
   Table,
+  DataTable,
+  DataTableRow,
+  TableHeader,
+  DownloadIcon,
   AvatarGroup,
   Timeline,
   Skeleton,
@@ -184,4 +188,45 @@ test("Folio reconciles changes without resurrecting removed sessions", () => {
   const newer = [{ ...before[0], author: "Updated" }, before[1]];
   const result = mergeSessions(before, [before[0], before[2]], newer);
   expect(result).toEqual([newer[0]]);
+});
+
+test("only interior visible columns get grips after reordering", () => {
+  render(
+    <DataTable
+      aria-label="Scores"
+      columns={["Name", "Score", "Rank"]}
+      order={["Score", "Name", "Rank"]}
+      onColumnResize={() => {}}
+    >
+      <TableHeader>
+        <DataTableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Score</TableHead>
+          <TableHead hidden>Rank</TableHead>
+        </DataTableRow>
+      </TableHeader>
+    </DataTable>,
+  );
+  expect(screen.getAllByRole("button", { hidden: true })).toEqual([
+    screen.getByRole("button", { name: "Adjust Score width" }),
+  ]);
+});
+test("motion icons share a subscription until the last unmount", () => {
+  const addEventListener = vi.fn();
+  const removeEventListener = vi.fn();
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches: true, addEventListener, removeEventListener })),
+  );
+  try {
+    const first = render(<DownloadIcon motion />);
+    const second = render(<DownloadIcon motion />);
+    expect(addEventListener).toHaveBeenCalledTimes(1);
+    first.unmount();
+    expect(removeEventListener).not.toHaveBeenCalled();
+    second.unmount();
+    expect(removeEventListener).toHaveBeenCalledWith("change", addEventListener.mock.calls[0][1]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

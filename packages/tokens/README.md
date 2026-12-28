@@ -14,6 +14,8 @@ The React package includes the variables in its stylesheet. For an independent C
 }
 ```
 
+Use `data-tact-corners="sharp"`, `crisp`, `round` (default) or `soft` independently on a root or subtree. Each preset maps `xs`, `sm`, `md`, `lg`, `xl` and `2xl` to the semantic roles `detail`, `item`, `control`, `surface`, `overlay` and `display`. Use `var(--tact-radius-control)` for a field, for example. The full radius stays independent.
+
 System appearance is the default, with light as the fallback. Set `data-tact-theme` to `light`, `dark` or `system` on the document or a subtree. Set `data-tact-density` to `comfortable` (default) or `compact` independently. Controls can use `--tact-control-height` and rows can use `--tact-row-gap` to follow that choice. Reduced motion sets the duration variables to zero. Avoid depending on a transition end event for a state change.
 
 For product customization, override semantic pairs on the same element as the theme. The variables have zero selector specificity. Check contrast for every affected state on both backgrounds. Changing a palette variable at runtime will not change the generated semantic values.

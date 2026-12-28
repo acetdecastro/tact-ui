@@ -63,7 +63,32 @@
   --tact-radius-lg: 1rem;
   --tact-radius-xl: 1.5rem;
   --tact-radius-2xl: 2rem;
+  --tact-radius-xs: 0.25rem;
   --tact-radius-full: 624.9375rem;
+  --tact-corners-sharp-detail: 0.0625rem;
+  --tact-corners-sharp-item: 0.125rem;
+  --tact-corners-sharp-control: 0.25rem;
+  --tact-corners-sharp-surface: 0.375rem;
+  --tact-corners-sharp-overlay: 0.5rem;
+  --tact-corners-sharp-display: 0.75rem;
+  --tact-corners-crisp-detail: 0.125rem;
+  --tact-corners-crisp-item: 0.25rem;
+  --tact-corners-crisp-control: 0.375rem;
+  --tact-corners-crisp-surface: 0.5rem;
+  --tact-corners-crisp-overlay: 0.75rem;
+  --tact-corners-crisp-display: 1rem;
+  --tact-corners-round-detail: 0.25rem;
+  --tact-corners-round-item: 0.5rem;
+  --tact-corners-round-control: 0.75rem;
+  --tact-corners-round-surface: 1rem;
+  --tact-corners-round-overlay: 1.5rem;
+  --tact-corners-round-display: 2rem;
+  --tact-corners-soft-detail: 0.375rem;
+  --tact-corners-soft-item: 0.75rem;
+  --tact-corners-soft-control: 1rem;
+  --tact-corners-soft-surface: 1.25rem;
+  --tact-corners-soft-overlay: 1.75rem;
+  --tact-corners-soft-display: 2.25rem;
   --tact-border-width: 0.0625rem;
   --tact-blur-backdrop: 0.125rem;
   --tact-duration-press: 120ms;
@@ -83,6 +108,46 @@
   --tact-density-comfortable-row-gap: 1rem;
   --tact-density-compact-control-height: 2.25rem;
   --tact-density-compact-row-gap: 0.5rem;
+}
+:where(:root, [data-tact-corners]) {
+  --tact-radius-detail: var(--tact-radius-xs);
+  --tact-radius-item: var(--tact-radius-sm);
+  --tact-radius-control: var(--tact-radius-md);
+  --tact-radius-surface: var(--tact-radius-lg);
+  --tact-radius-overlay: var(--tact-radius-xl);
+  --tact-radius-display: var(--tact-radius-2xl);
+}
+:where([data-tact-corners="sharp"]) {
+  --tact-radius-xs: var(--tact-corners-sharp-detail);
+  --tact-radius-sm: var(--tact-corners-sharp-item);
+  --tact-radius-md: var(--tact-corners-sharp-control);
+  --tact-radius-lg: var(--tact-corners-sharp-surface);
+  --tact-radius-xl: var(--tact-corners-sharp-overlay);
+  --tact-radius-2xl: var(--tact-corners-sharp-display);
+}
+:where([data-tact-corners="crisp"]) {
+  --tact-radius-xs: var(--tact-corners-crisp-detail);
+  --tact-radius-sm: var(--tact-corners-crisp-item);
+  --tact-radius-md: var(--tact-corners-crisp-control);
+  --tact-radius-lg: var(--tact-corners-crisp-surface);
+  --tact-radius-xl: var(--tact-corners-crisp-overlay);
+  --tact-radius-2xl: var(--tact-corners-crisp-display);
+}
+:where([data-tact-corners="round"]) {
+  --tact-radius-xs: var(--tact-corners-round-detail);
+  --tact-radius-sm: var(--tact-corners-round-item);
+  --tact-radius-md: var(--tact-corners-round-control);
+  --tact-radius-lg: var(--tact-corners-round-surface);
+  --tact-radius-xl: var(--tact-corners-round-overlay);
+  --tact-radius-2xl: var(--tact-corners-round-display);
+}
+:where([data-tact-corners="soft"]) {
+  --tact-radius-xs: var(--tact-corners-soft-detail);
+  --tact-radius-sm: var(--tact-corners-soft-item);
+  --tact-radius-md: var(--tact-corners-soft-control);
+  --tact-radius-lg: var(--tact-corners-soft-surface);
+  --tact-radius-xl: var(--tact-corners-soft-overlay);
+  --tact-radius-2xl: var(--tact-corners-soft-display);
 }
 :where(:root, [data-tact-density="comfortable"]) {
   --tact-control-height: var(--tact-density-comfortable-control-height);

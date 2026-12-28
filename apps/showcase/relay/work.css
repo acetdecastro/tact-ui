@@ -138,9 +138,11 @@
 .relay-tasks :is(td, th)[data-column="Status"] {
   width: 16%;
   text-align: end;
+}
+.relay-tasks [data-column="Status"]:last-child {
   padding-inline-end: 0;
 }
-.relay-tasks td {
+.relay-tasks[data-density="regular"] td {
   padding-block: var(--tact-space-3);
 }
 .relay-project-summary,
@@ -184,7 +186,8 @@
 .relay-tasks [data-status="done"] .relay-task-label {
   color: var(--tact-color-text-secondary);
   text-decoration: line-through;
-  text-decoration-color: var(--tact-color-text-muted);
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
 }
 .relay-overdue {
   color: var(--tact-color-error);

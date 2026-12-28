@@ -1,3 +1,4 @@
+import type { TactCorners } from "@tact-ui/react";
 // Match the sRGB mix used by primary buttons on hover. Adjust only until
 // the weaker of the resting and hovered pairs meets normal-text contrast.
 function channel(value: number) {
@@ -35,18 +36,9 @@ export function accentPair(accent: string, dark: boolean) {
   throw Error("Invalid accent color");
 }
 
-export function themePreset(accent: string, radius: string, density: string) {
+export function themePreset(accent: string, radius: TactCorners, density: string) {
   const light = accentPair(accent, false);
   const dark = accentPair(accent, true);
-  const corners =
-    radius === "crisp"
-      ? `
-  --tact-radius-sm: .25rem;
-  --tact-radius-md: .375rem;
-  --tact-radius-lg: .5rem;
-  --tact-radius-xl: .75rem;
-  --tact-radius-full: .375rem;`
-      : "";
   function colors(scheme: "light" | "dark", indent = "  ") {
     const pair = scheme === "light" ? light : dark;
     return [
@@ -57,10 +49,10 @@ export function themePreset(accent: string, radius: string, density: string) {
       .map((line) => indent + line)
       .join("\n");
   }
-  const css = `/* <section class="journal" data-tact-theme="system" data-tact-density="${density}"> */
+  const css = `/* <section class="journal" data-tact-theme="system" data-tact-density="${density}" data-tact-corners="${radius}"> */
 .journal[data-tact-theme] {
   color: var(--tact-color-text-primary);
-  background: var(--tact-color-canvas);${corners}
+  background: var(--tact-color-canvas);
 }
 
 .journal[data-tact-theme="light"],

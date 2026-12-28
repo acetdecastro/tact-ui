@@ -46,7 +46,7 @@ function Consumer() {
         <ActionBar count={0} onClear={() => {}}>
           <Button>Export</Button>
         </ActionBar>
-        <Card size={theme === "light" ? "default" : "sm"}>
+        <Card className="p-4" size={theme === "light" ? "default" : "sm"}>
           <CardHeader>
             <CardTitle>
               <Heading>Invoices</Heading>

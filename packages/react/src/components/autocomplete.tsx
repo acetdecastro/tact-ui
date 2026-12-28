@@ -110,7 +110,7 @@ function Suggestions({
               <Picker.List aria-busy={loading}>
                 {(group: { label: string; items: SelectOption[] }) => (
                   <Picker.Group key={group.label} items={group.items}>
-                    <Picker.GroupLabel className="tact-hint">{group.label}</Picker.GroupLabel>
+                    <Picker.GroupLabel className="tact-option-heading">{group.label}</Picker.GroupLabel>
                     <Picker.Collection>
                       {(option: SelectOption) => <Option key={option.value} option={option} />}
                     </Picker.Collection>
@@ -224,7 +224,7 @@ export function Combobox({
       readOnly={readOnly}
       required={required}
     >
-      <Picker.InputGroup className="tact-input-wrap">
+      <Picker.InputGroup className="tact-input-wrap tact-combobox">
         <Picker.Input className={cn("tact-input", className)} {...input} />
         <Picker.Trigger className="tact-step" aria-label={triggerLabel} aria-labelledby={undefined}>
           <ChevronDownIcon size={16} />

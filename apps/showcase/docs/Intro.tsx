@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRightIcon } from "@tact-ui/react";
-import { Code } from "./Shared";
+import { Code } from "./Code";
 import { version } from "../package.json";
 import { RelayMark } from "../relay/RelayMark";
 import { examples } from "./routes";
@@ -36,13 +36,13 @@ export function Install() {
   return (
     <>
       <p>From the tact-ui workspace, build and pack both local packages.</p>
-      <Code>{`npm ci
+      <Code language="bash">{`npm ci
 npm run pack:local`}</Code>
       <p>
         Extract <code>artifacts/tact-ui-{version}.zip</code>. From the root of a React 19 app, run the
         installer using your extracted path.
       </p>
-      <Code>{`node "/path/to/tact-ui-${version}/install.mjs"`}</Code>
+      <Code language="bash">{`node "/path/to/tact-ui-${version}/install.mjs"`}</Code>
       <p>
         Keep <code>vendor/tact-ui/{version}/</code> with the app and its npm lockfile. Import the styles
         once in your entry file or Next.js root layout. Include <code>fonts.css</code> for the same

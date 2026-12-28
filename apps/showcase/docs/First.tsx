@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Stack, Text } from "@tact-ui/react";
 import { SaveBook } from "./SaveBook";
-import { Code } from "./Shared";
+import { Code } from "./Code";
 
 export async function FirstComponent() {
   const source = await readFile(join(process.cwd(), "docs/SaveBook.tsx"), "utf8");

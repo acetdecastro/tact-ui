@@ -20,7 +20,11 @@ const buttonVariant: Prop = [
   "Defaults to primary.",
 ];
 const buttonProps: Prop[] = [
-  ["size", "sm | md | lg", "Defaults to md. Compact density adjusts the medium size."],
+  [
+    "size",
+    "sm | md | lg",
+    "Defaults to md. Each size uses its matching corner radius. Compact density adjusts medium height.",
+  ],
   [
     "alternate",
     "{ when: boolean, content: ReactNode }",

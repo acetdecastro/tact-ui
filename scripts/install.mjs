@@ -9,8 +9,19 @@ function install() {
   const release = join(bundle, "release.json");
   if (!existsSync(release)) throw new Error("Extract the complete tact-ui ZIP before installing.");
   if (!existsSync("package.json")) {
-    throw new Error("Run the installer from the npm app directory containing package.json.");
+    throw new Error("Run the installer from the app directory containing package.json.");
   }
+  const locks = [
+    ["pnpm-lock.yaml", "pnpm"],
+    ["yarn.lock", "yarn"],
+    ["bun.lock", "bun"],
+    ["bun.lockb", "bun"],
+    ["package-lock.json", "npm"],
+    ["npm-shrinkwrap.json", "npm"],
+  ].filter(([file]) => existsSync(file));
+  if (new Set(locks.map(([, manager]) => manager)).size > 1)
+    throw new Error("Multiple package managers detected. Keep only your app's lockfile.");
+  const [lock, manager] = locks[0] ?? ["package-lock.json", "npm"];
   const { version, archives } = JSON.parse(readFileSync(release, "utf8"));
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Invalid tact-ui release version.");
   const files = ["tokens", "react"].map((pkg) => `tact-ui-${pkg}-${version}.tgz`);
@@ -33,20 +44,12 @@ function install() {
     const target = join(dir, file);
     if (!existsSync(target)) copyFileSync(join(bundle, file), target);
   }
-  // Keep both dependencies relative to the consumer so clean checkouts can use npm ci.
-  execFileSync(
-    "npm",
-    [
-      "install",
-      "--save",
-      "--no-audit",
-      "--no-fund",
-      "--prefer-offline",
-      ...files.map((file) => `./${dir}/${file}`),
-    ],
-    { stdio: "inherit" },
-  );
-  console.log(`Installed tact-ui ${version}. Keep ${dir}, package.json and package-lock.json together.`);
+  const args =
+    manager === "npm" ? ["install", "--save", "--no-audit", "--no-fund", "--prefer-offline"] : ["add"];
+  execFileSync(manager, [...args, ...files.map((file) => `file:./${dir}/${file}`)], {
+    stdio: "inherit",
+  });
+  console.log(`Installed tact-ui ${version}. Keep ${dir}, package.json and ${lock} together.`);
 }
 
 try {

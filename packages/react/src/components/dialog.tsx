@@ -1,9 +1,6 @@
 "use client";
-import { AlertDialog as AlertPrimitive } from "@base-ui/react/alert-dialog";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
-import { useRef } from "react";
-import { DuotoneTrashIcon, XIcon } from "../icons.js";
+import { XIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
 import { cn } from "../lib/utils.js";
 import { Button, type ButtonProps, IconButton } from "./button.js";
@@ -11,7 +8,7 @@ import { Button, type ButtonProps, IconButton } from "./button.js";
 // A stable viewport gutter clips fixed backdrops. Replace the scrollbar with
 // equal space inside the page before Base UI locks scrolling, through fade-out.
 const backdrops = new WeakMap<HTMLElement, number>();
-function backdropRef(node: HTMLDivElement | null) {
+export function backdropRef(node: HTMLDivElement | null) {
   if (!node) return;
   const { documentElement: root, defaultView: view } = node.ownerDocument;
   if (!view) return;
@@ -64,7 +61,7 @@ export function DialogClose({ variant = "secondary", ...props }: DialogCloseProp
   );
 }
 
-function PanelContent({
+export function PanelContent({
   title,
   description,
   children,
@@ -92,7 +89,8 @@ function PanelContent({
   );
 }
 
-function Modal({
+export function Modal({
+  Root = DialogPrimitive.Root,
   alert,
   trigger,
   title,
@@ -104,9 +102,11 @@ function Modal({
   initialFocus,
   finalFocus,
   ...root
-}: DialogProps & { alert?: boolean }) {
+}: DialogProps & {
+  alert?: boolean;
+  Root?: typeof DialogPrimitive.Root | typeof import("@base-ui/react/alert-dialog").AlertDialog.Root;
+}) {
   const { marker, container } = usePortalScope();
-  const Root = alert ? AlertPrimitive.Root : DialogPrimitive.Root;
   return (
     <Root {...root}>
       {marker}
@@ -132,96 +132,4 @@ function Modal({
 
 export function Dialog(props: DialogProps) {
   return <Modal {...props} />;
-}
-
-export interface AlertDialogProps extends Omit<DialogProps, "initialFocus" | "footer" | "children"> {
-  description: React.ReactNode;
-  confirmLabel: string;
-  onConfirm: () => void;
-  cancelLabel?: string;
-  destructive?: boolean;
-}
-
-export function AlertDialog({
-  title,
-  confirmLabel,
-  cancelLabel = "Cancel",
-  destructive,
-  onConfirm,
-  ...props
-}: AlertDialogProps) {
-  const cancel = useRef<HTMLButtonElement>(null);
-  return (
-    <Modal
-      {...props}
-      alert
-      title={
-        destructive ? (
-          <span className="tact-destructive-title">
-            <DuotoneTrashIcon color="var(--tact-color-error)" />
-            {title}
-          </span>
-        ) : (
-          title
-        )
-      }
-      initialFocus={cancel}
-      footer={
-        <>
-          <DialogClose ref={cancel} variant="ghost">
-            {cancelLabel}
-          </DialogClose>
-          <DialogClose variant={destructive ? "destructive" : "primary"} onClick={onConfirm}>
-            {confirmLabel}
-          </DialogClose>
-        </>
-      }
-    >
-      {null}
-    </Modal>
-  );
-}
-
-export interface DrawerProps extends DialogProps {
-  side?: "left" | "right";
-}
-
-export function Drawer({
-  trigger,
-  title,
-  description,
-  children,
-  footer,
-  className,
-  initialFocus,
-  finalFocus,
-  side = "right",
-  size = "md",
-  ...root
-}: DrawerProps) {
-  const { marker, container } = usePortalScope();
-  return (
-    <DrawerPrimitive.Root {...root} swipeDirection={side}>
-      {marker}
-      {trigger && <DrawerPrimitive.Trigger render={trigger} />}
-      <DrawerPrimitive.Portal container={container}>
-        <DrawerPrimitive.Backdrop ref={backdropRef} className="tact-backdrop tact-drawer-backdrop" />
-        <DrawerPrimitive.Viewport className="tact-drawer-viewport">
-          <DrawerPrimitive.Popup
-            render={(props, state) => <div {...props} inert={!state.open} />}
-            className={cn("tact-dialog tact-drawer tact-scrollbar", className)}
-            data-size={size}
-            initialFocus={initialFocus}
-            finalFocus={finalFocus}
-          >
-            <DrawerPrimitive.Content className="tact-drawer-content">
-              <PanelContent title={title} description={description} footer={footer}>
-                {children}
-              </PanelContent>
-            </DrawerPrimitive.Content>
-          </DrawerPrimitive.Popup>
-        </DrawerPrimitive.Viewport>
-      </DrawerPrimitive.Portal>
-    </DrawerPrimitive.Root>
-  );
 }

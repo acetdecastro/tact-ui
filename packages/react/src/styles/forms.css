@@ -9,7 +9,7 @@
   min-width: 0;
   max-width: 100%;
   border: var(--tact-border-width) solid var(--tact-color-border-control);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   color: var(--tact-color-text-primary);
   font: var(--tact-weight-regular) var(--tact-type-body) / 1.45 var(--tact-font-sans);
 }
@@ -72,7 +72,7 @@
   padding: 0;
   background: transparent;
   border: none;
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   transition: background-color var(--tact-duration-press);
   cursor: pointer;
 }
@@ -85,8 +85,18 @@
   padding-inline: var(--tact-space-1);
   font-variant-numeric: tabular-nums;
 }
+.tact-combobox > .tact-input {
+  padding-inline-start: var(--tact-space-4);
+}
 .tact-suggestions {
   max-height: min(var(--available-height), 18rem);
+}
+.tact-suggestions:not(.tact-free-entry) {
+  padding-block: var(--tact-space-2);
+  scroll-padding-block: var(--tact-space-2);
+}
+.tact-suggestions:has(.tact-option-heading) {
+  max-height: min(var(--available-height), 24rem);
 }
 .tact-free-entry[data-empty] {
   display: none;
@@ -143,7 +153,7 @@
 .tact-tabs-list > .tact-tab {
   padding-inline: var(--tact-space-3);
   color: var(--tact-color-text-secondary);
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
 }
 .tact-tabs-list > .tact-tab[data-active] {
   color: var(--tact-color-text-primary);

@@ -25,7 +25,11 @@ test("search shortcut, component preview controls and clipboard", async ({ page,
   await page.getByRole("button", { name: "Reset example" }).click();
   await expect(page.getByText("10 min today", { exact: true })).toBeVisible();
   const copy = page.getByRole("button", { name: "Copy code" });
+  const snippet = page.locator(".guide-code code");
+  await expect(snippet.locator(".keyword").first()).toHaveText("import");
+  await expect(snippet.locator(".tag .class-name").first()).toBeVisible();
   await copy.click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await snippet.textContent());
   await expect(copy.locator(".tact-check")).toBeVisible();
   await expect(page.getByText("Copied", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('from "@tact-ui/react"');

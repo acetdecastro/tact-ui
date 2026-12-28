@@ -92,14 +92,29 @@ export interface LineIconProps extends IconProps {
 }
 
 const query = "(prefers-reduced-motion: reduce)";
+const motionSubscribers = new Set<() => void>();
+let motionQuery: MediaQueryList | undefined;
+function preference() {
+  motionQuery ??= window.matchMedia(query);
+  return motionQuery;
+}
+function notifyMotion() {
+  for (const notify of motionSubscribers) notify();
+}
 function watchMotion(update: () => void) {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", update);
-  return () => media.removeEventListener("change", update);
+  if (!motionSubscribers.size) preference().addEventListener("change", notifyMotion);
+  motionSubscribers.add(update);
+  return () => {
+    motionSubscribers.delete(update);
+    if (!motionSubscribers.size) {
+      motionQuery?.removeEventListener("change", notifyMotion);
+      motionQuery = undefined;
+    }
+  };
 }
 const noop = () => () => {};
 const still = () => true;
-const reduce = () => window.matchMedia(query).matches;
+const reduce = () => preference().matches;
 
 function glyph(Glyph: KubaiIconComponent, line = true, marker?: string) {
   return function Icon({

@@ -1,5 +1,3 @@
-@import "@tact-ui/tokens/tokens.css";
-@import "./scrollbar.css";
 @reference "tailwindcss";
 @reference "@tact-ui/tokens/theme.css";
 
@@ -34,6 +32,16 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
+/* Resolve the finish against the nearest theme, including nested previews and portals. */
+:where([data-tact-theme="light"]) {
+  --tact-button-scheme: light;
+}
+:where([data-tact-theme="dark"]) {
+  --tact-button-scheme: dark;
+}
+:where([data-tact-theme="system"]) {
+  --tact-button-scheme: light dark;
+}
 .tact-button {
   @apply inline-flex items-center justify-center gap-tact-2 select-none text-center;
   font-weight: var(--tact-weight-medium);
@@ -46,11 +54,14 @@
   cursor: pointer;
   text-decoration: none;
   border: var(--tact-border-width) solid transparent;
-  border-radius: var(--tact-radius-full);
-  background: var(--tact-color-action-primary-background);
+  border-radius: var(--tact-radius-control);
+  color-scheme: var(--tact-button-scheme, light dark);
+  --button-fill: var(--tact-color-action-primary-background);
+  background: var(--button-fill);
   color: var(--tact-color-action-primary-foreground);
   transition:
-    background var(--tact-duration-selection),
+    background-color var(--tact-duration-selection),
+    box-shadow var(--tact-duration-press) var(--tact-ease-standard),
     transform var(--tact-duration-press) var(--tact-ease-standard),
     opacity var(--tact-duration-press);
 }
@@ -62,30 +73,71 @@
 .tact-button[data-variant="ghost"],
 .tact-button[data-variant="secondary"] {
   color: var(--tact-color-action-secondary-foreground);
-  background: transparent;
+}
+.tact-button[data-variant="ghost"] {
+  background-color: transparent;
 }
 .tact-button[data-variant="secondary"] {
   border-color: var(--tact-color-border-control);
-  border-radius: var(--tact-radius-md);
+  --button-fill: var(--tact-color-surface-raised);
+  background-color: var(--button-fill);
 }
 .tact-button[data-variant="destructive"] {
-  background: var(--tact-color-action-destructive-background);
+  --button-fill: var(--tact-color-action-destructive-background);
   color: var(--tact-color-action-destructive-foreground);
 }
 .tact-button[data-size="sm"] {
   --height: var(--tact-size-sm);
+  border-radius: var(--tact-radius-item);
   font-size: var(--tact-type-label);
   padding-inline: var(--tact-space-3);
 }
 .tact-button[data-size="lg"] {
   --height: var(--tact-size-lg);
+  border-radius: var(--tact-radius-surface);
   font-size: var(--tact-type-section);
   padding-inline: var(--tact-space-8);
+}
+.tact-button.tact-segment {
+  border-radius: var(--tact-radius-full);
 }
 .tact-button.tact-icon-button {
   width: var(--height);
   padding: 0;
   flex: none;
+}
+/* Blend the edge into the actual accent. The root fill stays available for hover. */
+@media (forced-colors: none) {
+  .tact-button:is([data-variant="primary"], [data-variant="destructive"]) {
+    border-color: light-dark(
+      color-mix(in srgb, var(--button-fill), black 22%),
+      color-mix(in srgb, var(--button-fill), black 12%)
+    );
+    --button-top: color-mix(in srgb, var(--button-fill), white 7%);
+    --button-bottom: light-dark(transparent, color-mix(in srgb, var(--button-fill), black 6%));
+    --button-inset:
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 18%), transparent),
+      inset 0 -1px 0 light-dark(transparent, rgb(0 0 0 / 14%));
+  }
+  .tact-button[data-variant="secondary"] {
+    --button-top: light-dark(transparent, rgb(255 255 255 / 4%));
+    --button-bottom: light-dark(var(--tact-color-action-secondary-background), transparent);
+    --button-inset: inset 0 1px 0 light-dark(white, rgb(255 255 255 / 10%));
+  }
+  .tact-button:not([data-variant="ghost"]):where(
+    :not(:disabled, [data-disabled], [aria-busy="true"], [aria-pressed="true"], [aria-current="page"])
+  ) {
+    background-image: linear-gradient(var(--button-top), transparent 65%, var(--button-bottom));
+    box-shadow:
+      var(--button-inset),
+      0 1px 2px light-dark(rgb(0 0 0 / 13%), rgb(0 0 0 / 32%));
+  }
+}
+.tact-button:is([data-variant="primary"], [data-variant="destructive"]):is(
+  [aria-pressed="true"],
+  [aria-current="page"]
+) {
+  border-color: transparent;
 }
 /* Swap the contrasting ink and fill together, even when the pointer stays put. */
 .tact-button:is([data-variant="primary"], [data-variant="destructive"])[aria-pressed] {
@@ -107,10 +159,10 @@
       var(--tact-color-action-primary-foreground) 11%
     );
   }
-  .tact-button:is([data-variant="ghost"], [data-variant="secondary"]):hover:not(
-    :disabled,
-    [data-disabled]
-  ) {
+  .tact-button[data-variant="secondary"]:hover:not(:disabled, [data-disabled]) {
+    background-color: color-mix(in srgb, var(--button-fill), currentColor 6%);
+  }
+  .tact-button[data-variant="ghost"]:hover:not(:disabled, [data-disabled]) {
     background-color: color-mix(in srgb, currentColor 7%, transparent);
   }
   .tact-button[data-variant="destructive"]:hover:not(:disabled, [data-disabled]) {
@@ -125,6 +177,7 @@
   }
 }
 .tact-button:active:not(:disabled, [data-disabled]) {
+  box-shadow: none;
   transform: scale(0.975);
 }
 /* Share one grid cell so either label can determine the intrinsic size. */
@@ -201,7 +254,7 @@
   padding: var(--tact-space-2) var(--tact-space-3);
   background: transparent;
   border: var(--tact-border-width) solid var(--tact-color-border-control);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   min-width: 0;
   max-width: 100%;
 }
@@ -264,7 +317,7 @@
   }
 }
 .tact-dialog {
-  @apply grid gap-tact-5 p-tact-6 bg-popover rounded-tact-xl;
+  @apply grid gap-tact-5 p-tact-6 bg-popover rounded-tact-overlay;
   /* Preserve full text contrast from the first interactive frame. */
   transition: scale var(--tact-duration-selection) var(--tact-ease-standard);
   box-shadow: var(--tact-shadow-lg);
@@ -374,7 +427,7 @@
   gap: var(--tact-row-gap);
   padding: var(--tact-space-5);
   border: var(--tact-border-width) solid var(--tact-color-border-subtle);
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
   background: var(--tact-color-surface);
 }
 .tact-card[data-size="sm"] {
@@ -545,7 +598,7 @@
   background: color-mix(in srgb, var(--tact-color-text-primary) 9%, transparent);
   height: 1em;
   width: 100%;
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
 }
 @keyframes tact-skeleton-pulse {
   50% {
@@ -589,7 +642,7 @@
 .tact-tooltip {
   border: var(--tact-border-width) solid var(--tact-color-border-subtle);
   box-shadow: var(--tact-shadow-md);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-surface);
   background: var(--tact-color-surface-raised);
   max-width: min(24rem, var(--available-width));
   padding: var(--tact-space-1);
@@ -601,6 +654,7 @@
   scroll-padding-block: var(--tact-space-1);
 }
 .tact-tooltip {
+  border-radius: var(--tact-radius-item);
   background: var(--tact-color-action-primary-background);
   color: var(--tact-color-action-primary-foreground);
   font-size: var(--tact-type-label);
@@ -615,7 +669,7 @@
   padding: 0.375rem var(--tact-space-3);
   cursor: pointer;
   min-height: var(--tact-control-height);
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
 }
 .tact-option[data-highlighted] {
   background: var(--tact-color-action-secondary-background);
@@ -646,7 +700,7 @@
   justify-content: center;
   width: var(--tact-icon-20);
   height: var(--tact-icon-20);
-  border-radius: 25%;
+  border-radius: var(--tact-radius-detail);
 }
 .tact-switch {
   padding: 0.1875rem;
@@ -695,7 +749,7 @@
   .tact-status::before {
     background: ButtonText;
   }
-  .tact-button,
+  .tact-button[data-variant],
   .tact-switch,
   .tact-checkbox {
     border-color: ButtonText;
@@ -719,7 +773,7 @@
 }
 .tact-skeleton[data-shape="block"] {
   height: var(--tact-size-lg);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
 }
 .tact-timeline {
   list-style: none;

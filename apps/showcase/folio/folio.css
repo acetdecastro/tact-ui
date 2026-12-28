@@ -282,8 +282,6 @@
   letter-spacing: -0.022em;
 }
 .marketing nav .tact-button[data-variant="secondary"] {
-  border-radius: var(--tact-radius-full);
-  border-color: currentColor;
   gap: 0.25em;
 }
 .marketing .tact-button svg {
@@ -331,7 +329,7 @@
 .folio-preview:has(:focus-visible) {
   outline: 2px solid var(--tact-color-focus);
   outline-offset: 1rem;
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
 }
 @media (prefers-reduced-motion: no-preference) {
   .folio-preview:has(:active) {
@@ -348,7 +346,7 @@
   background: var(--tact-color-action-primary-background);
   color: var(--tact-color-action-primary-foreground);
   padding: 0.35rem 0.8rem;
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
   font-size: var(--tact-type-label);
   opacity: 0;
   transition: opacity var(--tact-duration-selection);

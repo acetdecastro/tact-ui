@@ -27,7 +27,14 @@ function inspectBundle({ output }) {
     !modules.some((id) => id.endsWith("@tact-ui/react/dist/components/menu.js")),
     "Unused Menu reached the consumer bundle",
   );
-  for (const name of ["navigation", "charts", "advanced-forms"]) {
+  for (const name of [
+    "navigation",
+    "charts",
+    "line-chart",
+    "drawer",
+    "alert-dialog",
+    "advanced-forms",
+  ]) {
     assert(
       !modules.some((id) => id.endsWith(`@tact-ui/react/dist/components/${name}.js`)),
       `Unused ${name} reached the consumer bundle`,
@@ -59,19 +66,48 @@ function inspectBundle({ output }) {
   );
 }
 
-function inspectPackage() {
+async function inspectPackage() {
+  const catalog = JSON.parse(readFileSync(local.resolve("@tact-ui/react/catalog.json"), "utf8"));
+  assert.equal(catalog.version, locked[""].version);
+  assert(catalog.components.some((c) => c.exports.includes("DataTableRow") && c.props.length));
+  assert(catalog.tokens["color.surface"]);
+  assert.equal(catalog.guidelines, readFileSync(join(repo, "DESIGN.md"), "utf8"));
+  for (const pkg of ["tokens", "react"]) {
+    const dir = join(root, "node_modules/@tact-ui", pkg);
+    assert.equal(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).license, "MIT");
+    assert.deepEqual(readFileSync(join(dir, "LICENSE")), readFileSync(join(repo, "LICENSE")));
+  }
+  writeFileSync(
+    join(root, "entries.mjs"),
+    `
+    import * as react from "@tact-ui/react";
+    import {Calendar} from "@tact-ui/react/calendar";
+    import {Trend} from "@tact-ui/react/charts";
+    import {DataTableRow} from "@tact-ui/react/data-table";
+    import assert from "node:assert/strict";
+    assert.equal(Calendar,react.Calendar);
+    assert.equal(Trend,react.Trend);
+    assert.equal(DataTableRow,react.DataTableRow);
+  `,
+  );
+  execFileSync(process.execPath, [join(root, "entries.mjs")]);
   const dist = join(root, "node_modules/@tact-ui/react/dist");
   const compressed = gzipSync(readFileSync(join(dist, "styles.css"))).byteLength;
   console.log("Compressed component CSS (bytes)", compressed);
   assert(compressed < 12 * 1024, "Review CSS growth before raising the 12 KiB gzip budget");
   const directive = /^["']use client["']/;
   assert.doesNotMatch(readFileSync(join(dist, "index.js"), "utf8"), directive);
-  assert.doesNotMatch(readFileSync(join(dist, "components/card.js"), "utf8"), directive);
+  for (const entry of ["card", "navigation-layout", "form-layout", "charts"]) {
+    assert.doesNotMatch(readFileSync(join(dist, `components/${entry}.js`), "utf8"), directive, entry);
+  }
   for (const entry of [
     "icons",
     "components/navigation",
     "components/advanced-forms",
-    "components/charts",
+    "components/line-chart",
+    "components/alert-dialog",
+    "components/drawer",
+    "components/data-table",
     "components/action-bar",
     "components/calendar",
     "components/date-field",
@@ -113,6 +149,32 @@ function installRelease() {
     /Damaged archive/,
   );
   writeFileSync(react, original);
+  // Exercise lockfile dispatch without depending on other package managers in CI.
+  for (const [lock, manager] of [
+    ["pnpm-lock.yaml", "pnpm"],
+    ["yarn.lock", "yarn"],
+    ["bun.lock", "bun"],
+  ]) {
+    const cwd = mkdtempSync(join(releases, "host-"));
+    writeFileSync(join(cwd, "package.json"), "{}");
+    writeFileSync(join(cwd, lock), "");
+    writeFileSync(join(cwd, manager), '#!/bin/sh\necho "$@"', { mode: 0o755 });
+    const result = execFileSync(process.execPath, [installer], {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${cwd}:${process.env.PATH}` },
+    });
+    const base = `file:./vendor/tact-ui/${version}/tact-ui`;
+    assert.equal(
+      result.split("\n")[0],
+      `add ${base}-tokens-${version}.tgz ${base}-react-${version}.tgz`,
+    );
+    writeFileSync(join(cwd, "package-lock.json"), "{}");
+    assert.throws(
+      () => execFileSync(process.execPath, [installer], { cwd, stdio: "pipe" }),
+      /Multiple package managers/,
+    );
+  }
   execFileSync(process.execPath, [installer], { cwd: root, stdio: "inherit" });
   const app = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   for (const name of ["tokens", "react"]) {
@@ -165,6 +227,7 @@ async function checkPage(page, tailwind, tokens) {
     await expect(card).toHaveCSS("border-top-width", "1px");
     await expect(card).toHaveCSS("border-top-left-radius", `${tokens["radius.lg"][theme]}px`);
     await expect(card).toHaveCSS("box-shadow", "none");
+    await expect(card).toHaveCSS("padding", tailwind ? "16px" : theme === "light" ? "20px" : "12px");
     const stack = section.locator(".tact-scrollbar");
     const thumb = rgb(tokens["color.scrollbar.thumb"][theme]);
     await stack.evaluate((el) => el.style.setProperty("max-height", "4rem"));
@@ -263,7 +326,7 @@ async function checkBuild(tailwind, browser) {
   const { build, preview } = await load("vite");
   const plugins = [];
   if (tailwind) plugins.push((await load("@tailwindcss/postcss")).default({ base: root }));
-  const css = tailwind ? '@import "tailwindcss" source(none);\n@source inline("p-2");\n' : "";
+  const css = tailwind ? '@import "tailwindcss" source(none);\n@source inline("p-2 p-4");\n' : "";
   writeFileSync(
     join(root, "host.css"),
     `${css}[data-tact-theme="dark"] { --tact-font-sans: monospace; }`,
@@ -294,7 +357,7 @@ try {
   );
   install(...["react", "react-dom", "@types/react", "@types/react-dom", "typescript", "vite"].map(dep));
   installRelease();
-  inspectPackage();
+  await inspectPackage();
   run("exec", "--offline", "--", "tsc");
   browser = await chromium.launch();
   await checkBuild(false, browser);

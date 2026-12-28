@@ -89,7 +89,7 @@
   align-items: center;
   gap: 1rem;
   min-height: 2.875rem;
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
   padding-inline: 0.75rem;
 }
 .guide-results a:hover,
@@ -104,7 +104,7 @@
   max-height: 12rem;
   margin-block: var(--tact-space-4);
   padding: var(--tact-space-1);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   border: var(--tact-border-width) solid var(--rule);
 }
 #scrollbars {
@@ -318,7 +318,7 @@
 .guide-links a {
   display: block;
   padding: 0.4rem 0.875rem;
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
   color: var(--muted);
   font-size: 0.9375rem;
   letter-spacing: -0.01em;
@@ -398,7 +398,7 @@
   margin-block: 1rem 1.25rem;
   padding: clamp(1rem, 3vw, 2.5rem);
   border: 1px solid var(--rule);
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
 }
 .guide-preview > * {
   min-width: 0;
@@ -428,17 +428,47 @@
 .guide-code {
   position: relative;
   background: var(--soft);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   max-width: 100%;
   margin-bottom: 1.4rem;
 }
 .guide-code pre {
   padding: 1.25rem 3rem 1.25rem 1.25rem;
-  font-size: 0.85rem;
+  font-size: var(--tact-type-label);
   line-height: 1.65;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   tab-size: 2;
+}
+/* Syntax colors are local to the code samples. Keep both palettes legible on --soft. */
+.guide-code pre code {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-weight: var(--tact-weight-regular);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  color: light-dark(#24292f, #e6edf3);
+}
+.guide-code .token:is(.keyword, .operator, .atrule, .attr-equals) {
+  color: light-dark(#cf222e, #ff7b72);
+}
+.guide-code .token:is(.string, .attr-value, .url, .template-string) {
+  color: light-dark(#0a3069, #a5d6ff);
+}
+.guide-code .token:is(.function, .attr-name, .property, .class-name) {
+  color: light-dark(#6639ba, #d2a8ff);
+}
+.guide-code .token:is(.tag .tag, .selector) {
+  color: light-dark(#116329, #7ee787);
+}
+.guide-code .tag .punctuation:not(.attr-equals, .attr-value *),
+.guide-code .plain-text {
+  color: light-dark(#24292f, #e6edf3);
+}
+.guide-code .token:is(.number, .boolean, .constant, .tag .class-name) {
+  color: light-dark(#0550ae, #79c0ff);
+}
+.guide-code .token.comment {
+  color: var(--tact-color-text-secondary);
 }
 .guide-code .tact-button {
   position: absolute;
@@ -453,7 +483,7 @@
   background: var(--ink);
   color: var(--tact-color-canvas);
   font-size: 0.8rem;
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
   padding: 0.2rem 0.5rem;
 }
 .guide-gallery {
@@ -580,7 +610,7 @@
   margin-block: 2rem;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
   overflow: hidden;
   border: 1px solid var(--rule);
 }
@@ -689,7 +719,7 @@
   gap: var(--tact-space-3);
   min-height: 2.875rem;
   line-height: 1.35;
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   cursor: pointer;
 }
 .guide-result[data-highlighted] {
@@ -766,7 +796,7 @@
 .guide-tokens > div:target {
   background: var(--soft);
   outline: 2px solid var(--tact-color-focus);
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
 }
 .guide-tokens > div {
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -832,7 +862,7 @@
 }
 .guide-states > div {
   border: 1px solid var(--rule);
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
   padding: clamp(1rem, 3vw, 2.5rem);
   display: flex;
   justify-content: center;
@@ -863,20 +893,24 @@
   height: 2.25rem;
   border: 1px solid var(--tact-color-border-control);
   padding: 0.125rem;
-  border-radius: var(--tact-radius-sm);
+  border-radius: var(--tact-radius-item);
 }
 .theme-controls input::-webkit-color-swatch-wrapper {
   padding: 0;
 }
 .theme-controls input::-webkit-color-swatch {
   border: none;
-  border-radius: calc(var(--tact-radius-sm) - 0.125rem);
+  border-radius: calc(var(--tact-radius-item) - 0.125rem);
 }
 .theme-controls input:focus-visible {
   outline: 2px solid var(--tact-color-focus);
   outline-offset: 2px;
 }
+.theme-controls .corners legend {
+  margin-bottom: 0;
+}
 .theme-sample {
+  border-radius: var(--tact-radius-display);
   align-items: start;
   min-height: 21rem;
 }

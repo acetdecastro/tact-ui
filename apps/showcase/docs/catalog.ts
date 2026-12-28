@@ -2,10 +2,10 @@
 // Read the small adapter at build time so search doesn't bundle the glyphs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import tokens from "@tact-ui/tokens/manifest.json";
-import { version } from "../package.json";
-import { guides } from "./registry";
-import { groups, links, slug } from "./routes";
+import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
+import metadata from "../package.json" with { type: "json" };
+import { guides } from "./registry.ts";
+import { groups, links, slug } from "./routes.ts";
 
 const root = join(process.cwd(), "../..");
 const adapter = readFileSync(join(root, "packages/react/src/icons.tsx"), "utf8");
@@ -13,6 +13,7 @@ const icons = Array.from(adapter.matchAll(/^export const (\w+Icon)\b/gm), ([, na
 const related: Record<string, string[]> = {
   Card: ["CardHeader", "CardTitle", "CardDescription", "CardAction", "CardContent", "CardFooter"],
   Collapsible: ["CollapsibleIndicator"],
+  DataTable: ["DataTableRow"],
   Dialog: ["DialogClose"],
   Popover: ["PopoverClose"],
   Table: [
@@ -41,11 +42,14 @@ for (const [group, names] of Object.entries(groups)) {
 }
 
 export const catalog = {
-  version,
+  version: metadata.version,
   components,
   tokens,
   icons,
-  utilities: [{ name: "scrollbarRef", href: "/docs/layout-patterns#scrollbars" }],
+  utilities: [
+    { name: "scrollbarRef", href: "/docs/layout-patterns#scrollbars" },
+    { name: "TactProvider", href: "/docs/theming#customizer" },
+  ],
   guidelines: readFileSync(join(root, "DESIGN.md"), "utf8"),
   pages: links,
 };
@@ -88,7 +92,7 @@ export const destinations: Destination[] = [
     aliases: "scrollbarRef",
   },
   { name: "Save book", group: "Example", href: "/docs/getting-started#stateful-action" },
-  { name: "Theme customizer", group: "Guide", href: "/docs/theming#customizer" },
+  { name: "Theme customizer", group: "Guide", href: "/docs/theming#customizer", aliases: "TactProvider corners radius" },
   ...components.flatMap(({ name, href, props }) =>
     props
       .flatMap(([names]) => names.split(" / "))

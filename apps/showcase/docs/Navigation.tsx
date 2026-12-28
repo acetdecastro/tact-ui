@@ -62,10 +62,13 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
       window.removeEventListener("tact-search", onSearch);
     };
   }, [open]);
+  // Keep a component visit scoped to its preview, including on wide screens.
+  const prefetch = path.startsWith("/components/") ? false : null;
   const nav = (
     <nav aria-label="Documentation">
       {pages.map(([href, name]) => (
         <Link
+          prefetch={prefetch}
           key={href}
           className="guide-nav-link"
           href={href}
@@ -84,7 +87,7 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
   return (
     <header className="guide-head">
       <div>
-        <Link href="/" className="tact-brand">
+        <Link prefetch={prefetch} href="/" className="tact-brand">
           <svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor">
             {/* Cut through both tiles as the front tile moves. */}
             <clipPath id={tileCutout}>
@@ -200,6 +203,7 @@ export function GuideLinks({ close }: { close?: () => void }) {
           <p>{group}</p>
           {names.map((name) => (
             <Link
+              prefetch={library ? false : null}
               key={name}
               href={prefix + slug(name)}
               onClick={close}

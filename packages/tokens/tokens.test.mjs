@@ -173,3 +173,22 @@ for (const mode of modes) {
     }
   });
 }
+
+test("corner presets preserve the radius hierarchy and leave full rounding alone", () => {
+  const css = read("tokens.css");
+  const roles = ["detail", "item", "control", "surface", "overlay", "display"];
+  for (const preset of ["sharp", "crisp", "round", "soft"]) {
+    const block = css.split(`[data-tact-corners="${preset}"]`)[1].split("}")[0];
+    let previous = 0;
+    for (const role of roles) {
+      const key = `corners.${preset}.${role}`;
+      const size = manifest[key].light;
+      assert(size > previous);
+      assert.equal(size, manifest[key].dark);
+      if (preset === "round") assert.equal(size, manifest[`radius.${role}`].light);
+      assert(block.includes(`var(--tact-corners-${preset}-${role})`));
+      previous = size;
+    }
+    assert(!block.includes("radius-full"));
+  }
+});

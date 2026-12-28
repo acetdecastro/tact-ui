@@ -1,11 +1,13 @@
 {
   "name": "@tact-ui/react",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "files": [
     "dist",
     "fonts",
-    "NOTICE.md"
+    "NOTICE.md",
+    "LICENSE",
+    "dist/catalog.json"
   ],
   "sideEffects": [
     "**/*.css"
@@ -20,17 +22,30 @@
     "./icons": {
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
-    }
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "import": "./dist/calendar.js"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "import": "./dist/charts.js"
+    },
+    "./data-table": {
+      "types": "./dist/data-table.d.ts",
+      "import": "./dist/data-table.js"
+    },
+    "./catalog.json": "./dist/catalog.json"
   },
   "scripts": {
-    "build": "tsc && npm run css",
+    "build": "tsc && npm run css && node ../../scripts/build-catalog.mjs",
     "css": "tailwindcss -i src/styles/index.css -o dist/styles.css --minify",
     "watch:ts": "tsc --watch",
     "watch:css": "npm run css -- --watch=always"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
-    "@tact-ui/tokens": "2.2.0",
+    "@tact-ui/tokens": "2.3.0",
     "kubai-icons-react": "0.35.2",
     "react-day-picker": "9.14.0"
   },
@@ -48,5 +63,6 @@
     "directory": "packages/react"
   },
   "homepage": "https://github.com/acetdecastro/tact-ui#readme",
-  "description": "Accessible React components, Kubai icons, fonts and precompiled CSS for tact-ui"
+  "description": "Accessible React components, Kubai icons, fonts and precompiled CSS for tact-ui",
+  "license": "MIT"
 }

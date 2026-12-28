@@ -1,15 +1,75 @@
 "use client";
+import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
-import * as workspace from "./workspace-examples";
-import * as core from "./examples";
-import * as forms from "./form-examples";
-import * as overlays from "./overlay-examples";
-import { guides } from "./registry";
-import type { Guide } from "./guides";
 
-export const components: Record<string, Guide & { Preview: ComponentType }> = Object.fromEntries(
-  Object.entries({ ...workspace, ...core, ...forms, ...overlays }).map(([key, Preview]) => {
-    const name = key.replace(/Example$/, "");
-    return [name, { ...guides[name], Preview }];
-  }),
-);
+export const components: Record<string, ComponentType> = {
+  Sidebar: dynamic(() => import("./previews/Sidebar").then((m) => m.SidebarExample)),
+  NavigationGroup: dynamic(() =>
+    import("./previews/NavigationGroup").then((m) => m.NavigationGroupExample),
+  ),
+  Breadcrumbs: dynamic(() => import("./previews/Breadcrumbs").then((m) => m.BreadcrumbsExample)),
+  CommandPalette: dynamic(() =>
+    import("./previews/CommandPalette").then((m) => m.CommandPaletteExample),
+  ),
+  Container: dynamic(() => import("./previews/Container").then((m) => m.ContainerExample)),
+  Stack: dynamic(() => import("./previews/Stack").then((m) => m.StackExample)),
+  Inline: dynamic(() => import("./previews/Inline").then((m) => m.InlineExample)),
+  Divider: dynamic(() => import("./previews/Divider").then((m) => m.DividerExample)),
+  Card: dynamic(() => import("./previews/Card").then((m) => m.CardExample)),
+  Collapsible: dynamic(() => import("./previews/Collapsible").then((m) => m.CollapsibleExample)),
+  Tabs: dynamic(() => import("./previews/Tabs").then((m) => m.TabsExample)),
+  Text: dynamic(() => import("./previews/Text").then((m) => m.TextExample)),
+  Heading: dynamic(() => import("./previews/Heading").then((m) => m.HeadingExample)),
+  Metric: dynamic(() => import("./previews/Metric").then((m) => m.MetricExample)),
+  ListRow: dynamic(() => import("./previews/ListRow").then((m) => m.ListRowExample)),
+  Avatar: dynamic(() => import("./previews/Avatar").then((m) => m.AvatarExample)),
+  AvatarGroup: dynamic(() => import("./previews/AvatarGroup").then((m) => m.AvatarGroupExample)),
+  Timeline: dynamic(() => import("./previews/Timeline").then((m) => m.TimelineExample)),
+  Progress: dynamic(() => import("./previews/Progress").then((m) => m.ProgressExample)),
+  Status: dynamic(() => import("./previews/Status").then((m) => m.StatusExample)),
+  Notice: dynamic(() => import("./previews/Notice").then((m) => m.NoticeExample)),
+  Button: dynamic(() => import("./previews/Button").then((m) => m.ButtonExample)),
+  IconButton: dynamic(() => import("./previews/IconButton").then((m) => m.IconButtonExample)),
+  Link: dynamic(() => import("./previews/Link").then((m) => m.LinkExample)),
+  InputGroup: dynamic(() => import("./previews/InputGroup").then((m) => m.InputGroupExample)),
+  DateRangePicker: dynamic(() =>
+    import("./previews/DateRangePicker").then((m) => m.DateRangePickerExample),
+  ),
+  MultiSelect: dynamic(() => import("./previews/MultiSelect").then((m) => m.MultiSelectExample)),
+  FileUpload: dynamic(() => import("./previews/FileUpload").then((m) => m.FileUploadExample)),
+  InlineEdit: dynamic(() => import("./previews/InlineEdit").then((m) => m.InlineEditExample)),
+  Field: dynamic(() => import("./previews/Field").then((m) => m.FieldExample)),
+  Label: dynamic(() => import("./previews/Label").then((m) => m.LabelExample)),
+  TextInput: dynamic(() => import("./previews/TextInput").then((m) => m.TextInputExample)),
+  Textarea: dynamic(() => import("./previews/Textarea").then((m) => m.TextareaExample)),
+  NumberField: dynamic(() => import("./previews/NumberField").then((m) => m.NumberFieldExample)),
+  DateField: dynamic(() => import("./previews/DateField").then((m) => m.DateFieldExample)),
+  Calendar: dynamic(() => import("./previews/Calendar").then((m) => m.CalendarExample)),
+  Checkbox: dynamic(() => import("./previews/Checkbox").then((m) => m.CheckboxExample)),
+  Select: dynamic(() => import("./previews/Select").then((m) => m.SelectExample)),
+  Combobox: dynamic(() => import("./previews/Combobox").then((m) => m.ComboboxExample)),
+  Autocomplete: dynamic(() => import("./previews/Autocomplete").then((m) => m.AutocompleteExample)),
+  SegmentedControl: dynamic(() =>
+    import("./previews/SegmentedControl").then((m) => m.SegmentedControlExample),
+  ),
+  Switch: dynamic(() => import("./previews/Switch").then((m) => m.SwitchExample)),
+  Dialog: dynamic(() => import("./previews/Dialog").then((m) => m.DialogExample)),
+  AlertDialog: dynamic(() => import("./previews/AlertDialog").then((m) => m.AlertDialogExample)),
+  Drawer: dynamic(() => import("./previews/Drawer").then((m) => m.DrawerExample)),
+  Popover: dynamic(() => import("./previews/Popover").then((m) => m.PopoverExample)),
+  ContextMenu: dynamic(() => import("./previews/ContextMenu").then((m) => m.ContextMenuExample)),
+  Menu: dynamic(() => import("./previews/Menu").then((m) => m.MenuExample)),
+  Tooltip: dynamic(() => import("./previews/Tooltip").then((m) => m.TooltipExample)),
+  Toast: dynamic(() => import("./previews/Toast").then((m) => m.ToastExample)),
+  LineChart: dynamic(() => import("./previews/LineChart").then((m) => m.LineChartExample)),
+  Sparkline: dynamic(() => import("./previews/Sparkline").then((m) => m.SparklineExample)),
+  Trend: dynamic(() => import("./previews/Trend").then((m) => m.TrendExample)),
+  Table: dynamic(() => import("./previews/Table").then((m) => m.TableExample)),
+  DataTable: dynamic(() => import("./previews/DataTable").then((m) => m.DataTableExample)),
+  ActionBar: dynamic(() => import("./previews/ActionBar").then((m) => m.ActionBarExample)),
+  FilterBar: dynamic(() => import("./previews/FilterBar").then((m) => m.FilterBarExample)),
+  FilterChip: dynamic(() => import("./previews/FilterChip").then((m) => m.FilterChipExample)),
+  EmptyState: dynamic(() => import("./previews/EmptyState").then((m) => m.EmptyStateExample)),
+  Skeleton: dynamic(() => import("./previews/Skeleton").then((m) => m.SkeletonExample)),
+  Pagination: dynamic(() => import("./previews/Pagination").then((m) => m.PaginationExample)),
+};

@@ -19,6 +19,13 @@ const dir = mkdtempSync(join(root, ".check-guides-"));
 try {
   const app = join(root, "apps/showcase");
   process.chdir(app);
+  const { catalog } = await import("../apps/showcase/docs/catalog.ts");
+  const documented = new Set([
+    ...catalog.components.flatMap((item) => item.exports),
+    ...catalog.utilities.map((item) => item.name),
+    ...catalog.icons,
+  ]);
+  assert.deepEqual(documented, new Set(Object.keys(reactPackage)), "Catalog and runtime exports differ");
   assert.equal(new Set(links.map(({ href }) => href)).size, links.length, "Duplicate guide path");
   for (const name of allComponents) {
     const symbols = name === "Toast" ? ["ToastProvider", "useToast"] : [name];

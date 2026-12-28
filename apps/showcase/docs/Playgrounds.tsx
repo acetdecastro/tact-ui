@@ -24,7 +24,8 @@ import {
   Switch,
 } from "@tact-ui/react";
 import { tokens } from "@tact-ui/tokens";
-import { Code, useCopy } from "./Shared";
+import { useCopy } from "./Shared";
+import { Code } from "./Code";
 import { Book } from "../folio/Book";
 import { SaveBook } from "./SaveBook";
 import { sections, slug } from "./routes";

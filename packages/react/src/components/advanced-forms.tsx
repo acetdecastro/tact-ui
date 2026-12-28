@@ -1,7 +1,7 @@
 "use client";
-import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { InputGroup } from "./form-layout.js";
+import { useId, useRef, useState } from "react";
 import { ChevronDownIcon, CheckIcon, XIcon } from "../icons.js";
-import { cn } from "../lib/utils.js";
 import { Button, IconButton } from "./button.js";
 import { DateField, type DateFieldProps } from "./date-field.js";
 import { TextInput } from "./input.js";
@@ -9,20 +9,6 @@ import { Popover } from "./popover.js";
 import { Checkbox } from "./toggles.js";
 import { Label } from "./layout.js";
 import type { SelectOption } from "./select.js";
-
-export function InputGroup({
-  label,
-  children,
-  className,
-  ...props
-}: ComponentProps<"fieldset"> & { label: string }) {
-  return (
-    <fieldset className={cn("tact-input-group", className)} {...props}>
-      <legend className="tact-label">{label}</legend>
-      {children}
-    </fieldset>
-  );
-}
 
 export type DateRange = { start: string; end: string };
 export interface DateRangePickerProps {
@@ -142,19 +128,6 @@ export function MultiSelect({ label, options, value, onValueChange, name, disabl
   );
 }
 
-export function FileUpload({
-  label,
-  className,
-  ...props
-}: Omit<ComponentProps<"input">, "type" | "value" | "defaultValue"> & { label: ReactNode }) {
-  return (
-    <label className="tact-file tact-label">
-      {label}
-      <input {...props} type="file" className={cn("tact-input", className)} />
-    </label>
-  );
-}
-
 export function InlineEdit({
   label,
   value,
@@ -218,40 +191,5 @@ export function InlineEdit({
         <XIcon />
       </IconButton>
     </form>
-  );
-}
-
-export function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
-  return (
-    <Button
-      type="button"
-      size="sm"
-      variant="secondary"
-      aria-label={`Remove filter: ${label}`}
-      onClick={onRemove}
-    >
-      {label}
-      <XIcon size={16} />
-    </Button>
-  );
-}
-export function FilterBar({
-  children,
-  onClear,
-  label = "Active filters",
-  clearLabel = "Clear all",
-}: {
-  children: ReactNode;
-  onClear: () => void;
-  label?: string;
-  clearLabel?: string;
-}) {
-  return (
-    <fieldset className="tact-filter-bar" aria-label={label}>
-      {children}
-      <Button type="button" size="sm" variant="ghost" onClick={onClear}>
-        {clearLabel}
-      </Button>
-    </fieldset>
   );
 }

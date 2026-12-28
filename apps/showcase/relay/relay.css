@@ -21,8 +21,8 @@
   --relay-sidebar: 4.75rem;
 }
 .relay-sidebar {
-  width:100%;
-  gap:0;
+  width: 100%;
+  gap: 0;
   container: relay-sidebar / inline-size;
   display: flex;
   flex-direction: column;
@@ -66,6 +66,9 @@
 .relay-brand svg {
   width: 1.1em;
 }
+.relay-sidebar-head .tact-button[aria-expanded="true"]:not(:hover, :focus-visible, :active) {
+  background: transparent;
+}
 .relay-nav {
   display: grid;
   flex: none;
@@ -77,7 +80,7 @@
 .tact-button.relay-account {
   gap: var(--tact-space-3);
   padding-inline: var(--tact-space-3);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   justify-content: flex-start;
 }
 .relay-nav .tact-button:not([aria-current]) {
@@ -121,7 +124,7 @@
   min-height: var(--tact-control-height);
   font-size: var(--tact-type-label);
   color: var(--tact-color-text-secondary);
-  border-radius: var(--tact-radius-md);
+  border-radius: var(--tact-radius-control);
   white-space: nowrap;
   outline-offset: -2px;
   transition: background var(--tact-duration-press);
@@ -441,5 +444,12 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
     border-color: CanvasText;
   }
 }
-.relay-commands {display:flex;align-items:center;gap:var(--tact-space-1)}
-.relay-meta:has(.relay-commands) {align-items:center;flex-wrap:wrap}
+.relay-commands {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-1);
+}
+.relay-meta:has(.relay-commands) {
+  align-items: center;
+  flex-wrap: wrap;
+}

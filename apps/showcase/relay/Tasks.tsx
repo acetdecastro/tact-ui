@@ -222,7 +222,7 @@ export function TaskList({
                 Assignee
               </TableHead>
               {heading("due", "Due date")}
-              <TableHead style={widths.style("Status")} hidden={hidden.includes("Status")}>
+              <TableHead align="end" style={widths.style("Status")} hidden={hidden.includes("Status")}>
                 Status
               </TableHead>
             </DataTableRow>
@@ -273,7 +273,7 @@ export function TaskList({
                   <TableCell>
                     <TaskDate task={task} />
                   </TableCell>
-                  <TableCell hidden={hidden.includes("Status")}>
+                  <TableCell align="end" hidden={hidden.includes("Status")}>
                     <Status
                       tone={done ? "success" : task.status === "in-progress" ? "information" : "neutral"}
                     >

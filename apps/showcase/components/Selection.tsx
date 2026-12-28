@@ -1,6 +1,6 @@
 "use client";
 import { Button, Checkbox, Select, Label, Popover, Stack } from "@tact-ui/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useMemo, useEffect, useRef, useState } from "react";
 import "./selection.css";
 
 // Scope selection to the rows on screen. Sorting the same records preserves selection.
@@ -82,7 +82,7 @@ export function useSelection(ids: (string | number)[], noun: string) {
 }
 
 export function useColumnWidths(table: string, defaults: Record<string, number>, hidden: string[]) {
-  const columns = Object.keys(defaults);
+  const columns = useMemo(() => Object.keys(defaults), [defaults]);
   const initial = { order: columns, pinned: "", compact: false };
   const [layout, setLayout] = useState(initial);
   const [chosen, choose] = useState(columns[0]);
@@ -131,16 +131,22 @@ export function useColumnWidths(table: string, defaults: Record<string, number>,
       setWidths({});
     }
   }, [key, defaults]);
-  function save(next: Record<string, number>) {
-    setWidths(next);
-    try {
-      sessionStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      /* In-memory resizing remains available. */
-    }
-  }
-  const visible = Object.keys(defaults).filter((name) => !hidden.includes(name));
-  const movable = layout.order.filter((name) => visible.includes(name) && name !== "Actions");
+  const save = useCallback(
+    (next: Record<string, number>) => {
+      setWidths(next);
+      try {
+        sessionStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        /* In-memory resizing remains available. */
+      }
+    },
+    [key],
+  );
+  const visible = useMemo(() => columns.filter((name) => !hidden.includes(name)), [columns, hidden]);
+  const movable = useMemo(
+    () => layout.order.filter((name) => visible.includes(name) && name !== "Actions"),
+    [layout.order, visible],
+  );
   const active = movable.includes(chosen) ? chosen : movable[0];
   const pinned = movable.includes(layout.pinned) ? layout.pinned : undefined;
   const free = movable.filter((name) => name !== pinned);
@@ -153,8 +159,16 @@ export function useColumnWidths(table: string, defaults: Record<string, number>,
       order: layout.order.map((name) => (name === other ? active : name === active ? other : name)),
     });
   }
-  const min = (name: string) => Math.max(8, Math.round(defaults[name] * 0.75));
-  const max = (name: string) => Math.min(60, Math.round(defaults[name] * 1.5));
+  const min = useCallback((name: string) => Math.max(8, Math.round(defaults[name] * 0.75)), [defaults]);
+  const max = useCallback((name: string) => Math.min(60, Math.round(defaults[name] * 1.5)), [defaults]);
+  const onColumnResize = useCallback(
+    (name: string, delta: number) =>
+      save({
+        ...widths,
+        [name]: Math.min(max(name), Math.max(min(name), (widths[name] ?? defaults[name]) + delta)),
+      }),
+    [save, widths, defaults, min, max],
+  );
   const total = visible.reduce((sum, name) => sum + (widths[name] ?? defaults[name]), 0);
   return {
     tableProps: {
@@ -163,11 +177,7 @@ export function useColumnWidths(table: string, defaults: Record<string, number>,
       pinned,
       resizable: movable,
       density: layout.compact ? ("compact" as const) : ("regular" as const),
-      onColumnResize: (name: string, delta: number) =>
-        save({
-          ...widths,
-          [name]: Math.min(max(name), Math.max(min(name), (widths[name] ?? defaults[name]) + delta)),
-        }),
+      onColumnResize,
     },
     style: (name: string) =>
       Object.keys(widths).length

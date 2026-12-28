@@ -33,7 +33,7 @@ test("one theme export includes independent accent pairs and shared corner and d
     expect(css).toContain(`--tact-color-action-primary-foreground: ${foreground};`);
   }
   expect(css).toContain('data-tact-theme="system" data-tact-density="compact"');
-  expect(css).toContain("--tact-radius-lg: .5rem;");
+  expect(css).toContain('data-tact-corners="crisp"');
   const defaults = themePreset("#888888", "round", "comfortable");
   expect(defaults.css).not.toContain("--tact-radius");
   expect(defaults.css).toContain('data-tact-density="comfortable"');

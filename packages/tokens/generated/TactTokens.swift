@@ -6,6 +6,64 @@ import Foundation
 #endif
 
 public enum TactTokens {
+    public enum Corners: String, Sendable, CaseIterable {
+        case sharp, crisp, round, soft
+
+        public var detail: CGFloat {
+            switch self {
+            case .sharp: TactTokens.cornersSharpDetail
+            case .crisp: TactTokens.cornersCrispDetail
+            case .round: TactTokens.cornersRoundDetail
+            case .soft: TactTokens.cornersSoftDetail
+            }
+        }
+
+        public var item: CGFloat {
+            switch self {
+            case .sharp: TactTokens.cornersSharpItem
+            case .crisp: TactTokens.cornersCrispItem
+            case .round: TactTokens.cornersRoundItem
+            case .soft: TactTokens.cornersSoftItem
+            }
+        }
+
+        public var control: CGFloat {
+            switch self {
+            case .sharp: TactTokens.cornersSharpControl
+            case .crisp: TactTokens.cornersCrispControl
+            case .round: TactTokens.cornersRoundControl
+            case .soft: TactTokens.cornersSoftControl
+            }
+        }
+
+        public var surface: CGFloat {
+            switch self {
+            case .sharp: TactTokens.cornersSharpSurface
+            case .crisp: TactTokens.cornersCrispSurface
+            case .round: TactTokens.cornersRoundSurface
+            case .soft: TactTokens.cornersSoftSurface
+            }
+        }
+
+        public var overlay: CGFloat {
+            switch self {
+            case .sharp: TactTokens.cornersSharpOverlay
+            case .crisp: TactTokens.cornersCrispOverlay
+            case .round: TactTokens.cornersRoundOverlay
+            case .soft: TactTokens.cornersSoftOverlay
+            }
+        }
+
+        public var display: CGFloat {
+            switch self {
+            case .sharp: TactTokens.cornersSharpDisplay
+            case .crisp: TactTokens.cornersCrispDisplay
+            case .round: TactTokens.cornersRoundDisplay
+            case .soft: TactTokens.cornersSoftDisplay
+            }
+        }
+    }
+
     public struct Appearance<Value: Sendable>: Sendable {
         public let light: Value
         public let dark: Value
@@ -52,7 +110,38 @@ public enum TactTokens {
     public static let radiusLg: CGFloat = 16
     public static let radiusXl: CGFloat = 24
     public static let radius2xl: CGFloat = 32
+    public static let radiusXs: CGFloat = 4
+    public static let radiusDetail: CGFloat = 4
+    public static let radiusItem: CGFloat = 8
+    public static let radiusControl: CGFloat = 12
+    public static let radiusSurface: CGFloat = 16
+    public static let radiusOverlay: CGFloat = 24
+    public static let radiusDisplay: CGFloat = 32
     public static let radiusFull: CGFloat = 9999
+    public static let cornersSharpDetail: CGFloat = 1
+    public static let cornersSharpItem: CGFloat = 2
+    public static let cornersSharpControl: CGFloat = 4
+    public static let cornersSharpSurface: CGFloat = 6
+    public static let cornersSharpOverlay: CGFloat = 8
+    public static let cornersSharpDisplay: CGFloat = 12
+    public static let cornersCrispDetail: CGFloat = 2
+    public static let cornersCrispItem: CGFloat = 4
+    public static let cornersCrispControl: CGFloat = 6
+    public static let cornersCrispSurface: CGFloat = 8
+    public static let cornersCrispOverlay: CGFloat = 12
+    public static let cornersCrispDisplay: CGFloat = 16
+    public static let cornersRoundDetail: CGFloat = 4
+    public static let cornersRoundItem: CGFloat = 8
+    public static let cornersRoundControl: CGFloat = 12
+    public static let cornersRoundSurface: CGFloat = 16
+    public static let cornersRoundOverlay: CGFloat = 24
+    public static let cornersRoundDisplay: CGFloat = 32
+    public static let cornersSoftDetail: CGFloat = 6
+    public static let cornersSoftItem: CGFloat = 12
+    public static let cornersSoftControl: CGFloat = 16
+    public static let cornersSoftSurface: CGFloat = 20
+    public static let cornersSoftOverlay: CGFloat = 28
+    public static let cornersSoftDisplay: CGFloat = 36
     public static let borderWidth: CGFloat = 1
     public static let blurBackdrop: CGFloat = 2
     public static let durationPress: Double = 0.12

@@ -352,7 +352,7 @@ function RelayContent({ fallback }: { fallback: React.ReactNode }) {
     );
   // Navigation resets drafts but must not restart a confirmation's timeout.
   return (
-    <ToastProvider countdown timeout={5000} limit={3}>
+    <ToastProvider timeout={5000} limit={3}>
       <Workspace
         current={current}
         lastToast={lastToast}

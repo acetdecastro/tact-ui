@@ -1,5 +1,9 @@
 # Upgrading tact-ui
 
+## Moving from 2.2 to 2.3
+
+Install both 2.3.0 packages with the [local installer](docs/distribution.md). Keep existing root imports and stylesheets. Check any utilities or unlayered host CSS that target shared components, since those rules now win over the components layer. Set `--tact-avatar-ring` on a group to match a custom surface. DataTable omits the last visible column’s resize handle. No storage changes are required.
+
 ## Moving from 2.1 to 2.2
 
 Install the matching React and token packages using the [local installer](docs/distribution.md). Existing imports continue to work. To adopt DataTable, replace Table and TableRow with DataTable and DataTableRow, pass column names in source order and keep hidden cells mounted. New date presets, Combobox grouping and toast countdowns are opt-in. Pass stable IDs to Timeline and AvatarGroup. Drawer footers now align with the bottom edge when space permits. The examples retain existing storage keys.

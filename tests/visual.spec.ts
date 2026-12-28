@@ -161,7 +161,11 @@ test("the typography guide renders all four local Sunghyun Sans weights", async 
       .sort(),
   );
   expect(loaded).toEqual(weights);
-  expect(files).toHaveLength(4);
+  await expect(page.locator(".guide-code code").first()).toHaveCSS(
+    "font-family",
+    /^"Geist Mono Variable",/,
+  );
+  expect(files).toHaveLength(5);
   for (const file of files) expect(new URL(file).origin).toBe(new URL(page.url()).origin);
 });
 test("component previews, source and accessible narrow layouts", async ({ page }) => {

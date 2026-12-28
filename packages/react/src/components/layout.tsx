@@ -3,6 +3,16 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/utils.js";
 
 type DivProps = ComponentProps<"div">;
+export type TactCorners = "sharp" | "crisp" | "round" | "soft";
+export interface TactProviderProps extends DivProps {
+  corners?: TactCorners;
+}
+
+/** Scope corner geometry to a subtree, including its portalled overlays. */
+export function TactProvider({ corners, ...props }: TactProviderProps) {
+  return <div data-tact-corners={corners} {...props} />;
+}
+
 export interface ContainerProps extends DivProps {
   size?: "sm" | "md" | "lg";
 }

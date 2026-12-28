@@ -1,20 +1,15 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import {
-  Autocomplete,
   Button,
   type ButtonProps,
   Checkbox,
-  Combobox,
-  Field,
   Heading,
   IconButton,
   Inline,
   Menu,
   MonitorIcon,
   MoonIcon,
-  DateField,
-  NumberField,
   PlusIcon,
   RotateCcwIcon,
   SegmentedControl,
@@ -23,9 +18,8 @@ import {
   SunIcon,
   Switch,
   Text,
-  Textarea,
-  TextInput,
 } from "@tact-ui/react";
+import dynamic from "next/dynamic";
 import { components } from "./Components";
 
 const themes = [
@@ -91,36 +85,20 @@ function ActionStates({ icon }: { icon: boolean }) {
   );
 }
 
-type StateProps = { disabled?: boolean; required?: boolean; onValueChange?: (value: unknown) => void };
-const fields: Record<string, (props: StateProps) => ReactNode> = {
-  Field: (props) => <TextInput {...props} />,
-  TextInput: (props) => <TextInput {...props} clearable placeholder="Title" />,
-  Textarea: (props) => <Textarea {...props} rows={2} />,
-  DateField: (props) => <DateField {...props} />,
-  NumberField: (props) => <NumberField {...props} min={1} />,
-  Select: (props) => (
-    <Select {...props} placeholder="Select" options={[{ label: "Folio", value: "folio" }]} />
-  ),
-  Combobox: (props) => <Combobox {...props} items={["Folio", "Ledger"]} />,
-  Autocomplete: (props) => <Autocomplete {...props} items={["Folio", "Ledger"]} />,
-};
-
-function FieldStates({ name }: { name: string }) {
-  const [empty, setEmpty] = useState(true);
-  const input = fields[name];
-  return (
-    <Stack className="w-full max-w-sm">
-      <Field label="Required" error={empty ? "Enter a value to continue." : undefined}>
-        {input({ required: true, onValueChange: (value) => setEmpty(!String(value ?? "").trim()) })}
-      </Field>
-      <Field label="Unavailable">{input({ disabled: true })}</Field>
-    </Stack>
-  );
-}
-
+const FieldStates = dynamic(() => import("./FieldStates").then((m) => m.FieldStates));
+const fieldNames = [
+  "Field",
+  "TextInput",
+  "Textarea",
+  "DateField",
+  "NumberField",
+  "Select",
+  "Combobox",
+  "Autocomplete",
+];
 function stateExamples(name: string) {
   if (name === "Button" || name === "IconButton") return <ActionStates icon={name === "IconButton"} />;
-  if (fields[name]) return <FieldStates name={name} />;
+  if (fieldNames.includes(name)) return <FieldStates name={name} />;
   if (name === "Checkbox" || name === "Switch") {
     const Control = name === "Checkbox" ? Checkbox : Switch;
     return (
@@ -149,7 +127,7 @@ export function Preview({ name, heading }: { name: string; heading?: ReactNode }
   const [theme, setTheme] = useState(themes[0]);
   const [compact, setCompact] = useState(false);
   const [key, reset] = useState(0);
-  const { Preview: Example } = components[name];
+  const Example = components[name];
   const states = stateExamples(name);
   const scope = {
     "data-tact-theme": theme.value,

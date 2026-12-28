@@ -235,6 +235,7 @@
   font-size: inherit;
 }
 .ledger-payments .tact-trend {
+  font-size: inherit;
   margin-inline-start: var(--tact-space-2);
 }
 .ledger-breakdown {
@@ -354,8 +355,14 @@
   font-size: inherit;
   letter-spacing: -0.017em;
 }
-.ledger-table.tact-table :is(th, td) {
-  padding-inline: 0.33em;
+/* Keep the DataTable grip gutter and compact row spacing in control. */
+@layer components {
+  .ledger-table.tact-table :is(th, td) {
+    padding-inline: 0.33em;
+  }
+}
+.ledger-table.tact-table th,
+.ledger-table[data-density="regular"] td {
   height: 2.83em;
 }
 .ledger-table.tact-table th {
@@ -456,7 +463,7 @@
   .ledger-plot {
     height: 8.5em;
   }
-  .ledger-table.tact-table :is(th, td) {
+  .ledger-table.tact-table th {
     padding-block: 0.25em;
   }
   .ledger-table th[data-column="Invoice"] {
@@ -468,9 +475,6 @@
   .ledger-table th[data-column="Issued"],
   .ledger-table th[data-column="Due date"] {
     width: 15.8%;
-  }
-  .ledger-table.tact-table th[data-align="end"] {
-    padding-right: 0.33em;
   }
   .ledger-table .ledger-customer {
     gap: 0.6em;
@@ -721,7 +725,7 @@
     gap: 0.36em;
     font-size: 0.82rem;
     padding: 0.55em 0.75em;
-    border-radius: var(--tact-radius-md);
+    border-radius: var(--tact-radius-control);
   }
   .ledger-head nav svg {
     width: 1.58em;
@@ -852,6 +856,6 @@
   margin-inline-end: var(--tact-space-3);
 }
 
-.ledger-table.tact-table td {
+.ledger-table.tact-table:not([data-density="compact"]) td {
   padding-block: 0.38em;
 }

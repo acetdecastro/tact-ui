@@ -1,10 +1,9 @@
-"use client";
 import { Preview } from "./Preview";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@tact-ui/react";
-import { Code } from "./Shared";
-import { components } from "./Components";
+import { Code } from "./Code";
+import { guides } from "./registry";
 export function ComponentArticle({ name, code }: { name: string; code: string }) {
-  const { group, description, usage, accessibility, props, anatomy, states } = components[name];
+  const { group, description, usage, accessibility, props, anatomy, states } = guides[name];
   return (
     <article className="guide-article">
       <p className="guide-eyebrow">{group}</p>

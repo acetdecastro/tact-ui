@@ -1,5 +1,8 @@
 // Removing or renaming an entry in these v1 imports requires a major version.
 export {
+  TactProvider,
+  type TactCorners,
+  type TactProviderProps,
   Sidebar,
   NavigationGroup,
   Breadcrumbs,

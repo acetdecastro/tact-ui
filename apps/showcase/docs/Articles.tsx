@@ -6,7 +6,7 @@ import { IconDirectory, TokenDirectory } from "./Directory";
 import { FirstComponent } from "./First";
 import { Install } from "./Intro";
 import { Icons, Motion, ScrollbarSample } from "./Playgrounds";
-import { Code } from "./Shared";
+import { Code } from "./Code";
 import { installCode, layoutCode } from "./snippets";
 
 function Scale({ prefix }: { prefix: string }) {
@@ -84,7 +84,7 @@ const pages: Record<string, [string, React.ReactNode]> = {
     <>
       <h2>Run this workspace</h2>
       <p>Use Node 24 and npm 11. Run these commands in the project root.</p>
-      <Code>{"npm ci\nnpm run dev"}</Code>
+      <Code language="bash">{"npm ci\nnpm run dev"}</Code>
       <p>
         Open the local site at port 3000. For a separate app, follow{" "}
         <Link href="/docs/installation">Installation</Link> first.
@@ -136,7 +136,7 @@ const pages: Record<string, [string, React.ReactNode]> = {
         values or <code>TactUI</code> for the SwiftUI button and card. The native examples live in{" "}
         <code>apps/swift-examples</code>.
       </p>
-      <Code>{`import SwiftUI
+      <Code language="swift">{`import SwiftUI
 import TactUI
 
 struct ReadingAction: View {
@@ -152,7 +152,7 @@ struct ReadingAction: View {
         Tailwind v4 projects can opt into the shared theme. Review semantic aliases such as primary and
         muted if your project already defines them.
       </p>
-      <Code>{'@import "tailwindcss";\n@import "@tact-ui/tokens/theme.css";'}</Code>
+      <Code language="css">{'@import "tailwindcss";\n@import "@tact-ui/tokens/theme.css";'}</Code>
     </>,
   ],
   "Design philosophy": [
@@ -189,7 +189,7 @@ struct ReadingAction: View {
         The primitive palette gives ink its value. The semantic role <code>color.text.primary</code>{" "}
         points to ink in light mode and frost in dark mode. A heading reads that role.
       </p>
-      <Code>{`.article {
+      <Code language="css">{`.article {
   color: var(--tact-color-text-primary);
   background: var(--tact-color-canvas);
   padding: var(--tact-space-6);
@@ -206,7 +206,7 @@ struct ReadingAction: View {
         Edit the typed JSON, regenerate the adapters and inspect both appearances. The drift check
         compares every generated file byte for byte.
       </p>
-      <Code>{"npm run tokens\nnpm run tokens:check\nnpm test"}</Code>
+      <Code language="bash">{"npm run tokens\nnpm run tokens:check\nnpm test"}</Code>
       <p>
         Start with <Link href="/docs/colors">colors</Link>, <Link href="/docs/typography">type</Link> and{" "}
         <Link href="/docs/spacing">spacing</Link>.
@@ -257,12 +257,15 @@ struct ReadingAction: View {
     </>,
   ],
   Radius: [
-    "Small radii frame controls. Larger curves distinguish overlays and primary actions.",
+    "Choose corners by role. Larger surfaces have more room for a curve.",
     <>
-      <Scale prefix="radius" />
+      <div data-tact-corners="round"><Scale prefix="radius" /></div>
       <p>
-        Choose <code>md</code> for a text input, <code>xl</code> for a dialog and <code>full</code> for
-        the primary capsule. Use a plain divider between list rows.
+        These values show Round, the default. Use <code>detail</code> for checkboxes,
+        <code> item</code> for menu rows, <code>control</code> for fields and buttons,
+        <code> surface</code> for cards and <code>overlay</code> for dialogs. Reserve
+        <code> display</code> for large previews. Try Sharp, Crisp, Round and Soft in the{" "}
+        <a href="/docs/theming#customizer">theme customizer</a>.
       </p>
     </>,
   ],
@@ -286,7 +289,7 @@ struct ReadingAction: View {
         takes the longer gesture duration. The web adapter resolves durations to zero when reduced motion
         is on.
       </p>
-      <Code>
+      <Code language="css">
         {".marker { transition: left var(--tact-duration-transition) var(--tact-ease-standard); }"}
       </Code>
     </>,
@@ -368,7 +371,7 @@ struct ReadingAction: View {
 </section>`}</Code>
       <p>
         Use light, dark or system for appearance and comfortable or compact for density. The showcase
-        restores appearance before paint. A consuming app owns its preference storage.
+        restores appearance and corners before paint. A consuming app owns its preference storage.
       </p>
       <h2>Product colors</h2>
       <p>

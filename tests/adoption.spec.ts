@@ -180,6 +180,7 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
   await page.getByRole("button", { name: "Preview list" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveCSS("--tact-color-action-primary-background", "#ffffff");
+  await expect(dialog).toHaveCSS("border-radius", "12px");
   await expect(dialog.getByRole("button", { name: "Done" })).toHaveCSS("min-height", "36px");
   await scan(page);
   await dialog.getByRole("button", { name: "Done" }).click();
@@ -196,6 +197,7 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
   await page.getByRole("button", { name: "Copy theme CSS" }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain('data-tact-density="compact"');
+  expect(text).toContain('data-tact-corners="crisp"');
   expect(text).toContain('.journal[data-tact-theme="dark"]');
   expect(text).toContain("--tact-color-action-primary-background: #ffffff");
   // Install under another class so the live preview cannot style the test samples.
@@ -222,6 +224,7 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
         section.className = "exported";
         section.dataset.tactTheme = theme;
         section.dataset.tactDensity = "compact";
+        section.dataset.tactCorners = "crisp";
         document.body.append(section);
         const value = appearance(section);
         section.remove();

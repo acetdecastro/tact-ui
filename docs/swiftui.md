@@ -77,6 +77,10 @@ swift test
 
 Tests compare semantic colors, shadow fields, typography, dimensions, icon metrics, density, timing curves and durations against the manifest. Tests also compare the original names with web values. The generated file and the status example type-check with Apple Swift 6.1.2 on arm64 macOS. Device rendering, Dynamic Type and assistive technology still need native testing.
 
+## Corner presets
+
+Set `.tactCorners(.soft)` on a parent view to style its descendants. Choose `.sharp`, `.crisp`, `.round` (default) or `.soft`. A nested modifier can override the parent. `TactButtonStyle` reads the control radius and `TactCard` reads the surface radius. Custom views can read `@Environment(\.tactCorners) private var corners` and use `corners.item` or `corners.overlay`. The token generator supplies all six roles from the same source as CSS.
+
 ## Platform mapping
 
 | Shared decision | SwiftUI behavior |
@@ -106,7 +110,7 @@ The [upstream Swift package](https://github.com/kubai087/kubai-icons-swift/blob/
 
 ## A task and its action
 
-Use the outlined card for one subject. The primary button follows the environment’s appearance, enabled state and Reduce Motion preference.
+Use the outlined card for one subject. The primary button now uses a continuous rounded rectangle with the control radius (Round defaults to `TactTokens.radiusMd`) for both the surface and hit shape. It replaces the original primary capsule. A thin border and upper highlight define the light appearance. In dark mode the lower inside edge shades the light fill. Pressing removes the contact shadow, and disabled buttons stay flat. Reduce Motion skips scaling and animation while preserving immediate press feedback.
 
 ```swift
 import SwiftUI

@@ -31,6 +31,31 @@ function web(token, mode) {
   }
 }
 
+const presets = Object.keys(source.corners).filter((key) => !key.startsWith("$"));
+const roles = Object.keys(source.corners.round);
+
+const radiusAliases = new Map(
+  roles.map((role) => {
+    const key = `radius.${role}`;
+    const reference = source.radius[role].$value.match(/^\{(radius\.[a-z0-9]+)\}$/);
+    if (!reference) throw new Error(`Expected a radius scale reference for ${key}`);
+    for (const preset of presets) {
+      if (manifest[`corners.${preset}.${role}`]?.type !== "dimension")
+        throw new Error(`Missing corner dimension for ${preset}.${role}`);
+    }
+    return [key, cssName(reference[1])];
+  }),
+);
+
+function cornerCSS(preset) {
+  const rules = roles.map(
+    (role) => `  ${radiusAliases.get(`radius.${role}`)}: var(--tact-corners-${preset}-${role});`,
+  );
+  return `:where([data-tact-corners="${preset}"]) {
+${rules.join("\n")}
+}`;
+}
+
 function tokenizeCSS() {
   const declarations = (filter, mode = "light") =>
     entries
@@ -45,8 +70,12 @@ function tokenizeCSS() {
       .join("\n");
   return `/* ${notice} */
 :where(:root) {
-${declarations((name) => !palette(name))}
+${declarations((name) => !palette(name) && !radiusAliases.has(name))}
 }
+:where(:root, [data-tact-corners]) {
+${Array.from(radiusAliases, ([key, size]) => `  ${cssName(key)}: var(${size});`).join("\n")}
+}
+${presets.map(cornerCSS).join("\n")}
 :where(:root, [data-tact-density="comfortable"]) {
 ${density("comfortable")}
 }
@@ -201,6 +230,20 @@ import Foundation
 #endif
 
 public enum TactTokens {
+    public enum Corners: String, Sendable, CaseIterable {
+        case ${presets.join(", ")}
+
+${roles
+  .map(
+    (role) => `        public var ${role}: CGFloat {
+            switch self {
+${presets.map((preset) => `            case .${preset}: TactTokens.${swiftName(`corners.${preset}.${role}`)}`).join("\n")}
+            }
+        }`,
+  )
+  .join("\n\n")}
+    }
+
     public struct Appearance<Value: Sendable>: Sendable {
         public let light: Value
         public let dark: Value

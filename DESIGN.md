@@ -45,7 +45,22 @@ Use locally served [Sunghyun Sans Std](https://cho.sh/mini/sans) in the showcase
 
 For prominent display text start near −0.04em tracking and 1.05 line height. The Folio promise and daily total scale beyond the base display role at desktop sizes. Use Medium for the Folio headline to preserve the open counters and space between adjacent letters. Keep body tracking close to natural. Test real long names, multi-line labels, dates and money before settling on a width.
 
-Use the small and medium radii for fields and list selections, large for contained previews, extra large for dialogs and full for primary capsules. A small optically aligned glyph can have a generous target. Avoid a capsule around each piece of data.
+### Corners
+
+Round is the default. Choose one preset per product or section with `data-tact-corners`, React `TactProvider` or SwiftUI `.tactCorners`. Appearance and density are independent. Values below are logical units at reference size.
+
+| Radius role | Sharp | Crisp | Round | Soft | Use |
+| --- | ---: | ---: | ---: | ---: | --- |
+| detail | 1 | 2 | 4 | 6 | Checkbox |
+| item | 2 | 4 | 8 | 12 | Menu option, tooltip, small button |
+| control | 4 | 6 | 12 | 16 | Field, default button, navigation selection |
+| surface | 6 | 8 | 16 | 20 | Card, menu, popover, toast, large button |
+| overlay | 8 | 12 | 24 | 28 | Dialog, drawer, command palette |
+| display | 12 | 16 | 32 | 36 | Large product preview |
+
+Use semantic variables such as `--tact-radius-control`. The original size tokens remain available. Button and IconButton share rounded rectangles across variants. Preserve hit targets when changing corners. For nested shapes, aim for an inner radius close to the outer radius minus the inset when the edges run together. Keep generous spacing around independent controls. Preserve circular avatars, calendar days, indicators, switch tracks, segmented controls and scrollbar thumbs across presets. Product artwork retains its own geometry.
+
+The primary capsules in the reference images have been retired. Give primary and destructive actions a fine edge, a top light derived from their fill and a small contact shadow. In dark mode shade the lower inside edge of the light fill. Secondary actions use a raised surface and a control border. Keep ghost actions flat. Remove the contact shadow on press, while busy and when disabled. Preserve the focus outline, skip scaling with reduced motion and let forced colors replace surface effects.
 
 ## Scrollbars
 

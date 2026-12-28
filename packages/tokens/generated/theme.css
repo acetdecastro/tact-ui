@@ -27,6 +27,13 @@
   --radius-tact-lg: var(--tact-radius-lg);
   --radius-tact-xl: var(--tact-radius-xl);
   --radius-tact-2xl: var(--tact-radius-2xl);
+  --radius-tact-xs: var(--tact-radius-xs);
+  --radius-tact-detail: var(--tact-radius-detail);
+  --radius-tact-item: var(--tact-radius-item);
+  --radius-tact-control: var(--tact-radius-control);
+  --radius-tact-surface: var(--tact-radius-surface);
+  --radius-tact-overlay: var(--tact-radius-overlay);
+  --radius-tact-display: var(--tact-radius-display);
   --radius-tact-full: var(--tact-radius-full);
   --blur-tact-backdrop: var(--tact-blur-backdrop);
   --ease-tact-standard: var(--tact-ease-standard);

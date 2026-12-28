@@ -74,7 +74,7 @@
   justify-content: center;
   background: var(--tact-color-surface-raised);
   border: var(--tact-border-width) solid var(--tact-color-border-subtle);
-  border-radius: var(--tact-radius-lg);
+  border-radius: var(--tact-radius-surface);
   box-shadow: var(--tact-shadow-md);
   font-size: var(--tact-type-label);
 }
@@ -236,13 +236,16 @@
 .tact-table[data-density] tr[data-selected] td[data-pinned] {
   background: color-mix(in srgb, var(--tact-color-text-primary) 10%, var(--tact-color-canvas));
 }
+.tact-table[data-density] {
+  --tact-grip-width: max(24px, var(--tact-space-6));
+}
 .tact-grip {
   position: absolute;
   inset-inline-end: 0;
   top: 15%;
   height: 70%;
   min-height: 24px;
-  width: 24px;
+  width: var(--tact-grip-width);
   border: 0;
   padding: 0;
   background: transparent;
@@ -250,14 +253,21 @@
   touch-action: none;
   color: var(--tact-color-border-subtle);
 }
-/* Leave room for the full hit target while keeping the divider optically thin. */
-.tact-table[data-density] thead th:has(> .tact-grip) {
-  padding-inline-end: var(--tact-space-6);
+/* Keep the hit target clear of sort controls and align values to their header. */
+.tact-table[data-density] thead th[data-resizable],
+.tact-table[data-density] tbody td[data-resizable][data-align="end"] {
+  padding-inline-end: calc(var(--tact-grip-width) + var(--tact-space-1));
 }
-.tact-table[data-density] tbody td[data-align="end"] {
-  padding-inline-end: var(--tact-space-6);
+.tact-table th[data-resizable] {
+  overflow-wrap: anywhere;
+}
+.tact-table th[data-resizable] .tact-table-sort {
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 .tact-grip::after {
+  opacity: 0;
+  transition: opacity var(--tact-duration-press) var(--tact-ease-standard);
   content: "";
   display: block;
   width: 1px;
@@ -265,6 +275,25 @@
   height: 65%;
   background: currentColor;
 }
+.tact-grip:focus-visible {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: -2px;
+}
 .tact-grip:is(:hover, :focus-visible, :active) {
   color: var(--tact-color-text-primary);
+}
+
+.tact-table thead:hover .tact-grip::after,
+.tact-grip:is(:focus-visible, :active)::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .tact-grip::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .tact-grip::after {
+    background: ButtonText;
+  }
 }
