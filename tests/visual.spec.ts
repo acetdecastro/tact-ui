@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { openPreview } from "./preview";
 import { allComponents, articles, slug } from "../apps/showcase/docs/routes";
 
 const captures = resolve(import.meta.dirname, "../docs/screenshots");
@@ -171,7 +172,7 @@ test("the typography guide renders all four local Sunghyun Sans weights", async 
 test("component previews, source and accessible narrow layouts", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   for (const name of allComponents) {
-    await page.goto(`/components/${slug(name)}`);
+    await openPreview(page, slug(name));
     await expect(page.locator("h1")).toHaveText(name);
     await expect(page.locator(".guide-preview")).toBeVisible();
     await expect(page.locator("pre")).toContainText(`function ${name}Example`);

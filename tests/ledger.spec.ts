@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { openPreview } from "./preview";
 
 const invoices = "/examples/invoices";
 const dashboard = "/examples/dashboard";
@@ -265,7 +266,7 @@ test("paying the last filtered row clamps pagination until Undo restores its pag
 test("table guide exposes horizontal keyboard scrolling only when the table overflows", async ({
   page,
 }) => {
-  await page.goto("/components/table");
+  await openPreview(page, "table");
   const region = page.getByRole("region", { name: "Payment history" });
   const table = region.getByRole("table");
   await expect(table).toBeVisible();

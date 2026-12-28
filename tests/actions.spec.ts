@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { openPreview } from "./preview";
 
 // Paint over the actual canvas to resolve color-mix() and the translucent selected fill.
 const contrast = (button: Locator, border = false) =>
@@ -109,7 +110,7 @@ for (const [component, before, after] of [
   test(`${component} keeps its button in place and exposes only the current action`, async ({
     page,
   }) => {
-    await page.goto(`/components/${component}`);
+    await openPreview(page, component);
     await page.evaluate(() => document.fonts.ready);
     const original = page.getByRole("button", { name: before, exact: true });
     const alternate = page.getByRole("button", { name: after, exact: true });
@@ -134,7 +135,7 @@ for (const [component, before, after] of [
 test("logging reserves the icon slot while pending and confirms once the total changes", async ({
   page,
 }) => {
-  await page.goto("/components/button");
+  await openPreview(page, "button");
   await page.evaluate(() => document.fonts.ready);
   const log = page.getByRole("button", { name: "Log 5 min" });
   const size = () => log.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight]);
@@ -169,7 +170,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         if (secondary) expect(await contrast(control, true)).toBeGreaterThanOrEqual(3);
       }
     };
-    await page.goto("/components/button");
+    await openPreview(page, "button");
     await page.evaluate(() => document.fonts.ready);
     const preview = page.locator(".guide-preview");
     for (const variant of ["primary", "secondary", "destructive", "ghost"]) {
@@ -220,7 +221,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("icon buttons share size radii and forced colors keep the focus outline", async ({ page }) => {
-  await page.goto("/components/icon-button");
+  await openPreview(page, "icon-button");
   const add = page.getByRole("button", { name: "Add book", exact: true });
   await expect(add).toHaveCSS("border-radius", "12px");
   await expect(add).toHaveCSS("box-shadow", /inset/);

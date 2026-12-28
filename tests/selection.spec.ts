@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
+import { openPreview } from "./preview";
 
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 const box = (p: Page, name: string) => p.getByRole("checkbox", { name, exact: true });
@@ -90,7 +91,7 @@ test("Folio removes just the selected sessions with a single Undo on mobile", as
 });
 
 test("ActionBar guide announces selection and returns focus on clear", async ({ page }) => {
-  await page.goto("/components/action-bar");
+  await openPreview(page, "action-bar");
   const first = page.getByRole("checkbox").first();
   await first.press("Space");
   await button(page, "Show total").click();

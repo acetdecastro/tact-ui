@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openPreview } from "./preview";
 
 async function pauseClock(page: Page) {
   const start = new Date("2027-01-04T12:00:00Z");
@@ -41,7 +42,7 @@ for (const [view, label, content] of [
 test("Replay keeps the placeholder still under reduced motion and forced colors", async ({ page }) => {
   await pauseClock(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/components/skeleton");
+  await openPreview(page, "skeleton");
   const preview = page.locator(".guide-preview");
   const shape = preview.locator(".tact-skeleton").first();
   await expect(shape).toHaveCSS("animation-name", "none");

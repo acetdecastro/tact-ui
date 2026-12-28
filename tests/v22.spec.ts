@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openPreview } from "./preview";
 const btn = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 async function delay(p: Page, product: string) {
   await p.addInitScript(
@@ -118,7 +119,7 @@ test("Relative date choices observe bounds and use local calendar days", async (
 test("action countdown pauses on hover, respects reduced motion and skips passive toasts", async ({
   page,
 }) => {
-  await page.goto("/components/toast");
+  await openPreview(page, "toast");
   await btn(page, "Preview stack").click();
   const bar = page.locator(".tact-toast-countdown");
   await expect(bar).toHaveCount(1);
@@ -151,7 +152,7 @@ test("Ledger rejects a payment without blocking the next one and retries just th
 test("the contributor roster opens by keyboard and timeline updates without navigation", async ({
   page,
 }) => {
-  await page.goto("/components/avatar-group");
+  await openPreview(page, "avatar-group");
   const more = btn(page, "+2 · Show all 4 members");
   await expect(more).toBeVisible();
   const overlaps = await page.locator(".guide-preview .tact-avatar").evaluateAll((avatars) => {
@@ -166,7 +167,7 @@ test("the contributor roster opens by keyboard and timeline updates without navi
   await expect(more).toBeFocused();
   await btn(page, "Expand").click();
   await expect(page.getByRole("group", { name: "Contributors" }).getByRole("img")).toHaveCount(4);
-  await page.goto("/components/timeline");
+  await openPreview(page, "timeline");
   const list = page.getByRole("list", { name: "Invoice activity" });
   await expect(list.getByRole("listitem")).toHaveCount(2);
   await btn(page, "Mark as paid").click();
@@ -279,7 +280,7 @@ test("Ledger keeps the Amount sort control clear of its resize target", async ({
 
 for (const name of ["table", "data-table"]) {
   test(`Compact toggles row spacing in the ${name} guide`, async ({ page }) => {
-    await page.goto(`/components/${name}`);
+    await openPreview(page, name);
     const row = page.locator(".guide-preview tbody tr").first();
     await expect(row).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

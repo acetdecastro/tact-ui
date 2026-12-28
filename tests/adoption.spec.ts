@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { openPreview } from "./preview";
 import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import { allComponents } from "../apps/showcase/docs/routes";
 import pkg from "../package.json" with { type: "json" };
@@ -105,7 +106,7 @@ test("the Card guide shows both compositions and keeps the task operable at phon
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto("/components/card");
+  await openPreview(page, "card");
   const preview = page.locator(".guide-preview");
   const card = preview.locator('[data-slot="card"]:visible');
   await expect(card.getByRole("heading", { level: 3 })).toHaveText("Website launch");
@@ -131,7 +132,7 @@ test("the Card guide shows both compositions and keeps the task operable at phon
 test("component details support local appearance, size, disabled and pending states", async ({
   page,
 }) => {
-  await page.goto("/components/button");
+  await openPreview(page, "button");
   await page.getByRole("button", { name: /Preview appearance/ }).click();
   await page.getByRole("menuitem", { name: "Dark" }).click();
   await expect(page.locator(".guide-preview")).toHaveCSS("background-color", "rgb(12, 12, 12)");
@@ -149,7 +150,7 @@ test("component details support local appearance, size, disabled and pending sta
 
 test("state previews show validation and recover on input", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/components/text-input");
+  await openPreview(page, "text-input");
   await page.locator("summary").click();
   const states = page.locator(".guide-states");
   const input = states.getByRole("textbox", { name: "Required" });
