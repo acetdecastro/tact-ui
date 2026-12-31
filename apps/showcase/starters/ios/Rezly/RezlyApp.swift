@@ -40,6 +40,13 @@ struct WaitlistView: View {
                 }
             }
             .navigationTitle("Waitlist")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    TactIconButton("Add party", icon: .plus, variant: .ghost) { adding = true }
+                        .disabled(store.parties == nil)
+                        .accessibilityIdentifier("queue.add")
+                }
+            }
             .sheet(isPresented: $adding) {
                 AddParty { party in
                     guard let list = store.parties else { return }
@@ -73,12 +80,6 @@ struct WaitlistView: View {
                     HStack { totals(waiting) }
                     VStack(alignment: .leading) { totals(waiting) }
                 }
-                Button { adding = true } label: {
-                    Label { Text("Add party") } icon: { TactIcon(.plus) }
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(TactButtonStyle())
-                .accessibilityIdentifier("queue.add")
                 Picker("Party status", selection: $showingSeated) {
                     Text("Waiting").tag(false)
                     Text("Seated").tag(true)

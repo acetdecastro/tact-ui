@@ -10,6 +10,7 @@ final class WaitlistTests: XCTestCase {
         let guest = "Morgan"
         let add = app.buttons["queue.add"]
         XCTAssertTrue(add.waitForExistence(timeout: 8))
+        XCTAssertEqual(add.label, "Add party")
         if #available(iOS 17, *) {
             try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped])
         }
