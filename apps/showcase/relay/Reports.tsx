@@ -2,7 +2,6 @@ import {
   Avatar,
   ChevronRightIcon,
   EmptyState,
-  Metric,
   Progress,
   Table,
   TableBody,
@@ -23,6 +22,8 @@ import {
   type Task,
   teamWorkload,
 } from "./model";
+import { MetricLink } from "./MetricLink";
+import { TaskPrompt } from "./TaskPrompt";
 import { TaskProgress } from "./TaskProgress";
 import { TaskDate, TaskList } from "./Tasks";
 import type { WorkProps } from "./ui";
@@ -90,9 +91,11 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
 
   function taskMetric(label: string, filters: Partial<Filters>) {
     return (
-      <Link href={tasksHref(filters)}>
-        <Metric label={label} value={filterTasks(workspace, filters).length} />
-      </Link>
+      <MetricLink
+        href={tasksHref(filters)}
+        label={label}
+        value={filterTasks(workspace, filters).length}
+      />
     );
   }
 
@@ -101,9 +104,7 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
     return (
       <>
         <div className="relay-metrics">
-          <Link href={projectsHref("", "active")}>
-            <Metric label="Active projects" value={totals.active} />
-          </Link>
+          <MetricLink href={projectsHref("", "active")} label="Active projects" value={totals.active} />
           {taskMetric("Overdue tasks", { status: "open", due: "overdue" })}
           {taskMetric("Tasks done", { status: "done" })}
         </div>
@@ -117,7 +118,7 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
                 href={projectsHref(project.id)}
                 next={next}
               >
-                <TaskProgress done={done} total={total} />
+                <TaskProgress done={done} total={total} pending={work.pendingProjects.has(project.id)} />
                 <span>{total ? `${done} of ${total}` : "No tasks"}</span>
               </ReportRow>
             );
@@ -170,7 +171,9 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
           {taskMetric("Due today", { status: "open", due: "today" })}
           {taskMetric("Upcoming", { status: "open", due: "upcoming" })}
         </div>
-        {open.length ? (
+        {!workspace.tasks.length ? (
+          <TaskPrompt firstUse editTask={work.editTask} />
+        ) : open.length ? (
           <TaskList {...work} tasks={open} byDeadline />
         ) : (
           <EmptyState title="All tasks complete">

@@ -63,6 +63,11 @@
   font-weight: var(--tact-weight-semibold);
   letter-spacing: -0.045em;
 }
+.relay-brand svg,
+.relay-auth-brand svg,
+.relay-loading svg {
+  color: var(--relay-accent);
+}
 .relay-brand svg {
   width: 1.1em;
 }
@@ -239,6 +244,7 @@
 .relay-empty-projects p {
   color: var(--tact-color-text-secondary);
   text-wrap: balance;
+  max-width: 36ch;
 }
 .relay-empty-projects .tact-button {
   margin-block-start: var(--tact-space-2);
@@ -296,8 +302,35 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
   max-width: 100%;
 }
 .relay-metrics .tact-metric-value {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-1);
   font-size: clamp(2rem, 4vw, var(--tact-type-display));
 }
+.relay-metrics svg {
+  color: var(--tact-color-text-muted);
+  transition: transform var(--tact-duration-press);
+}
+.relay-metrics a:is(:hover, :focus-visible) svg {
+  color: var(--relay-accent);
+  transform: translate(10%, -10%);
+}
+@media (forced-colors: none) {
+  .relay .relay-progress .tact-progress-indicator {
+    background: var(--relay-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .relay .relay-progress .tact-progress-indicator {
+      transition:
+        width var(--tact-duration-transition) var(--tact-ease-standard),
+        background-color var(--tact-duration-selection);
+    }
+  }
+  .relay .relay-progress[data-complete="true"] .tact-progress-indicator {
+    background: var(--tact-color-success);
+  }
+}
+
 .relay-today {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
@@ -310,7 +343,8 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
   font-weight: var(--tact-weight-semibold);
   letter-spacing: -0.025em;
 }
-.relay-section-heading svg {
+.relay-section-heading svg,
+.relay-next button svg {
   display: inline;
   vertical-align: -0.05em;
   margin-inline-start: var(--tact-space-1);
@@ -324,17 +358,22 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
   color: var(--tact-color-text-secondary);
 }
 .relay-next {
-  margin-top: var(--tact-space-6);
+  margin-top: var(--tact-space-4);
 }
 .relay-next button {
+  min-height: var(--tact-size-md);
   font-size: 1.125rem;
   line-height: 1.4;
   letter-spacing: -0.02em;
   text-align: start;
   font-weight: var(--tact-weight-semibold);
 }
-.relay-next p {
-  margin-top: var(--tact-space-1);
+.relay-next button:is(:hover, :focus-visible) svg {
+  color: var(--relay-accent);
+}
+.relay-today .tact-card-footer .tact-button[data-variant="ghost"] {
+  padding-inline: var(--tact-space-1);
+  gap: var(--tact-space-1);
 }
 .relay-today > section {
   padding-top: var(--tact-space-5);
@@ -349,27 +388,46 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
 .relay-queue button,
 .relay-queue p {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   width: 100%;
   min-height: var(--tact-size-md);
   gap: var(--tact-space-3);
   text-align: start;
-  padding-block: var(--tact-space-4);
+  padding-block: var(--tact-space-3);
   line-height: 1.35;
 }
-.relay-queue button {
+.relay-queue-task {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: var(--tact-space-3);
+  align-items: baseline;
   justify-content: space-between;
 }
 .relay-queue p {
-  align-items: center;
   color: var(--tact-color-text-secondary);
 }
 .relay-queue small {
   text-align: end;
   max-width: 44%;
 }
-.relay-queue [aria-pressed="true"] span {
-  font-weight: var(--tact-weight-medium);
+.relay-queue .tact-avatar {
+  transition:
+    color var(--tact-duration-selection),
+    background-color var(--tact-duration-selection);
+}
+.relay-queue [aria-pressed="true"] .tact-avatar {
+  color: var(--tact-color-action-primary-foreground);
+  background-color: var(--relay-accent);
+}
+.relay-queue [aria-pressed="true"] .relay-queue-task > span {
+  color: var(--relay-accent);
+  font-weight: var(--tact-weight-semibold);
+}
+@media (forced-colors: active) {
+  .relay-queue [aria-pressed="true"] .tact-avatar {
+    outline: 2px solid Highlight;
+  }
 }
 .relay-caption {
   margin-top: var(--tact-space-5);
@@ -378,16 +436,15 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
 .relay-metrics a:hover .tact-metric-label,
 .relay-section-heading a:hover,
 .relay-next button:hover,
-.relay-queue button:hover span {
+.relay-queue button:is(:hover, :focus-visible) .relay-queue-task > span {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
 @media (max-width: 60rem) {
-  .relay-queue button {
+  .relay-queue-task {
     flex-direction: column;
     gap: var(--tact-space-1);
-    padding-block: var(--tact-space-3);
   }
   .relay-queue small {
     text-align: start;
@@ -440,14 +497,11 @@ body:has(.tact-toast) .relay-main :is(button, a, [tabindex]) {
     font-size: var(--tact-type-label);
     padding-inline: var(--tact-space-3);
   }
-  .relay-queue button {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: var(--tact-space-2);
+  .relay-today .tact-card-footer {
+    column-gap: var(--tact-space-1);
   }
-  .relay-queue small {
-    max-width: 42%;
-    text-align: end;
+  .relay-queue button {
+    padding-block: var(--tact-space-2);
   }
 }
 @media (prefers-reduced-motion: reduce) {

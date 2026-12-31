@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import {
   ArrowLeftIcon,
   Button,
-  CheckIcon,
   EyeIcon,
   EyeOffIcon,
   Field,
@@ -17,31 +16,12 @@ import { DemoIndicator, FailureSimulator } from "../components/FailureSimulator"
 import { Appearance } from "../components/Appearance";
 import type { Identity } from "./model";
 import { RelayMark } from "./RelayMark";
+import { ProjectFolder } from "./ProjectFolder";
 import "./auth.css";
 
 const demo = { name: "Alex Reyes", workspace: "Forma Studio" };
 const email = "alex@example.com";
 const password = "relay-demo";
-
-function ProjectFolder({ open }: { open: boolean }) {
-  return (
-    <div className="relay-auth-folder" aria-hidden="true" data-open={open}>
-      <div className="relay-auth-paper" />
-      <div className="relay-auth-list">
-        <span>
-          <CheckIcon />
-        </span>
-        <span>
-          <CheckIcon />
-        </span>
-        <span />
-      </div>
-      <div className="relay-auth-cover">
-        <RelayMark />
-      </div>
-    </div>
-  );
-}
 
 type AuthProps = { onEnter: (identity: Identity, registered: boolean) => void };
 

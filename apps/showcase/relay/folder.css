@@ -1,0 +1,123 @@
+/* Keep the graphite and paper materials consistent under both appearances. The sleeve picks up Relay’s indigo. */
+.relay-folder {
+  position: relative;
+  width: 24em;
+  aspect-ratio: 1.32;
+  flex: none;
+  margin-inline: auto;
+  font-size: clamp(0.75rem, 1.13vw, 1rem);
+  background: linear-gradient(110deg, #363636, #141414);
+  border-radius: 1.4em;
+  box-shadow:
+    0 0.2em 0.4em #0004,
+    0 1em 1.8em -0.6em #0004,
+    0 3em 4em -1.2em #0003;
+  transform: translateY(10%) rotate(-5deg);
+}
+.relay-folder::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -10%;
+  width: 43%;
+  height: 30%;
+  border-radius: 1.3em;
+  background: #353535;
+  transform-origin: top left;
+  transform: skewX(24deg);
+}
+.relay-paper,
+.relay-list {
+  position: absolute;
+  inset: -4% 6% 16%;
+  border-radius: 0.75em;
+  background: linear-gradient(170deg, #fff, #d0d0d0);
+  box-shadow:
+    inset 0 0 0 1px #0001,
+    0 0.2em 0.4em #0002,
+    0 1em 2em #0002;
+  transform: rotate(10deg);
+  transition: transform var(--tact-duration-transition) var(--tact-ease-standard);
+}
+.relay-list {
+  top: -18%;
+  padding: 1.6em;
+  color: white;
+  transform: rotate(-2deg);
+}
+.relay-list span {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  margin-block-end: 0.76em;
+}
+.relay-list span::after {
+  content: "";
+  height: 0.45em;
+  width: 65%;
+  background: #d7d7d7;
+  border-radius: 1em;
+}
+.relay-list span:nth-child(2)::after {
+  width: 48%;
+}
+.relay-list svg,
+.relay-list span:empty::before {
+  content: "";
+  width: 1.25em;
+  height: 1.25em;
+  background: #343434;
+  padding: 0.14em;
+  border-radius: 50%;
+}
+.relay-list span:empty::before {
+  background: none;
+  border: 0.12em solid #888;
+}
+.relay-folder[data-open="true"] .relay-list {
+  transform: translateY(-6%) rotate(-4deg);
+}
+.relay-folder[data-open="true"] .relay-paper {
+  transform: translateY(-6%) rotate(12deg);
+}
+.relay-cover {
+  position: absolute;
+  inset: 24% -1% -1%;
+  border-radius: 1.25em;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(70deg, #fff1 0, transparent 1px 2px),
+    linear-gradient(145deg, color-mix(in srgb, #404040 65%, var(--relay-accent)), #121212 85%);
+  box-shadow:
+    inset 0 0.12em 0.18em #fff4,
+    inset 0 -0.18em 0.25em #000b,
+    0 -0.12em 0.24em #0002,
+    0 -0.8em 1em -0.3em #0002;
+  transform: perspective(30em) rotateX(-5deg);
+}
+.relay-cover svg {
+  width: 3.6em;
+  height: 3.6em;
+  color: #d5d5d5;
+  filter: drop-shadow(0 0.08em 0.1em #000);
+}
+@media (max-width: 50rem) {
+  .relay-folder {
+    font-size: clamp(0.375rem, 1.1vw, 0.5rem);
+  }
+}
+@media (max-width: 50rem) and (max-height: 47rem) {
+  .relay-auth .relay-folder {
+    display: none;
+  }
+}
+.relay-folder[data-empty="true"] {
+  font-size: 0.3125rem;
+  margin-block: var(--tact-space-6) var(--tact-space-8);
+}
+@media (forced-colors: active) {
+  .relay-folder {
+    display: none;
+  }
+}

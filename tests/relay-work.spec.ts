@@ -294,10 +294,71 @@ test("task search and sort survive switching to stacked rows", async ({ page }) 
   await expect(rows.last()).toContainText("No date");
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(button(page, "Due date")).toHaveCount(0);
+  await button(page, "Filters and sort").press("Enter");
+  await expect(page.getByRole("combobox", { name: "Sort tasks" })).toHaveText("Earliest due first");
   await choose(page, "Sort tasks", "Latest due first");
+  await button(page, "Apply").press("Enter");
+  await expect(button(page, "Filters and sort")).toBeFocused();
   await expect(rows.last()).toContainText("No date");
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator(".relay-tasks th[aria-sort]")).toHaveAttribute("aria-sort", "descending");
   await button(page, "Task").press("Enter");
   await expect(page.locator(".relay-tasks th[aria-sort]")).toHaveAttribute("aria-sort", "ascending");
+});
+
+test("phone task filters apply together and cancel without changing the list", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await start(page, "Tasks");
+  const trigger = button(page, "Filters and sort");
+  const sheet = page.getByRole("dialog", { name: "Filters and sort" });
+  const rows = page.locator(".relay-tasks tbody tr");
+  await expect(rows.first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await trigger.click();
+  await expect(sheet).toBeVisible();
+  await expect
+    .poll(async () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().bottom)))
+    .toBe(568);
+  await choose(page, "Due date", "Today");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(rows).toHaveCount(20);
+  await trigger.press("Enter");
+  await expect(sheet.getByRole("combobox", { name: "Due date" })).toHaveText("All dates");
+  await choose(page, "Due date", "Today");
+  await choose(page, "Status", "Open");
+  await expect(rows).toHaveCount(20);
+  await button(page, "Apply").press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(rows).toHaveCount(3);
+  await expect(page).toHaveURL(/due=today&status=open/);
+  await trigger.click();
+  await button(page, "Reset").click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await button(page, "Apply").press("Enter");
+  await expect(page.getByRole("searchbox", { name: "Search tasks" })).toBeFocused();
+  await expect(rows).toHaveCount(20);
+});
+
+test("the mobile task menu keeps saved views, columns and batch selection reachable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page, "Tasks");
+  const tools = button(page, "Task tools");
+  for (const name of ["Saved views", "Visible columns"]) {
+    await tools.press("Enter");
+    await page.getByRole("menuitem", { name }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tools).toBeFocused();
+  }
+  await tools.click();
+  await page.getByRole("menuitem", { name: "Select tasks" }).click();
+  await expect(button(page, "Cancel selection")).toBeFocused();
+  await page.getByRole("checkbox", { name: "Select Approve final copy" }).click();
+  await expect(page.getByRole("group", { name: "Selection actions" })).toContainText("1 selected");
+  await page.keyboard.press("Escape");
+  await expect(tools).toBeFocused();
+  await expect(page.getByRole("checkbox", { name: "Complete Approve final copy" })).not.toBeChecked();
 });

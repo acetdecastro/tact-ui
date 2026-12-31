@@ -8,6 +8,7 @@ import {
   IconButton,
   SearchIcon,
   Notice,
+  PlusIcon,
   ToastProvider,
   UndoIcon,
   useToast,
@@ -18,6 +19,7 @@ import { useEditors } from "./Editors";
 import { type Destination, relayHref, projectsHref, tasksHref, reportHref, reports } from "./links";
 import { applyChange, type Change, type Session, type Task, type TaskPatch, TODAY } from "./model";
 import { Overview } from "./Overview";
+import { ProjectFolder } from "./ProjectFolder";
 import { Projects } from "./Projects";
 import { Reports } from "./Reports";
 import { Sidebar } from "./Sidebar";
@@ -180,6 +182,16 @@ function WorkspaceView({
     );
     focusAfterChange(target);
   }
+  // Keep completed projects green while another project is still saving.
+  const pendingIds = new Set(
+    preview?.kind === "task" ? [preview.task.id] : preview?.kind === "batch" ? preview.ids : [],
+  );
+  const pendingProjects = new Set<string>();
+  if (pendingIds.size) {
+    for (const task of workspace.tasks) {
+      if (pendingIds.has(task.id)) pendingProjects.add(task.projectId);
+    }
+  }
   const work = {
     workspace,
     editProject,
@@ -187,8 +199,8 @@ function WorkspaceView({
     toggleTask,
     updateTasks,
     saving: attempt.pending,
-    pendingIds:
-      preview?.kind === "task" ? [preview.task.id] : preview?.kind === "batch" ? preview.ids : [],
+    pendingIds,
+    pendingProjects,
   };
   return (
     <div className="relay-shell" data-collapsed={session.collapsed}>
@@ -247,12 +259,17 @@ function WorkspaceView({
         )}
         {!workspace.projects.length ? (
           <div className="relay-empty-projects">
+            <ProjectFolder empty />
             <h1 id="relay-heading" tabIndex={-1}>
               No projects yet
             </h1>
-            <p>Create a project to start adding tasks.</p>
-            <Button id="relay-add-project" onClick={() => editProject()}>
-              New project
+            <p>Create a project, then add tasks and assign them to your team.</p>
+            <Button
+              id="relay-add-project"
+              data-kubai-trigger
+              onClick={(event) => editProject(undefined, event.currentTarget.id)}
+            >
+              <PlusIcon motion /> New project
             </Button>
           </div>
         ) : route.view === "tasks" ? (

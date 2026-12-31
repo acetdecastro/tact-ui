@@ -8,9 +8,7 @@ import {
   FilterBar,
   FilterChip,
   EmptyState,
-  PlusIcon,
   SearchIcon,
-  Select,
   Status,
   TableSortHead,
   TextInput,
@@ -23,21 +21,16 @@ import {
 } from "@tact-ui/react";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SavedViews } from "../components/SavedViews";
-import { useColumnWidths, ColumnPicker, useSelection } from "../components/Selection";
+import { RecordTools } from "../components/RecordTools";
+import { useColumnWidths, useSelection } from "../components/Selection";
 import { assignees, taskStatuses } from "./Editors";
+import { TaskPrompt } from "./TaskPrompt";
+import { dates, TaskFilterFields, TaskFilterSheet, TaskOrder } from "./TaskFilters";
 import { tasksHref } from "./links";
 import { type Filters, filterTasks, formatDate, type Task, type TaskPatch, TODAY } from "./model";
 import type { WorkProps } from "./ui";
 import "./work.css";
 
-const dates = [
-  { value: "all", label: "All dates" },
-  { value: "today", label: "Today" },
-  { value: "overdue", label: "Past dates" },
-  { value: "upcoming", label: "Upcoming" },
-  { value: "none", label: "No date" },
-];
 const titleOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 export function TaskDate({ task }: { task: Task }) {
@@ -83,7 +76,6 @@ export function TaskList({
     () => new Map(workspace.members.map((member) => [member.id, member.name])),
     [workspace.members],
   );
-  const pending = new Set(pendingIds);
   const ascending = order.endsWith("-asc");
   const visible = useMemo(() => {
     const matches = query
@@ -141,6 +133,15 @@ export function TaskList({
 
   return (
     <>
+      {filters && (
+        <div className="relay-filters">
+          <TaskFilterFields
+            workspace={workspace}
+            filters={filters}
+            onChange={(next) => router.push(tasksHref(next), { scroll: false })}
+          />
+        </div>
+      )}
       <div className="relay-task-tools">
         <TextInput
           ref={searchInput}
@@ -155,20 +156,6 @@ export function TaskList({
           value={search}
           onValueChange={setSearch}
         />
-        <div className="relay-task-sort">
-          <Select
-            aria-label="Sort tasks"
-            value={order}
-            onValueChange={setOrder}
-            options={[
-              { value: "default", label: "Default order" },
-              { value: "title-asc", label: "Task A–Z" },
-              { value: "title-desc", label: "Task Z–A" },
-              { value: "due-asc", label: "Earliest due first" },
-              { value: "due-desc", label: "Latest due first" },
-            ]}
-          />
-        </div>
       </div>
       {(!!search || !!activeFilters.length) && (
         <FilterBar clearLabel="Reset filters" onClear={clear}>
@@ -197,34 +184,45 @@ export function TaskList({
         <output>
           {visible.length} {visible.length === 1 ? "task" : "tasks"}
         </output>
-        <div className="selection-tools">
-          {filters && !selection.mode && (
-            <SavedViews
-              scope="tasks"
-              current={{ filters: { ...filters }, search, order, hidden, customers: [] }}
-              restore={(view) => {
-                const { project, assignee, due, status } = view.filters;
-                router.push(tasksHref({ project, assignee, due, status }), { scroll: false });
-                setSearch(view.search);
-                setHidden(view.hidden);
-                setOrder(view.order);
-              }}
-            />
-          )}
-          {visible.length > 0 && (
-            <>
-              {!selection.mode && (
-                <ColumnPicker
-                  widths={widths.controls}
-                  columns={["Assignee", "Status"]}
-                  hidden={hidden}
-                  onChange={setHidden}
-                />
-              )}
-              {selection.controls}
-            </>
-          )}
+        {filters && (
+          <TaskFilterSheet
+            searchInput={searchInput}
+            workspace={workspace}
+            filters={filters}
+            order={order}
+            onSort={setOrder}
+            onChange={(next) => router.push(tasksHref(next), { scroll: false })}
+          />
+        )}
+        <div className="relay-task-sort">
+          <TaskOrder order={order} onSort={setOrder} />
         </div>
+        <RecordTools
+          noun="tasks"
+          hasRows={visible.length > 0}
+          selection={selection}
+          columns={{
+            widths: widths.controls,
+            columns: ["Assignee", "Status"],
+            hidden,
+            onChange: setHidden,
+          }}
+          views={
+            filters
+              ? {
+                  scope: "tasks",
+                  current: { filters: { ...filters }, search, order, hidden, customers: [] },
+                  restore(view) {
+                    const { project, assignee, due, status } = view.filters;
+                    router.push(tasksHref({ project, assignee, due, status }), { scroll: false });
+                    setSearch(view.search);
+                    setHidden(view.hidden);
+                    setOrder(view.order);
+                  },
+                }
+              : undefined
+          }
+        />
       </div>
       {visible.length ? (
         <DataTable {...widths.tableProps} stickyHeader className="relay-tasks" aria-label="Tasks">
@@ -245,7 +243,7 @@ export function TaskList({
               const done = task.status === "done";
               const project = projects.get(task.projectId);
               const owner = task.assigneeId && members.get(task.assigneeId);
-              const busy = pending.has(task.id);
+              const busy = pendingIds.has(task.id);
               const toggleId = `relay-toggle-${task.id}`;
               return (
                 <DataTableRow
@@ -287,7 +285,15 @@ export function TaskList({
                   </TableCell>
                   <TableCell align="end" hidden={hidden.includes("Status")}>
                     <Status
-                      tone={done ? "success" : task.status === "in-progress" ? "information" : "neutral"}
+                      tone={
+                        busy
+                          ? "neutral"
+                          : done
+                            ? "success"
+                            : task.status === "in-progress"
+                              ? "information"
+                              : "neutral"
+                      }
                     >
                       {busy ? "Saving…" : taskStatuses.find((item) => item.value === task.status)?.label}
                     </Status>
@@ -299,21 +305,17 @@ export function TaskList({
         </DataTable>
       ) : (
         <EmptyState
-          state={query || activeFilters.length ? "filtered" : "first-use"}
-          title={query || activeFilters.length ? "No matching tasks" : "No tasks yet"}
+          state="filtered"
+          title="No matching tasks"
           description={
             query
               ? "Try another search or clear the search field."
-              : activeFilters.length
-                ? "Change or reset your filters to see more tasks."
-                : "Create a task to start tracking work."
+              : "Change or reset your filters to see more tasks."
           }
         >
-          {query || activeFilters.length ? (
-            <Button variant="ghost" onClick={clear}>
-              Show all tasks
-            </Button>
-          ) : null}
+          <Button variant="ghost" onClick={clear}>
+            Show all tasks
+          </Button>
         </EmptyState>
       )}
       <ActionBar count={selected.length} onClear={selection.clear}>
@@ -358,13 +360,7 @@ export function Tasks({ filters, ...work }: WorkProps & { filters: Filters }) {
   const tasks = filterTasks(workspace, filters);
   const filtered = Object.values(filters).some(Boolean);
 
-  function filter(key: keyof Filters) {
-    return {
-      value: filters[key] || "all",
-      onValueChange: (value: string) =>
-        router.push(tasksHref({ ...filters, [key]: value === "all" ? "" : value }), { scroll: false }),
-    };
-  }
+  const firstUse = !workspace.tasks.length && !filtered;
 
   return (
     <>
@@ -372,53 +368,26 @@ export function Tasks({ filters, ...work }: WorkProps & { filters: Filters }) {
         <h1 id="relay-heading" tabIndex={-1}>
           Tasks
         </h1>
-        <Button
-          data-kubai-trigger
-          id="relay-add-task"
-          onClick={(event) => editTask(undefined, filters.project, event.currentTarget.id)}
-        >
-          <PlusIcon motion /> New task
-        </Button>
+        {!firstUse && <TaskPrompt editTask={editTask} projectId={filters.project} />}
       </div>
       <div className="relay-work">
-        <div className="relay-filters">
-          <Select
-            aria-label="Project"
-            {...filter("project")}
-            options={[
-              { value: "all", label: "All projects" },
-              ...workspace.projects.map(({ id, name }) => ({ value: id, label: name })),
-            ]}
+        {firstUse ? (
+          <TaskPrompt firstUse editTask={editTask} />
+        ) : (
+          <TaskList
+            {...work}
+            tasks={tasks}
+            filters={filters}
+            resetFilters={
+              filtered
+                ? () => {
+                    router.push(tasksHref(), { scroll: false });
+                    document.getElementById("relay-heading")?.focus();
+                  }
+                : undefined
+            }
           />
-          <Select
-            aria-label="Assignee"
-            {...filter("assignee")}
-            options={[{ value: "all", label: "All assignees" }, ...assignees(workspace)]}
-          />
-          <Select aria-label="Due date" {...filter("due")} options={dates} />
-          <Select
-            aria-label="Status"
-            {...filter("status")}
-            options={[
-              { value: "all", label: "All statuses" },
-              { value: "open", label: "Open" },
-              ...taskStatuses,
-            ]}
-          />
-        </div>
-        <TaskList
-          {...work}
-          tasks={tasks}
-          filters={filters}
-          resetFilters={
-            filtered
-              ? () => {
-                  router.push(tasksHref(), { scroll: false });
-                  document.getElementById("relay-heading")?.focus();
-                }
-              : undefined
-          }
-        />
+        )}
       </div>
     </>
   );

@@ -117,7 +117,7 @@
 .relay-filters .tact-select {
   font-size: var(--tact-type-label);
 }
-.relay-filters .tact-select > span:first-of-type {
+:is(.relay-filters, .relay-filter-sheet, .relay-task-sort) .tact-select > span:first-of-type {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -264,6 +264,9 @@
   .relay-project-tasks {
     margin-bottom: var(--tact-space-4);
   }
+  .relay-task-count {
+    margin-block-end: var(--tact-space-2);
+  }
   .relay-tasks,
   .relay-tasks tbody {
     display: block;
@@ -277,7 +280,7 @@
   }
   .relay-tasks tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 4.5rem;
+    grid-template-columns: minmax(0, 1fr) auto 5.5rem;
     align-items: baseline;
     gap: var(--tact-space-1) var(--tact-space-3);
     border-block-start: var(--relay-line);
@@ -410,8 +413,28 @@
   gap: var(--tact-space-2);
   margin-top: var(--tact-space-3);
 }
+.relay-task-count output {
+  margin-inline-end: auto;
+}
+.relay-task-count .relay-filter-trigger,
 .relay-task-sort {
   display: none;
+}
+.relay-task-sort .tact-select,
+.relay-task-count .relay-filter-trigger {
+  padding-inline: var(--tact-space-3);
+  gap: var(--tact-space-2);
+  font-size: var(--tact-type-label);
+}
+@media (max-width: 44rem) {
+  .relay-filters,
+  .relay-filter-trigger + .relay-task-sort,
+  .relay-task-count:has([data-selecting]) .relay-task-sort {
+    display: none;
+  }
+  .relay-task-count:not(:has([data-selecting])) .relay-filter-trigger {
+    display: inline-flex;
+  }
 }
 @container (max-width: 38rem) {
   .relay-task-sort {

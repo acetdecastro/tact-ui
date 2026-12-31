@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Button,
   Card,
   CardContent,
@@ -8,13 +9,15 @@ import {
   CheckIcon,
   ChevronRightIcon,
   CircleCheckIcon,
-  Metric,
-  PlusIcon,
+  EditIcon,
+  UsersIcon,
 } from "@tact-ui/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { projectsHref, tasksHref } from "./links";
 import { formatDate, type ProjectSummary, summarizeProjects, TODAY, type Task } from "./model";
+import { TaskPrompt } from "./TaskPrompt";
+import { MetricLink } from "./MetricLink";
 import { TaskProgress } from "./TaskProgress";
 import type { WorkProps } from "./ui";
 
@@ -24,17 +27,20 @@ function Spotlight({
   workspace,
   saving,
   pendingIds,
+  pendingProjects,
   task,
   summary,
   toggleTask,
   editTask,
-}: WorkProps & { task: Task; summary: ProjectSummary }) {
+  nextTask,
+}: WorkProps & { task: Task; summary: ProjectSummary; nextTask?: () => void }) {
   const {
     project,
     counts: { done, total },
   } = summary;
   const assignee = workspace.members.find((person) => person.id === task.assigneeId);
-  const complete = task.status === "done";
+  const pending = pendingIds.has(task.id);
+  const complete = task.status === "done" && !pending;
   const deadline =
     task.due === TODAY
       ? "Due today"
@@ -42,7 +48,7 @@ function Spotlight({
         ? `Overdue · ${formatDate(task.due)}`
         : formatDate(task.due);
   return (
-    <Card>
+    <Card id="relay-spotlight">
       <CardHeader className="relay-section-heading">
         <CardTitle>
           <h2>
@@ -57,29 +63,31 @@ function Spotlight({
         </span>
       </CardHeader>
       <CardContent>
-        <TaskProgress done={done} total={total} />
+        <TaskProgress done={done} total={total} pending={pendingProjects.has(project.id)} />
         <div className="relay-next">
           <button
             type="button"
             id={`relay-preview-${task.id}`}
+            aria-description="Edit task"
             onClick={(event) => editTask(task, undefined, event.currentTarget.id)}
           >
-            {task.title}
+            {task.title} <EditIcon size={16} />
           </button>
           <p>
-            {assignee?.name ?? "Unassigned"} · {complete ? "Done" : deadline}
+            {assignee?.name ?? "Unassigned"} · {pending ? "Saving…" : complete ? "Done" : deadline}
           </p>
         </div>
       </CardContent>
       <CardFooter>
         <Button
           id={`relay-complete-${task.id}`}
-          loading={pendingIds.includes(task.id)}
+          loading={pending}
           disabled={saving}
           onClick={(event) => toggleTask(task, event.currentTarget.id)}
           aria-label="Complete task"
           aria-describedby={`relay-preview-${task.id}`}
           aria-pressed={complete}
+          title={complete ? "Reopen task" : undefined}
           alternate={{
             when: complete,
             content: (
@@ -91,6 +99,11 @@ function Spotlight({
         >
           Complete task
         </Button>
+        {complete && nextTask && (
+          <Button size="sm" variant="ghost" onClick={nextTask}>
+            Next task <ChevronRightIcon size={16} />
+          </Button>
+        )}
       </CardFooter>
     </Card>
   );
@@ -101,6 +114,14 @@ export function Overview(work: WorkProps) {
   const { totals, due, projects } = useMemo(() => summarizeProjects(workspace), [workspace]);
   // Keep the completed item in place so its final progress and toggle remain visible.
   const [selected, setSelected] = useState<string>();
+  const names = useMemo(
+    () => new Map(workspace.members.map(({ id, name }) => [id, name])),
+    [workspace.members],
+  );
+  function choose(task: Task) {
+    setSelected(task.id);
+    requestAnimationFrame(() => document.getElementById(`relay-complete-${task.id}`)?.focus());
+  }
   const focus =
     (selected ? workspace.tasks.find((task) => task.id === selected) : undefined) ??
     due[0] ??
@@ -114,75 +135,77 @@ export function Overview(work: WorkProps) {
         <h1 id="relay-heading" tabIndex={-1}>
           Overview
         </h1>
-        <Button
-          variant="secondary"
-          data-kubai-trigger
-          id="relay-add-task"
-          onClick={(event) => editTask(undefined, undefined, event.currentTarget.id)}
-        >
-          <PlusIcon motion size={16} /> New task
-        </Button>
+        {workspace.tasks.length > 0 && <TaskPrompt editTask={editTask} secondary />}
       </div>
       <div className="relay-metrics">
-        <Link href={tasksHref(today)}>
-          <Metric label="Due today" value={totals.due} />
-        </Link>
-        <Link href={projectsHref("", "active")}>
-          <Metric label="Active projects" value={totals.active} />
-        </Link>
-        <Link href={tasksHref({ status: "done" })}>
-          <Metric label="Tasks done" value={totals.done} />
-        </Link>
+        <MetricLink href={tasksHref(today)} label="Due today" value={totals.due} />
+        <MetricLink href={projectsHref("", "active")} label="Active projects" value={totals.active} />
+        <MetricLink href={tasksHref({ status: "done" })} label="Tasks done" value={totals.done} />
       </div>
-      <div className="relay-today">
-        {focus && summary ? (
-          <Spotlight
-            {...work}
-            task={focus}
-            summary={summary}
-            toggleTask={(task, target) => {
-              setSelected(task.id);
-              work.toggleTask(task, target);
-            }}
-          />
-        ) : (
-          <section>
-            <h2>All tasks complete</h2>
-            <Link className="relay-text-link" href={projectsHref()}>
-              Review projects
-            </Link>
-          </section>
-        )}
-        <section className="relay-queue">
-          <h2>Due today</h2>
-          {due.length ? (
-            <ul>
-              {due.map((task) => (
-                <li key={task.id}>
-                  <button
-                    type="button"
-                    aria-pressed={task.id === focus?.id}
-                    onClick={() => {
-                      setSelected(task.id);
-                      requestAnimationFrame(() =>
-                        document.getElementById(`relay-complete-${task.id}`)?.focus(),
-                      );
-                    }}
-                  >
-                    <span>{task.title}</span>
-                    <small>{projects.get(task.projectId)?.project.name}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
+      {!workspace.tasks.length ? (
+        <TaskPrompt firstUse editTask={editTask} />
+      ) : (
+        <div className="relay-today">
+          {focus && summary ? (
+            <Spotlight
+              {...work}
+              task={focus}
+              summary={summary}
+              nextTask={due.length ? () => choose(due[0]) : undefined}
+              toggleTask={(task, target) => {
+                setSelected(task.id);
+                work.toggleTask(task, target);
+              }}
+            />
           ) : (
-            <p>
-              <CircleCheckIcon /> Nothing left for today.
-            </p>
+            <section>
+              <h2>All tasks complete</h2>
+              <Link className="relay-text-link" href={projectsHref()}>
+                Review projects
+              </Link>
+            </section>
           )}
-        </section>
-      </div>
-      {project && remaining && (
+          <section className="relay-queue">
+            <h2>Due today</h2>
+            {due.length ? (
+              <ul>
+                {due.map((task) => {
+                  const name = task.assigneeId && names.get(task.assigneeId);
+                  const owner = name ?? "Unassigned";
+                  return (
+                    <li key={task.id}>
+                      <button
+                        type="button"
+                        aria-pressed={task.id === focus?.id}
+                        aria-controls="relay-spotlight"
+                        aria-description={`Show task · ${owner}`}
+                        title={owner}
+                        onClick={() => choose(task)}
+                      >
+                        <Avatar
+                          size="sm"
+                          aria-hidden="true"
+                          name={owner}
+                          fallback={name ? undefined : <UsersIcon size={16} />}
+                        />
+                        <span className="relay-queue-task">
+                          <span>{task.title}</span>
+                          <small>{projects.get(task.projectId)?.project.name}</small>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p>
+                <CircleCheckIcon /> Nothing left for today.
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+      {project && remaining && !work.pendingProjects.has(project.id) && (
         <p className="relay-caption">
           {remaining.status === "complete"
             ? `${project.name} is complete.`

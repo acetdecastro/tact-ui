@@ -338,3 +338,56 @@ test("phone drawer restores focus on dismissal, follows navigation and signs out
   await expect(page.locator("h1")).toBeFocused();
   await expect(trigger).toBeHidden();
 });
+
+test("the daily queue identifies assignees and offers the next task only after saving", async ({
+  page,
+}) => {
+  await enter(page);
+  await page.evaluate(() =>
+    sessionStorage.setItem(
+      "tact.demo.relay",
+      JSON.stringify({ mode: "slow", latency: "1500", previewLoads: false }),
+    ),
+  );
+  await page.reload();
+  const complete = button(page, "Complete task");
+  const next = button(page, "Next task");
+  const proof = button(page, "Check print proof Brand refresh");
+  await expect(proof).toHaveAccessibleDescription("Show task · Mia Santos");
+  await complete.press("Space");
+  await expect(complete).toHaveAttribute("aria-busy", "true");
+  const progress = page.getByRole("progressbar");
+  await expect(progress).toHaveAttribute("aria-busy", "true");
+  await expect(next).toHaveCount(0);
+  await expect(page.getByText("Website launch is complete.")).toHaveCount(0);
+  await expect(next).toBeVisible();
+  await expect(progress).not.toHaveAttribute("aria-busy", "true");
+  await next.press("Enter");
+  await expect(complete).toBeFocused();
+  await expect(complete).toHaveAccessibleDescription("Check print proof");
+  await expect(proof).toHaveAttribute("aria-pressed", "true");
+  await expect(next).toHaveCount(0);
+  await expect(button(page, "Check print proof")).toHaveAccessibleDescription("Edit task");
+});
+
+test("an empty workspace guides the first project and task without claiming work is done", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem("tact.demo.relay", JSON.stringify({ sandbox: true, previewLoads: false })),
+  );
+  await page.goto(relay);
+  await button(page, "Sign in").click();
+  await expect(page.locator("h1")).toHaveText("No projects yet");
+  await button(page, "New project").press("Enter");
+  await page.getByLabel("Project name").fill("First week");
+  await button(page, "Create project").click();
+  await expect(page.getByRole("heading", { name: "No tasks yet" })).toBeVisible();
+  await expect(page.getByText("All tasks complete")).toHaveCount(0);
+  await button(page, "New task").press("Enter");
+  await page.getByLabel("Task title").fill("Welcome the team");
+  await button(page, "Create task").click();
+  await expect(button(page, "New task")).toBeFocused();
+  await expect(button(page, "Complete task")).toHaveAccessibleDescription("Welcome the team");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "0 of 1");
+});

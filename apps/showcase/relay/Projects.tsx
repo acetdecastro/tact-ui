@@ -31,6 +31,7 @@ import {
   type ProjectView,
   summarizeProjects,
 } from "./model";
+import { TaskPrompt } from "./TaskPrompt";
 import { TaskProgress } from "./TaskProgress";
 import { TaskList } from "./Tasks";
 import type { WorkProps } from "./ui";
@@ -46,16 +47,21 @@ const viewOptions = [
   { value: "cards", label: "Cards", icon: <LayoutGridIcon size={16} /> },
 ];
 
-function ProjectProgress({ done, total, status }: ProjectSummary["counts"]) {
+function ProjectProgress({
+  done,
+  total,
+  status,
+  pending,
+}: ProjectSummary["counts"] & { pending: boolean }) {
   return (
     <div className="relay-project-progress">
-      <span>{states[status]}</span>
+      <span>{pending ? "Saving…" : states[status]}</span>
       {total > 0 && (
         <>
           <span>
             {done} of {total}
           </span>
-          <TaskProgress done={done} total={total} />
+          <TaskProgress done={done} total={total} pending={pending} />
         </>
       )}
     </div>
@@ -139,26 +145,22 @@ function Detail({ summary, filter, ...work }: WorkProps & { summary: ProjectSumm
                   </Drawer>
                 )}
               </div>
-              <ProjectProgress {...counts} />
+              <ProjectProgress {...counts} pending={work.pendingProjects.has(project.id)} />
             </Stack>
           </CardContent>
         ) : null}
       </Card>
       <div className="relay-work">
-        <div className="relay-project-tasks">
-          <h2>Tasks</h2>
-          <Button
-            data-kubai-trigger
-            id="relay-add-project-task"
-            onClick={(event) => work.editTask(undefined, project.id, event.currentTarget.id)}
-          >
-            <PlusIcon motion /> New task
-          </Button>
-        </div>
         {tasks.length ? (
-          <TaskList {...work} tasks={tasks} inProject />
+          <>
+            <div className="relay-project-tasks">
+              <h2>Tasks</h2>
+              <TaskPrompt projectId={project.id} editTask={work.editTask} />
+            </div>
+            <TaskList {...work} tasks={tasks} inProject />
+          </>
         ) : (
-          <EmptyState title="No tasks" description="Add a task to start this project." />
+          <TaskPrompt firstUse projectId={project.id} editTask={work.editTask} />
         )}
       </div>
     </>
@@ -201,7 +203,7 @@ export function Projects({ projectId, filter, view, onViewChange, ...work }: Pro
         <EditIcon size={16} />
       </IconButton>
     );
-    const status = <ProjectProgress {...counts} />;
+    const status = <ProjectProgress {...counts} pending={work.pendingProjects.has(project.id)} />;
 
     if (view === "cards") {
       return (
