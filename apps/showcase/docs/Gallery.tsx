@@ -1,6 +1,6 @@
 "use client";
 import { GuideLink } from "./GuideLink";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRightIcon, Select } from "@tact-ui/react";
 import { allComponents, slug } from "./routes";
 import { Preview } from "./Preview";
@@ -8,6 +8,9 @@ import { Preview } from "./Preview";
 const options = allComponents.map((name) => ({ label: name, value: name }));
 export function Gallery() {
   const [current, setCurrent] = useState("Button");
+  // The guide link works in the initial HTML. The picker needs its event handlers.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   return (
     <div className="mb-10">
@@ -16,6 +19,7 @@ export function Gallery() {
         heading={
           <Select
             aria-label="Preview component"
+            disabled={!ready}
             value={current}
             options={options}
             onValueChange={setCurrent}

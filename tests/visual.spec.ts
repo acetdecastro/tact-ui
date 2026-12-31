@@ -182,6 +182,9 @@ test("field error inside an open dialog", async ({ page }) => {
 });
 test("basic reading order is available before hydration", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto("/components");
+  await expect(page.getByRole("combobox", { name: "Preview component" })).toBeDisabled();
+  await expect(page.getByRole("link", { name: "View guide" })).toHaveAttribute("href", "/components/button");
   for (const [route, item] of [
     ["/examples/invoices", "INV-1048"],
     ["/examples/reader", "24 min"],
