@@ -110,9 +110,18 @@ try {
   assert(!read(join(web, "package-lock.json")).includes(root));
   run("npm", ["ci", "--offline", "--no-audit", "--no-fund"], web);
   assert.equal(json(join(web, "node_modules/@tact-ui/react/package.json")).version, version);
-  assert.match(read(join(projectSkill, "SKILL.md")), /^---\nname: tact-ui\n/);
+  const skill = read(join(projectSkill, "SKILL.md"));
+  assert.match(skill, /^---\nname: tact-ui\n/);
+  assert(skill.split("\n---\n")[0].includes(`version: "${version}"`));
   const helper = join(projectSkill, "scripts/catalog.mjs");
   const offline = (...lookup) => JSON.parse(run(process.execPath, [helper, ...lookup, "--json"]));
+  const installation = offline("show", "Installation");
+  assert.equal(installation.version, version);
+  assert.deepEqual(installation, cli("show", "Installation"));
+  for (const args of ["init --skill", "init --platform swift --skill", "skill install"]) {
+    const command = `npx --yes github:acetdecastro/tact-ui#cli-v${version} ${args}`;
+    assert(installation.usage.split("\n").includes(command), command);
+  }
   assert.deepEqual(offline("show", "Button"), button);
   assert.equal(
     offline("show", "FormsSample").example,
@@ -136,9 +145,10 @@ try {
     read(join(repo, "skills/tact-ui/references/react.md")),
   );
   mkdirSync(ios);
-  const native = ["init", "--platform", "swift", "--cwd", ios];
+  const native = ["init", "--platform", "swift", "--cwd", ios, "--skill"];
   const swift = join(ios, "Vendor", `TactUI-${version}`);
   cli(...native);
+  assert.equal(read(join(ios, ".agents/skills/tact-ui/SKILL.md")), skill);
   assert.equal(read(join(swift, "VERSION")).trim(), version);
   assert.deepEqual(
     readFileSync(join(swift, "Sources/TactTokens/TactTokens.swift")),

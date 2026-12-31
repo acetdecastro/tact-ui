@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { aliases } from "../../apps/showcase/docs/search-aliases.ts";
-import { installCode, productCode } from "../../apps/showcase/docs/snippets.ts";
+import { installCode, installCommands, productCode } from "../../apps/showcase/docs/snippets.ts";
 import { profileCode } from "../../apps/showcase/docs/tailwind.ts";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -76,7 +76,20 @@ export function buildCatalog(destination) {
       value,
       example: productCode(name, "system"),
     })),
-    { kind: "guide", name: "Installation", aliases: aliases.Installation, example: installCode },
+    {
+      kind: "guide",
+      name: "Installation",
+      aliases: aliases.Installation,
+      usage: [
+        "From the app root, choose one command with Node 24, npm 11 and Git.",
+        `React and the agent skill\n${installCommands.react}`,
+        `SwiftUI and the agent skill\n${installCommands.swift}`,
+        `Agent skill only\n${installCommands.skill}`,
+        "Omit --skill to install the library alone. Append --dry-run to preview changes.",
+        "React example",
+      ].join("\n\n"),
+      example: installCode,
+    },
     { kind: "guide", name: "Tailwind CSS", aliases: aliases["Tailwind CSS"], example: profileCode },
     { kind: "guide", name: "Design", aliases: "guidelines", usage: catalog.guidelines },
   ];

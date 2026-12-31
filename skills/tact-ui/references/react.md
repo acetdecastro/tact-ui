@@ -10,6 +10,10 @@ node -e 'const {version,components}=require("@tact-ui/react/catalog.json"); cons
 
 The catalog also exposes `patterns`, `icons` and `tokens`. Use the package's `/calendar`, `/charts`, `/data-table` and `/icons` entry points for focused imports. Use the supplied icons and label every `IconButton` with `aria-label`.
 
+## Mobile lists
+
+Keep search and the primary action visible. Group secondary commands in a named `Menu`. For advanced filters, style a `Dialog` as a bottom sheet in the app. Keep a draft until Apply and discard it on dismissal. If a menu item opens the sheet, set `finalFocus` to the persistent menu button or a visible fallback such as search. Test rotation with the sheet open. The showcase's `ResponsivePanel` and `RecordTools` are app code, outside the public React package.
+
 ## Edit a name
 
 Keep client state close to the form. Supply a visible label through `Field`. Its `error` marks the input invalid and announces the message. `TextInput.onValueChange` receives a string.

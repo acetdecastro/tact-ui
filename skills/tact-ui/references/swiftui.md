@@ -4,6 +4,10 @@ The Swift 6 package supports iOS 16 and macOS 13 or newer. Add the CLI's `Vendor
 
 Check `VERSION` and the public declarations under `Sources/TactUI` and `Sources/TactTokens` in the installed package. Use native `NavigationStack`, `sheet`, `confirmationDialog`, `Picker` and `Toggle` where appropriate.
 
+## iPhone product patterns
+
+Look up `ProductSample` in the offline catalog. Folio gives a draggable bookmark an adjustable `Slider` through `accessibilityRepresentation`. Ledger stages invoice filters in a sheet until Apply. Relay pairs a task completion with visible progress and a haptic. In a live app, wait for a successful save before confirming it. Honor Reduce Motion and let controls reflow at accessibility text sizes. This example imports UIKit, so adapt the haptic for other platforms.
+
 ## Edit a name
 
 Give `TactField` one native control. The caller owns focus and validation. An error replaces the hint and updates its accessibility hint.

@@ -1,4 +1,4 @@
 interface:
   display_name: "tact-ui"
-  short_description: "Build React and SwiftUI screens with tact-ui"
-  default_prompt: "Use $tact-ui to build a profile editor with validation and accessible save feedback."
+  short_description: "Build and review React and SwiftUI screens with tact-ui"
+  default_prompt: "Use $tact-ui to add invoice search and mobile filters with Apply and Cancel to my app."
