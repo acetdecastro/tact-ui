@@ -2,15 +2,15 @@
 
 ## Install
 
-Start with a project that uses React 19 and React DOM 19. Use Node.js 24 and npm 11 on macOS or Linux. Extract the entire `tact-ui-2.3.0.zip` archive, then run one command from your app’s directory, alongside its `package.json`. Replace the path with the extracted folder.
+Start with a project that uses React 19 and React DOM 19. Use Node.js 24 and npm 11 on macOS or Linux. Extract the entire `tact-ui-2.4.0.zip` archive, then run one command from your app’s directory, alongside its `package.json`. Replace the path with the extracted folder.
 
 ```sh
-node "/path/to/tact-ui-2.3.0/install.mjs"
+node "/path/to/tact-ui-2.4.0/install.mjs"
 ```
 
-The installer checks both archives against the checksums in `release.json`, copies them into `vendor/tact-ui/2.3.0/` and installs the matching React and token packages together. npm writes relative `file:` dependencies to your manifest and updates the lockfile. Public dependencies such as Base UI and Kubai come from your npm registry or cache. The two tact-ui packages stay local.
+The installer checks both archives against the checksums in `release.json`, copies them into `vendor/tact-ui/2.4.0/` and installs the matching React and token packages together. npm writes relative `file:` dependencies to your manifest and updates the lockfile. Public dependencies such as Base UI and Kubai come from your npm registry or cache. The two tact-ui packages stay local.
 
-The installer checks the app directory for `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` or `bun.lockb` and runs that manager’s `add` command with both relative tarballs. Without one of these files it uses npm. Conflicting managers stop installation. Run from the lockfile directory and keep the matching lockfile. If your manager resolves transitive dependencies independently, point `@tact-ui/tokens` at `file:./vendor/tact-ui/2.3.0/tact-ui-tokens-2.3.0.tgz` in its overrides or resolutions before installing. The clean installation checks below use npm.
+The installer checks the app directory for `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` or `bun.lockb` and runs that manager’s `add` command with both relative tarballs. Without one of these files it uses npm. Conflicting managers stop installation. Run from the lockfile directory and keep the matching lockfile. If your manager resolves transitive dependencies independently, point `@tact-ui/tokens` at `file:./vendor/tact-ui/2.4.0/tact-ui-tokens-2.4.0.tgz` in its overrides or resolutions before installing. The clean installation checks below use npm.
 
 Keep **both tarballs**, `package.json` and `package-lock.json` together in your app. If your ignore rules exclude `*.tgz`, allow these two files. A fresh checkout can then run `npm ci` without the extracted ZIP or the tact-ui repository.
 
@@ -58,11 +58,32 @@ Run the next release’s installer from the same app directory. Each version has
 To install manually, copy both tarballs into your app’s versioned vendor directory and pass both paths to one npm command.
 
 ```sh
-npm install ./vendor/tact-ui/2.3.0/tact-ui-tokens-2.3.0.tgz ./vendor/tact-ui/2.3.0/tact-ui-react-2.3.0.tgz
+npm install ./vendor/tact-ui/2.4.0/tact-ui-tokens-2.4.0.tgz ./vendor/tact-ui/2.4.0/tact-ui-react-2.4.0.tgz
 ```
 
 ## Build a local release
 
-In the tact-ui repository, install the locked dependencies with `npm ci` and run `npm run pack:local`. The packager uses the system `zip` command and writes the ZIP and two individual tarballs to `artifacts/`. The ZIP contains a single versioned directory with this guide, the installer, release metadata and both tarballs. It contains no showcase, source checkout or project dependencies outside those packages.
+In the tact-ui repository, install the locked dependencies with `npm ci` and run `npm run pack:local`. The packager uses the system `zip` and `unzip` commands. It writes three ZIPs, their SHA-256 files and the two individual web tarballs to `artifacts/`. The React ZIP contains this guide, the installer, release metadata and both tarballs. The Swift package and Rezly starters have their own archives.
+
+Extract `Rezly-2.4.0.zip` outside the repository. Run `npm install` and `npm run dev` in its web directory or open `ios/Rezly.xcodeproj` in Xcode. Keep the sibling Swift package directory in place. The included README describes the shared waitlist workflow and local storage.
 
 Run `npm run test:consumer` with `zip`, `unzip` and Playwright Chromium available to check the extracted installer, a clean install from the consumer lockfile, TypeScript, bundle contents and rendering in plain React and Tailwind hosts.
+
+## Install SwiftUI
+
+The companion archive is `TactUI-2.4.0.zip`. Its Swift package contains the generated tokens, TactUI sources, tests, license and Kubai notice. It has no npm, Next.js or remote package dependency. The versioned folder can live alongside earlier versions.
+
+```sh
+cd artifacts
+shasum -a 256 -c TactUI-2.4.0.zip.sha256
+unzip TactUI-2.4.0.zip
+swift test --package-path TactUI-2.4.0
+```
+
+In Xcode, add the extracted folder as a local package. Link TactUI and, for direct token access, TactTokens. Switch the local reference to upgrade or roll back. When using a SwiftPM consumer, give the path dependency a stable package name.
+
+```swift
+.package(name: "TactUI", path: "../TactUI-2.4.0")
+```
+
+In the consuming target use `.product(name: "TactUI", package: "TactUI")`. Keep the MIT license and the Kubai notice with distributions. Use the matching `.zip.sha256` files to check the ZIPs against the recorded build. A checksum only detects changes relative to a trusted copy of that checksum.

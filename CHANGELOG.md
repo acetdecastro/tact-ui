@@ -1,6 +1,12 @@
 # tact-ui changes
 
-## Unreleased
+## 2.4.0
+
+- Added native actions, forms, feedback and information components. The iPhone catalog includes 11 copyable examples, system settings and native navigation, overlays and charts.
+- Added eight React patterns, including account setup, organization roles, plans, attachments and offline recovery. Examples accept product-owned integrations.
+- Folio, Ledger, Relay and Rezly have opt-in v1 themes across web and SwiftUI. Existing products retain their defaults.
+- The release includes a self-contained Swift package, a web installer, two Rezly starters and ZIP checksums. Visual comparisons, cold-load budgets and simulator UI tests guard the release.
+- Indexed task relationships, shared report aggregation and on-demand workspace and search loading reduce repeated work.
 
 - Try the Folio bookmark, Ledger chart and Relay task on the homepage. The examples directory links each product to its component guides.
 - Added Accordion for grouped sections and Kbd and KbdGroup for shortcut hints. Local setup and documentation search demonstrate both patterns.

@@ -1,5 +1,13 @@
 # Upgrading tact-ui
 
+## Moving from 2.3 to 2.4
+
+Install both 2.4.0 web packages using the [installer](docs/distribution.md). Existing imports, CSS defaults and storage keys remain available. Add a product preset only when adopting a new brand. Set an explicit appearance on that scope to override its system default. Teams can keep their current corner and density overrides. See [the live presets](http://localhost:3000/docs/product-themes).
+
+For Swift, keep the checkout reference or point Xcode at the extracted TactUI-2.4.0 directory. The existing TactButtonStyle initializer and TactCard calls remain supported. Rebuild any consuming projects. The new native controls and examples are additive. Check the upgrade with the [starter tests](apps/showcase/starters/README.md).
+
+Browser tests now compare approved screenshots by default. See [the visual review process](docs/quality.md#web) before accepting a new image.
+
 ## Moving from 2.2 to 2.3
 
 Install both 2.3.0 packages with the [local installer](docs/distribution.md). Keep existing root imports and stylesheets. Check any utilities or unlayered host CSS that target shared components, since those rules now win over the components layer. Set `--tact-avatar-ring` on a group to match a custom surface. DataTable omits the last visible column’s resize handle. No storage changes are required.
