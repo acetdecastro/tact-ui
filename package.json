@@ -26,7 +26,7 @@
     "icons:check": "node scripts/icons.mjs",
     "screenshots:update": "playwright test visual.spec.ts scrollbar.spec.ts --update-snapshots=changed",
     "test:browser": "playwright test",
-    "test:consumer": "npm run lib && node tests/consumer/verify.mjs",
+    "test:consumer": "npm run lib && node tests/consumer/verify.mjs && node tests/consumer/waitlist.mjs",
     "verify": "npm run tokens:check && npm run icons:check && npm run lint && npm run typecheck && npm run docs:check && npm test && npm run build && npm run test:browser && npm run test:consumer",
     "pretest": "npm run lib",
     "pack:local": "npm run tokens:check && npm run lib && node scripts/pack.mjs",

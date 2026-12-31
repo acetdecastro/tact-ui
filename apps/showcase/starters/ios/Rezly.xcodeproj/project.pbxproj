@@ -1,0 +1,138 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 77;
+    objects = {
+        BC73C820F889C413F3023B6C /* Project */ = {
+            isa = PBXProject;
+            attributes = { BuildIndependentTargetsInParallel = 1; TargetAttributes = { FC5AFA8CC75076184739C1F4 /* UITests */ = { TestTargetID = 41077331D2D7D17A27F3AD9E /* Application */; }; }; };
+            buildConfigurationList = 748F481DB382CAF5CE594379 /* ProjectConfigurations */;
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = 45F5568BEC52731E7FF61E96 /* RootGroup */;
+            packageReferences = (429E7F60C3E004DC9F316274 /* Package */);
+            preferredProjectObjectVersion = 77;
+            productRefGroup = AE64DDED4364626637000C3A /* Products */;
+            targets = (41077331D2D7D17A27F3AD9E /* Application */, FC5AFA8CC75076184739C1F4 /* UITests */);
+        };
+        45F5568BEC52731E7FF61E96 /* RootGroup */ = { isa = PBXGroup; children = (5BE6E36B237C64FC964F9862 /* AppFolder */, 08F17D104C9AB9CE2BA3975D /* TestFolder */, AE64DDED4364626637000C3A /* Products */); sourceTree = "<group>"; };
+        5BE6E36B237C64FC964F9862 /* AppFolder */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Rezly; sourceTree = "<group>"; };
+        08F17D104C9AB9CE2BA3975D /* TestFolder */ = { isa = PBXFileSystemSynchronizedRootGroup; path = RezlyTests; sourceTree = "<group>"; };
+        AE64DDED4364626637000C3A /* Products */ = { isa = PBXGroup; children = (46C3E1A3B72A43593F6BD3EE /* AppFile */, E47BE786263249F9D5E584D2 /* TestFile */); name = Products; sourceTree = "<group>"; };
+        46C3E1A3B72A43593F6BD3EE /* AppFile */ = { isa = PBXFileReference; explicitFileType = wrapper.application; path = Rezly.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        E47BE786263249F9D5E584D2 /* TestFile */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = RezlyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+        41077331D2D7D17A27F3AD9E /* Application */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 0F5BE82454FCA4EB7BD754CD /* AppConfigurations */;
+            buildPhases = (1AF7055599D20E909E54F075 /* AppSources */, 4FF71F2A84B1D46C49F1B9F0 /* AppLink */, 44005C3D6DDEEE907EC59CEC /* AppResources */);
+            dependencies = ();
+            fileSystemSynchronizedGroups = (5BE6E36B237C64FC964F9862 /* AppFolder */);
+            name = Rezly;
+            packageProductDependencies = (A85E307DDA2DB4310DE61DD6 /* TactUI */, 69F5C3A798FE0A532F2F98D1 /* TactTokens */);
+            productName = Rezly;
+            productReference = 46C3E1A3B72A43593F6BD3EE /* AppFile */;
+            productType = "com.apple.product-type.application";
+        };
+        FC5AFA8CC75076184739C1F4 /* UITests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = BE8EB092532F8252C844AB15 /* TestConfigurations */;
+            buildPhases = (9EED63C01DF71127D740D79C /* TestSources */, AF8454E43BC6D5790084CAFA /* TestLink */);
+            dependencies = (EE26BD25FAD0A6F22E865A92 /* TestHost */);
+            fileSystemSynchronizedGroups = (08F17D104C9AB9CE2BA3975D /* TestFolder */);
+            name = RezlyTests;
+            productName = RezlyTests;
+            productReference = E47BE786263249F9D5E584D2 /* TestFile */;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
+        EE26BD25FAD0A6F22E865A92 /* TestHost */ = { isa = PBXTargetDependency; target = 41077331D2D7D17A27F3AD9E /* Application */; targetProxy = 45628040703A5D1FE529031C /* Proxy */; };
+        45628040703A5D1FE529031C /* Proxy */ = { isa = PBXContainerItemProxy; containerPortal = BC73C820F889C413F3023B6C /* Project */; proxyType = 1; remoteGlobalIDString = 41077331D2D7D17A27F3AD9E /* Application */; remoteInfo = Rezly; };
+
+        429E7F60C3E004DC9F316274 /* Package */ = { isa = XCLocalSwiftPackageReference; relativePath = "../../../.."; };
+        A85E307DDA2DB4310DE61DD6 /* TactUI */ = { isa = XCSwiftPackageProductDependency; productName = TactUI; };
+        69F5C3A798FE0A532F2F98D1 /* TactTokens */ = { isa = XCSwiftPackageProductDependency; productName = TactTokens; };
+        CC53094EBEE313BE034BB6FA /* UIBuild */ = { isa = PBXBuildFile; productRef = A85E307DDA2DB4310DE61DD6 /* TactUI */; };
+        953150EC60F7DB340FEE7A74 /* TokensBuild */ = { isa = PBXBuildFile; productRef = 69F5C3A798FE0A532F2F98D1 /* TactTokens */; };
+        1AF7055599D20E909E54F075 /* AppSources */ = { isa = PBXSourcesBuildPhase; files = (); };
+        4FF71F2A84B1D46C49F1B9F0 /* AppLink */ = { isa = PBXFrameworksBuildPhase; files = (CC53094EBEE313BE034BB6FA /* UIBuild */, 953150EC60F7DB340FEE7A74 /* TokensBuild */); };
+        44005C3D6DDEEE907EC59CEC /* AppResources */ = { isa = PBXResourcesBuildPhase; files = (); };
+        9EED63C01DF71127D740D79C /* TestSources */ = { isa = PBXSourcesBuildPhase; files = (); };
+        AF8454E43BC6D5790084CAFA /* TestLink */ = { isa = PBXFrameworksBuildPhase; files = (); };
+
+        748F481DB382CAF5CE594379 /* ProjectConfigurations */ = { isa = XCConfigurationList; buildConfigurations = (B430107FBCADB7D9AA2B9068 /* ProjectDebug */, 505BB55A4E2A6B45F9B89376 /* ProjectRelease */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        B430107FBCADB7D9AA2B9068 /* ProjectDebug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                SWIFT_VERSION = 6.0;
+                CLANG_ENABLE_MODULES = YES;
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+            };
+            name = Debug;
+        };
+        505BB55A4E2A6B45F9B89376 /* ProjectRelease */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                SWIFT_VERSION = 6.0;
+                CLANG_ENABLE_MODULES = YES;
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;
+            };
+            name = Release;
+        };
+        0F5BE82454FCA4EB7BD754CD /* AppConfigurations */ = { isa = XCConfigurationList; buildConfigurations = (BDFF16D4CD353A0A29EF8120 /* AppDebug */, 93E61BF37AE28764A6B1928F /* AppRelease */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        BDFF16D4CD353A0A29EF8120 /* AppDebug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.Rezly;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+                INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+                CURRENT_PROJECT_VERSION = 1;
+                MARKETING_VERSION = 1.0;
+            };
+            name = Debug;
+        };
+        93E61BF37AE28764A6B1928F /* AppRelease */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.Rezly;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+                INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+                CURRENT_PROJECT_VERSION = 1;
+                MARKETING_VERSION = 1.0;
+            };
+            name = Release;
+        };
+        BE8EB092532F8252C844AB15 /* TestConfigurations */ = { isa = XCConfigurationList; buildConfigurations = (121363D7D370250EE4652F90 /* TestDebug */, AB7DA8707155CD49E8817FA5 /* TestRelease */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        121363D7D370250EE4652F90 /* TestDebug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.RezlyTests;
+                TEST_TARGET_NAME = Rezly;
+            };
+            name = Debug;
+        };
+        AB7DA8707155CD49E8817FA5 /* TestRelease */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.RezlyTests;
+                TEST_TARGET_NAME = Rezly;
+            };
+            name = Release;
+        };
+    };
+    rootObject = BC73C820F889C413F3023B6C /* Project */;
+}
