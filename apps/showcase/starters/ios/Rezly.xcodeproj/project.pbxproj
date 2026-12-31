@@ -121,6 +121,7 @@
             isa = XCBuildConfiguration;
             buildSettings = {
                 PRODUCT_BUNDLE_IDENTIFIER = local.tactui.RezlyTests;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
                 TEST_TARGET_NAME = Rezly;
             };
             name = Debug;
@@ -129,6 +130,7 @@
             isa = XCBuildConfiguration;
             buildSettings = {
                 PRODUCT_BUNDLE_IDENTIFIER = local.tactui.RezlyTests;
+                IPHONEOS_DEPLOYMENT_TARGET = 17.0;
                 TEST_TARGET_NAME = Rezly;
             };
             name = Release;

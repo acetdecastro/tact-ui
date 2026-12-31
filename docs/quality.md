@@ -18,7 +18,7 @@ The [cold-load checks](../tests/performance.spec.ts) measure decoded HTML and al
 
 ## Apple platforms
 
-Use a Mac with Xcode, a downloaded iPhone simulator runtime, Node 24 and the checked-in generated tokens. The simulator command creates and removes its own device. It needs no developer account or signing team.
+Use a Mac with Xcode, a downloaded iPhone simulator runtime for iOS 17 or newer, Node 24 and the checked-in generated tokens. The simulator command creates and removes its own device. It needs no developer account or signing team.
 
 ```sh
 swiftc -swift-version 6 -typecheck packages/tokens/generated/TactTokens.swift

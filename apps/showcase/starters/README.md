@@ -16,7 +16,7 @@ npm run dev
 
 Open the local URL printed by Vite. Keep both vendored tarballs with your new lockfile. The React app uses the compiled stylesheet and the public React package without Next.js, Tailwind or a workspace alias.
 
-On a Mac open `ios/Rezly.xcodeproj`, select Rezly and run on an iPhone simulator with iOS 16 or newer. The project references the sibling TactUI package. Use Product → Test to exercise the workflow with an isolated list. For a device build, select your own signing team. The project includes no signing credentials.
+On a Mac open `ios/Rezly.xcodeproj`, select Rezly and run on an iPhone simulator with iOS 16 or newer. The project references the sibling TactUI package. Use Product → Test on an iOS 17 or newer simulator to exercise the workflow with an isolated list. For a device build, select your own signing team. The project includes no signing credentials.
 
 ## Work in the repository
 
