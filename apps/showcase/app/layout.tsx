@@ -2,6 +2,7 @@ import "@tact-ui/react/fonts.css";
 import "./globals.css";
 import "@tact-ui/react/styles.css";
 import { productThemes, type ProductThemeName } from "@tact-ui/tokens";
+import { DocumentScrollbar } from "./DocumentScrollbar";
 import type { CSSProperties } from "react";
 
 // Keep product details in sync with the presets without replacing the visitor's
@@ -25,11 +26,12 @@ const corners=localStorage.getItem('tact-corners');
 if(['sharp','crisp','round','soft'].includes(corners)) document.documentElement.dataset.tactCorners=corners } catch {}`;
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="tact-scrollbar" suppressHydrationWarning>
+    <html lang="en" className="tact-scrollbar" data-tact-scroll="idle" suppressHydrationWarning>
       <head>
         <script>{appearance}</script>
       </head>
       <body style={productAccents}>
+        <DocumentScrollbar />
         <a className="skip-main" href="#main">
           Skip to content
         </a>

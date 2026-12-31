@@ -34,6 +34,15 @@
   border-inline-end: var(--relay-line);
   padding: var(--tact-space-5) var(--tact-space-3);
 }
+/* The collapsed rail keeps its 48px icon column and tooltip anchors.
+   Count the fixed native gutter inside the existing 12px trailing inset. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    .relay-sidebar[data-collapsed="true"] {
+      padding-inline-end: calc(var(--tact-space-3) - var(--tact-scrollbar-grab));
+    }
+  }
+}
 .relay-mobile {
   display: none;
 }

@@ -70,21 +70,22 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`the ${colorScheme} sidebar and Select scroll independently by mouse and keyboard`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/components");
     await page.evaluate(() => document.fonts.ready);
     const rail = page.getByRole("navigation", { name: "Component index" });
     const action = page.getByRole("combobox", { name: "Preview component" });
     const menu = page.locator(".tact-popup");
     const resting = {
-      width: "12px",
-      inset: "4px",
-      color: colorScheme === "dark" ? "rgb(110, 110, 110)" : "rgb(133, 133, 133)",
+      width: "9px",
+      inset: "2px",
+      color: "rgba(0, 0, 0, 0)",
       track: "rgba(0, 0, 0, 0)",
     };
     expect(await thumb(rail)).toEqual(resting);
     await rail.hover();
-    expect(await thumb(rail)).toEqual(resting);
+    const visibleRail = await thumb(rail);
+    expect(visibleRail.color).not.toBe(resting.color);
     await action.click();
     const selected = page.getByRole("option", { name: "Button", exact: true });
     await expect(selected).toBeFocused();
@@ -93,11 +94,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     await menu.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
-    expect(await thumb(menu)).toEqual(resting);
+    expect(await thumb(rail)).toEqual(resting);
+    await menu.hover();
+    expect(await thumb(menu)).toEqual(visibleRail);
 
     const bounds = await menu.boundingBox();
     if (!bounds) throw new Error("The Select popup is missing");
-    const x = bounds.x + bounds.width - 7;
+    const x = Math.round(bounds.x + bounds.width) - 6;
     // The selected option and the length of the component list determine the thumb position.
     const thumbCenter = await menu.evaluate(
       ({ scrollTop, clientHeight, scrollHeight }) =>
@@ -106,7 +109,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const y = bounds.y + Math.round(thumbCenter);
     // Chromium can return the resting pseudo-style while painting a hovered thumb.
     // Compare a slice through the actual grip before moving the scroll position.
-    const grip = (top = y) => page.screenshot({ clip: { x: x - 6, y: top, width: 12, height: 4 } });
+    const grip = (top = y) => page.screenshot({ clip: { x: x - 4, y: top, width: 9, height: 4 } });
     const trackY = bounds.y + Math.round(bounds.height) - 36;
     const visible = await grip();
     expect(visible).not.toEqual(await grip(trackY));
@@ -141,7 +144,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.mouse.wheel(0, 200);
     await expect.poll(() => offset(rail)).toBeGreaterThan(0);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    expect(await thumb(rail)).toEqual(resting);
+    expect(await thumb(rail)).toEqual(visibleRail);
     expect(await rail.evaluate((el) => el.matches(":hover"))).toBe(true);
   });
 }
@@ -217,56 +220,6 @@ test("a drawer opened from a menu covers the inherited gutter and preserves scro
   expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
   expect(await action.boundingBox()).toEqual(position);
 });
-
-test("the viewport thumb stays visible at rest and after scrolling", async ({ page }) => {
-  await page.goto("/components");
-  await page.evaluate(() => document.fonts.ready);
-  const root = page.locator("html");
-  const sample = (y: number) => page.screenshot({ clip: { x: 1192, y, width: 4, height: 4 } });
-  await page.mouse.move(690, 123);
-  const idle = await sample(20);
-  const track = await sample(785);
-  expect(idle).not.toEqual(track);
-  await page.mouse.move(1194, 20);
-  expect(await sample(20)).not.toEqual(idle);
-  await page.mouse.move(690, 123);
-  expect(await sample(20)).toEqual(idle);
-
-  await page.keyboard.press("End");
-  await expect
-    .poll(() => root.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
-    .toBeLessThan(1);
-  expect(await sample(20)).toEqual(track);
-  expect(await sample(785)).toEqual(idle);
-});
-
-for (const reducedMotion of ["no-preference", "reduce"] as const) {
-  test(`the sidebar thumb stays visible when idle with reduced motion set to ${reducedMotion}`, async ({
-    page,
-  }) => {
-    await page.clock.install();
-    await page.emulateMedia({ reducedMotion });
-    await page.goto("/components");
-    await page.evaluate(() => document.fonts.ready);
-    const nav = page.getByRole("navigation", { name: "Component index" });
-    const box = await nav.boundingBox();
-    if (!box) throw new Error("The sidebar is missing");
-    const x = box.x + box.width - 8;
-    const sample = (y: number) => page.screenshot({ clip: { x, y, width: 4, height: 4 } });
-    const top = box.y + 20;
-    const bottom = box.y + box.height - 20;
-    const idle = await sample(top);
-    const track = await sample(bottom);
-    expect(idle).not.toEqual(track);
-
-    await nav.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-    await expect.poll(() => offset(nav)).toBeGreaterThan(0);
-    // Advance past the former idle delay and fade without hovering the scrollbar.
-    await page.clock.runFor(1500);
-    expect(await sample(top)).toEqual(track);
-    expect(await sample(bottom)).toEqual(idle);
-  });
-}
 
 test("forced colors and touch retain system scrollbars", async ({ page, browser }) => {
   await page.emulateMedia({ forcedColors: "active" });

@@ -16,6 +16,7 @@ import {
   NumberField,
   PlusIcon,
   SearchIcon,
+  scrollbarRef,
   SegmentedControl,
   Stack,
   Text,
@@ -384,20 +385,22 @@ function Waitlist({ parties, save, error, refresh, pending, access }: WaitlistMo
   );
 }
 
-const host = document.getElementById("app");
-if (host)
-  createRoot(host).render(
-    location.pathname === "/shared" ? (
-      <SharedWaitlist>
-        {(model) => (
-          <ToastProvider limit={1}>
-            <Waitlist {...model} />
-          </ToastProvider>
-        )}
-      </SharedWaitlist>
-    ) : (
-      <ToastProvider limit={1}>
-        <LocalWaitlist />
-      </ToastProvider>
-    ),
+function App() {
+  useEffect(() => scrollbarRef(document.documentElement), []);
+  return location.pathname === "/shared" ? (
+    <SharedWaitlist>
+      {(model) => (
+        <ToastProvider limit={1}>
+          <Waitlist {...model} />
+        </ToastProvider>
+      )}
+    </SharedWaitlist>
+  ) : (
+    <ToastProvider limit={1}>
+      <LocalWaitlist />
+    </ToastProvider>
   );
+}
+
+const host = document.getElementById("app");
+if (host) createRoot(host).render(<App />);

@@ -74,7 +74,7 @@
     padding-bottom: max(var(--tact-space-5), env(safe-area-inset-bottom));
     overscroll-behavior: contain;
     transform-origin: center bottom;
-    transition-property: transform;
+    transition-property: transform, --tact-thumb-x, --tact-thumb-y;
   }
   .tact-dialog.record-sheet:is([data-starting-style], [data-ending-style]) {
     scale: none;

@@ -82,6 +82,7 @@
 .guide-results {
   height: min(45dvh, 23rem);
   overflow: auto;
+  padding-inline-end: var(--tact-scrollbar-spacing);
 }
 .guide-results a,
 .guide-gallery a {
@@ -348,6 +349,7 @@
   max-height: calc(100dvh - var(--header-height));
   overflow: auto;
   padding-block: var(--tact-space-12) var(--tact-space-4);
+  padding-inline-end: var(--tact-scrollbar-spacing);
 }
 .guide-links > div + div {
   margin-top: 1.75rem;
