@@ -106,12 +106,12 @@ test("menu exposes a named group, native link and reversible keyboard command", 
   await trigger.press("Enter");
   const menu = page.getByRole("menu");
   const group = menu.getByRole("group", { name: "The Creative Act" });
-  await expect(group.getByRole("menuitem", { name: "Open reader" })).toHaveAttribute(
-    "href",
-    "/examples/reader",
-  );
+  const reader = group.getByRole("menuitem", { name: "Open reader" });
+  await expect(reader).toHaveAttribute("href", "/examples/reader");
   await expect(group.getByRole("menuitem", { name: "Restore" })).toBeDisabled();
   await expect(menu.getByRole("separator")).toBeVisible();
+  // Base UI queues initial focus after mounting the menu items.
+  await expect(reader).toBeFocused();
   await page.keyboard.press("End");
   const archive = menu.getByRole("menuitem", { name: "Archive" });
   await expect(archive).toBeFocused();
