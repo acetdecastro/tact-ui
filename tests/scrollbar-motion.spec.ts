@@ -286,6 +286,7 @@ test("the horizontal viewport thumb stays pressed during an off-track drag", asy
   page,
   browserName,
 }) => {
+  if (browserName !== "firefox") await page.clock.install();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await ready(page, "/components");
   await page.addStyleTag({ content: "body { min-width: 1800px }" });
@@ -303,12 +304,18 @@ test("the horizontal viewport thumb stays pressed during an off-track drag", asy
     expectStripe(await sample(), 255, 198);
     await page.mouse.move(680, 800);
     expectStripe(await sample(), 255, 180);
+    // Capturing the drag and release frames can itself take longer than the idle delay.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1500)));
     await page.mouse.down();
     await page.mouse.move(748, 714, { steps: 3 });
     await expect.poll(() => page.evaluate(() => window.scrollX)).toBeGreaterThan(0);
     expectStripe(await sample(), 255, 166);
     await page.mouse.up();
     expectStripe(await sample(), 255, 198);
+    await page.clock.runFor(399);
+    expectStripe(await sample(), 255, 198);
+    await page.clock.runFor(1);
+    expectStripe(await sample(), 255);
   }
   await expect.poll(() => page.evaluate(() => window.scrollX)).toBeGreaterThan(0);
   await expect(root).toHaveCSS("--tact-thumb-x", clear);
