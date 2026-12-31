@@ -9,6 +9,7 @@ import {
   EmptyState,
   Field,
   Heading,
+  Inline,
   ListRow,
   Metric,
   Notice,
@@ -22,36 +23,43 @@ import {
   ToastProvider,
   useToast,
 } from "@tact-ui/react";
-import { type RefObject, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { PlaceCard } from "./PlaceCard";
-import { type Party, useWaitlist } from "./waitlist";
+import { SharedWaitlist } from "./shared";
+import { type Party, useWaitlist, type WaitlistModel } from "./waitlist";
 
 function PartyForm({
   add,
+  busy,
+  draft,
   error,
   guest,
 }: {
   add: (party: Party) => void;
+  busy: boolean;
+  draft?: Party;
   error?: string;
   guest: RefObject<HTMLInputElement | null>;
 }) {
-  const [name, setName] = useState("");
-  const [size, setSize] = useState<number | null>(2);
+  const [id] = useState(() => draft?.id ?? crypto.randomUUID());
+  const [name, setName] = useState(draft?.name ?? "");
+  const [size, setSize] = useState<number | null>(draft?.size ?? 2);
   const valid =
     Boolean(name.trim()) && size !== null && Number.isInteger(size) && size >= 1 && size <= 12;
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (!valid || size === null) return;
-        add({ id: crypto.randomUUID(), name: name.trim(), size, seated: false });
+        if (busy || !valid || size === null) return;
+        add({ id, name: name.trim(), size, seated: false });
       }}
     >
       <Stack>
         <Field label="Guest name">
           <TextInput
             ref={guest}
+            readOnly={busy || !!draft}
             autoComplete="off"
             maxLength={80}
             required
@@ -60,13 +68,21 @@ function PartyForm({
           />
         </Field>
         <Field label="Party size" hint="1 to 12 guests">
-          <NumberField value={size} onValueChange={setSize} min={1} max={12} />
+          <NumberField
+            readOnly={busy || !!draft}
+            value={size}
+            onValueChange={setSize}
+            min={1}
+            max={12}
+          />
         </Field>
         <Notice message={error} role="alert" tone="error" />
         <div className="tact-dialog-footer">
-          <DialogClose variant="ghost">Cancel</DialogClose>
-          <Button type="submit" disabled={!valid}>
-            Join waitlist
+          <DialogClose disabled={busy} variant="ghost">
+            Cancel
+          </DialogClose>
+          <Button type="submit" loading={busy} disabled={!valid} focusableWhenDisabled={busy}>
+            {draft ? "Retry join" : "Join waitlist"}
           </Button>
         </div>
       </Stack>
@@ -74,22 +90,31 @@ function PartyForm({
   );
 }
 
-function Waitlist() {
-  const { parties, save, error, refresh } = useWaitlist();
+function LocalWaitlist() {
+  return <Waitlist {...useWaitlist()} />;
+}
+
+function Waitlist({ parties, save, error, refresh, busy = false, access }: WaitlistModel) {
+  const viewer = access?.role === "viewer";
   const [view, setView] = useState("waiting");
   const [query, setQuery] = useState("");
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(!!access?.draft);
   const opener = useRef<HTMLButtonElement>(null);
   const guest = useRef<HTMLInputElement>(null);
   const toast = useToast();
-  function confirm(title: string) {
-    toast.add({ id: "waitlist", title, tone: "success" });
+  function confirm(title: string, tone: "success" | "information" = "success") {
+    toast.add({ id: "waitlist", title, tone });
   }
   const search = useRef<HTMLInputElement>(null);
   const status = useRef<HTMLDivElement>(null);
+  const reloadButton = useRef<HTMLButtonElement>(null);
   const clear = useRef<HTMLButtonElement>(null);
   const selectedStatus = () =>
     status.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ?? null;
+  const shared = !!access;
+  useEffect(() => {
+    if (shared) status.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  }, [shared]);
   const waiting = useMemo(() => {
     let count = 0;
     let guests = 0;
@@ -107,13 +132,13 @@ function Waitlist() {
   );
 
   // Keep a single action and a stable dialog as the first guest joins.
-  const firstParty = !error && !seated && !term && !waiting.count;
-  const addParty = (
+  const firstParty = !viewer && !error && !seated && !term && !waiting.count;
+  const addParty = !viewer && (
     <Button
       ref={opener}
       aria-haspopup="dialog"
       aria-expanded={adding}
-      disabled={Boolean(error)}
+      disabled={busy || Boolean(error)}
       onClick={() => setAdding(true)}
       data-kubai-trigger
     >
@@ -122,16 +147,23 @@ function Waitlist() {
     </Button>
   );
 
-  function moveParty(party: Party, trigger: HTMLElement) {
-    const saved = save((all) =>
-      all.map((item) => (item.id === party.id ? { ...item, seated: !seated } : item)),
-    );
-    if (!saved) return;
-    confirm(`${party.name} ${seated ? "returned to the waitlist" : "was seated"}.`);
-    // The current row is about to disappear. Stay in the list when possible.
+  async function moveParty(party: Party, trigger: HTMLElement) {
     const row = trigger.closest("li");
     const next = row?.nextElementSibling ?? row?.previousElementSibling;
-    (next?.querySelector("button") ?? selectedStatus())?.focus();
+    const saved = await save({ action: "move", id: party.id, seated: !party.seated });
+    if (saved) confirm(`${party.name} ${seated ? "returned to the waitlist" : "was seated"}.`);
+    requestAnimationFrame(() => {
+      // Don't steal focus if the host navigated elsewhere while waiting.
+      if (document.activeElement !== document.body && document.activeElement !== trigger) return;
+      (saved && next?.isConnected ? next.querySelector("button") : selectedStatus())?.focus();
+    });
+  }
+
+  async function reload() {
+    if (await refresh()) {
+      requestAnimationFrame(() => selectedStatus()?.focus());
+      if (access) confirm("Waitlist refreshed.");
+    }
   }
 
   return (
@@ -145,24 +177,60 @@ function Waitlist() {
         </div>
         {!firstParty && addParty}
       </header>
+      {access && (
+        <Inline gap="sm">
+          <Text size="label" tone="secondary">
+            {viewer ? "Shared · Read only" : "Shared · Host"}
+          </Text>
+          <Button
+            ref={reloadButton}
+            variant="secondary"
+            size="sm"
+            focusableWhenDisabled
+            disabled={busy}
+            onClick={reload}
+          >
+            Refresh
+          </Button>
+          <Button variant="ghost" size="sm" disabled={busy} onClick={access.signOut}>
+            Sign out
+          </Button>
+        </Inline>
+      )}
       <Dialog
         title="Add a party"
-        description="The party will join the end of the waitlist on this device."
+        description={
+          access
+            ? "All hosts will see this party on the shared list."
+            : "The party will join the end of the waitlist on this device."
+        }
         size="sm"
         open={adding}
-        onOpenChange={setAdding}
+        onOpenChange={(open) => {
+          if (busy) return;
+          setAdding(open);
+          if (!open) access?.cancelDraft();
+        }}
         initialFocus={guest}
-        finalFocus={opener}
+        finalFocus={() =>
+          opener.current?.disabled ? (reloadButton.current ?? selectedStatus()) : opener.current
+        }
       >
         <PartyForm
           guest={guest}
+          busy={busy}
+          draft={access?.draft}
           error={error}
-          add={(party) => {
-            if (!save((all) => [...all, party])) return;
-            setView("waiting");
+          add={async (party) => {
+            const latest = await save({ action: "add", party });
+            if (!latest) return;
+            const current = latest.find((item) => item.id === party.id);
+            setView(current?.seated ? "seated" : "waiting");
             setQuery("");
             setAdding(false);
-            confirm(`${party.name} joined the waitlist.`);
+            if (!current) confirm(`${party.name} joined and is no longer on the list.`, "information");
+            else if (current.seated) confirm(`${party.name} is already seated.`, "information");
+            else confirm(`${party.name} joined the waitlist.`);
           }}
         />
       </Dialog>
@@ -194,18 +262,15 @@ function Waitlist() {
           />
         )}
         <Notice
-          message={error}
+          message={adding ? undefined : error}
           tone="error"
           role="alert"
           action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                if (refresh()) selectedStatus()?.focus();
-              }}
-            >
-              Retry
-            </Button>
+            !access && (
+              <Button variant="secondary" onClick={reload}>
+                Retry
+              </Button>
+            )
           }
         />
         {visible.length > 0 ? (
@@ -216,13 +281,16 @@ function Waitlist() {
                   title={party.name}
                   description={`${party.size} ${party.size === 1 ? "guest" : "guests"}`}
                   trailing={
-                    <Button
-                      variant="secondary"
-                      aria-label={`${seated ? "Return" : "Seat"} ${party.name}`}
-                      onClick={(event) => moveParty(party, event.currentTarget)}
-                    >
-                      {seated ? "Return" : "Seat"}
-                    </Button>
+                    !viewer && (
+                      <Button
+                        disabled={busy || Boolean(error)}
+                        variant="secondary"
+                        aria-label={`${seated ? "Return" : "Seat"} ${party.name}`}
+                        onClick={(event) => moveParty(party, event.currentTarget)}
+                      >
+                        {seated ? "Return" : "Seat"}
+                      </Button>
+                    )
                   }
                 />
               </li>
@@ -241,7 +309,9 @@ function Waitlist() {
                   ? "Check the name or clear the search."
                   : seated
                     ? "Seated parties appear here until you clear them."
-                    : "Track walk-ins as they arrive."
+                    : viewer
+                      ? "Refresh to check for new arrivals."
+                      : "Track walk-ins as they arrive."
               }
             >
               {term ? (
@@ -272,24 +342,35 @@ function Waitlist() {
         )}
         <AlertDialog
           title="Clear seated parties?"
-          description="Remove all seated names from this device. Waiting parties will stay."
+          description={
+            access
+              ? "Remove all seated names for every host. Waiting parties will stay."
+              : "Remove all seated names from this device. Waiting parties will stay."
+          }
           destructive
           trigger={
-            seated && visible.length > 0 && !term ? (
-              <Button ref={clear} variant="ghost">
+            !viewer && seated && visible.length > 0 && !term ? (
+              <Button disabled={busy || Boolean(error)} ref={clear} variant="ghost">
                 Clear seated parties
               </Button>
             ) : undefined
           }
-          finalFocus={() => clear.current ?? selectedStatus()}
+          finalFocus={() =>
+            clear.current && !clear.current.disabled ? clear.current : selectedStatus()
+          }
           confirmLabel="Clear seated"
-          onConfirm={() => {
-            if (save((all) => all.filter((item) => !item.seated))) confirm("Cleared seated parties.");
+          onConfirm={async () => {
+            if (await save({ action: "clear" })) {
+              confirm("Cleared seated parties.");
+              requestAnimationFrame(() => selectedStatus()?.focus());
+            }
           }}
         />
       </Stack>
       <Text size="label" tone="secondary">
-        Saved in this browser only. Clear seated parties at the end of service.
+        {access
+          ? "Refresh to see changes from other hosts."
+          : "Saved in this browser only. Clear seated parties at the end of service."}
       </Text>
     </Stack>
   );
@@ -298,7 +379,17 @@ function Waitlist() {
 const host = document.getElementById("app");
 if (host)
   createRoot(host).render(
-    <ToastProvider limit={1}>
-      <Waitlist />
-    </ToastProvider>,
+    location.pathname === "/shared" ? (
+      <SharedWaitlist>
+        {(model) => (
+          <ToastProvider limit={1}>
+            <Waitlist {...model} />
+          </ToastProvider>
+        )}
+      </SharedWaitlist>
+    ) : (
+      <ToastProvider limit={1}>
+        <LocalWaitlist />
+      </ToastProvider>
+    ),
   );
