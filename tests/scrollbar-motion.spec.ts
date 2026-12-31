@@ -1,0 +1,307 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.use({
+  launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
+  viewport: { width: 1200, height: 805 },
+});
+
+const clear = "rgba(0, 0, 0, 0)";
+const guide = "/docs/layout-patterns#scrollbars";
+async function ready(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+// Decode the actual raster, including the native scrollbar. Computed styles
+// alone don't tell us whether a browser invalidated and repainted the thumb.
+async function stripe(page: Page, x: number, y: number, horizontal = false) {
+  const image = await page.screenshot({
+    clip: { x, y, width: horizontal ? 1 : 9, height: horizontal ? 9 : 1 },
+  });
+  return page.evaluate(
+    async (url) => {
+      const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (!ctx) throw new Error("Missing test canvas");
+      ctx.drawImage(bitmap, 0, 0);
+      const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+      return Array.from(data).filter((_, i) => i % 4 !== 3);
+    },
+    `data:image/png;base64,${image.toString("base64")}`,
+  );
+}
+
+function expectStripe(pixels: number[], canvas: number, ink = canvas) {
+  // Each color channel, with one level of tolerance for alpha rounding.
+  const expected = pixels.map((_, i) => (i < 6 || i >= 21 ? canvas : ink));
+  expect(pixels.map((value, i) => (Math.abs(value - expected[i]) <= 1 ? expected[i] : value))).toEqual(
+    expected,
+  );
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`${colorScheme} nested scrollports isolate both axes and keep the grab area through release`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await ready(page, guide);
+    const outer = page.getByRole("navigation", { name: "Foundation guides" });
+    const inner = outer.getByRole("list", { name: "Scrollable components" });
+    // A local timing override must not re-enable motion for this reader.
+    await outer.evaluate((el) => el.style.setProperty("--tact-duration-scrollbar", "1s"));
+    await inner.scrollIntoViewIfNeeded();
+    const box = await outer.boundingBox();
+    const row = await inner.boundingBox();
+    if (!box || !row) throw new Error("Missing scrollports");
+    const snap = browserName === "webkit" ? Math.floor : Math.round;
+    const x = snap(box.x + box.width) - 10;
+    const y = Math.round(box.y) + 40;
+    const rowX = Math.round(row.x) + 55;
+    const rowY = Math.round(row.y + row.height) - 9;
+    const [canvas, normal, hover, pressed] =
+      colorScheme === "light" ? [255, 198, 180, 166] : [12, 68, 62, 57];
+    const outerPixels = () => stripe(page, x, y);
+    const innerPixels = () => stripe(page, rowX, rowY, true);
+    await page.mouse.move(330, 150);
+    await expect(outer).toHaveCSS("--tact-thumb-y", clear);
+    await page.mouse.move(x - 60, y + 56);
+    await expect(outer).not.toHaveCSS("--tact-thumb-y", clear);
+    await expect(inner).toHaveCSS("--tact-thumb-x", clear);
+    expect(await outer.evaluate((el) => el.getAnimations().length)).toBe(0);
+    if (browserName === "firefox") {
+      // Firefox on macOS can omit overlay scrollbars from headless screenshots.
+      await expect(inner).toHaveCSS("scrollbar-color", /rgba\(0, 0, 0, 0\)/);
+      await expect(outer).toHaveCSS("scrollbar-color", /0\.24/);
+    } else {
+      expectStripe(await outerPixels(), canvas, normal);
+      expectStripe(await innerPixels(), canvas);
+      await page.mouse.move(x + 4, y);
+      expectStripe(await outerPixels(), canvas, hover);
+      await page.mouse.down();
+      expectStripe(await outerPixels(), canvas, pressed);
+      await page.mouse.move(x + 34, y + 30, { steps: 4 });
+      await expect.poll(() => outer.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      expectStripe(await stripe(page, x, y + 30), canvas, pressed);
+      await page.mouse.up();
+      expectStripe(await stripe(page, x, y + 30), canvas);
+      await outer.evaluate((el) => el.scrollTo(0, 0));
+    }
+
+    await page.mouse.move(rowX, rowY - 20);
+    await expect(outer).toHaveCSS("--tact-thumb-y", clear);
+    await expect(inner).not.toHaveCSS("--tact-thumb-x", clear);
+    if (browserName !== "firefox") {
+      expectStripe(await outerPixels(), canvas);
+      expectStripe(await innerPixels(), canvas, normal);
+      await page.mouse.move(rowX, rowY + 4);
+      expectStripe(await innerPixels(), canvas, hover);
+      await page.mouse.down();
+      expectStripe(await innerPixels(), canvas, pressed);
+      await page.mouse.move(rowX + 42, rowY - 85);
+      await page.mouse.up();
+    } else {
+      await page.mouse.wheel(90, 0);
+    }
+    await expect.poll(() => inner.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await outer.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(await outer.boundingBox()).toEqual(box);
+    expect(await inner.boundingBox()).toEqual(row);
+    await page.getByRole("switch", { name: "Increase thumb contrast" }).click();
+    await outer.hover();
+    await expect(outer).toHaveCSS(
+      "--tact-thumb-y",
+      await outer.evaluate((el) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--tact-color-text-muted)";
+        el.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      }),
+    );
+  });
+}
+
+test("page activity resets the 400ms delay and only relevant edges reveal the viewport thumb", async ({
+  page,
+  browserName,
+}) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "/components");
+  const root = page.locator("html");
+  await page.mouse.move(1167, 790);
+  await expect(root).toHaveCSS("--tact-thumb-y", clear);
+  await page.mouse.move(1168, 24);
+  await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
+  if (browserName !== "firefox") {
+    expectStripe(await stripe(page, 1191, 24), 255, 198);
+    await page.mouse.move(1195, 24);
+    expectStripe(await stripe(page, 1191, 24), 255, 180);
+    await page.mouse.down();
+    expectStripe(await stripe(page, 1191, 24), 255, 166);
+    await page.mouse.up();
+  }
+  await page.mouse.move(690, 150);
+  await expect(root).toHaveCSS("--tact-thumb-y", clear);
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1500)));
+  const scroll = (top: number) =>
+    page.evaluate(
+      (value) =>
+        new Promise<void>((resolve) => {
+          document.addEventListener("scroll", () => resolve(), { once: true });
+          window.scrollTo(0, value);
+        }),
+      top,
+    );
+  for (const top of [120, 240]) {
+    await scroll(top);
+    await expect(root).toHaveAttribute("data-tact-scroll", "visible");
+    await page.clock.runFor(399);
+    await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
+  }
+  await page.clock.runFor(1);
+  await expect(root).toHaveCSS("--tact-thumb-y", clear);
+  await scroll(0);
+  await page.mouse.move(1175, 711);
+  await page.clock.runFor(800);
+  await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
+  await page.mouse.move(690, 123);
+  await expect(root).toHaveCSS("--tact-thumb-y", clear);
+});
+
+test("rapid reversals interpolate from the painted frame and settle without a size change", async ({
+  page,
+  browserName,
+}) => {
+  await ready(page, "/components");
+  const rail = page.getByRole("navigation", { name: "Component index" });
+  const box = await rail.boundingBox();
+  if (!box) throw new Error("Missing sidebar");
+  const x = Math.round(box.x + box.width) - 5;
+  const y = Math.round(box.y) + 32;
+  await expect(rail).toHaveCSS("transition-duration", /^0\.18s(, 0\.18s)*$/);
+  await expect(rail).toHaveCSS(
+    "transition-timing-function",
+    /ease-in-out|cubic-bezier\(0.42, 0, 0.58, 1\)/,
+  );
+
+  // Stretch the clock for low-frame-rate CI. WebKit synchronizes ordinary
+  // screenshots by invalidating styles, so collect live compositor frames.
+  await rail.evaluate((el) => el.style.setProperty("--tact-duration-scrollbar", "640ms"));
+  const frames: string[] = [];
+  if (browserName !== "firefox") {
+    await page.screencast.start({
+      size: { width: 1200, height: 805 },
+      quality: 100,
+      fps: 30,
+      onFrame: ({ data }) => {
+        frames.push(`data:image/jpeg;base64,${data.toString("base64")}`);
+      },
+    });
+  }
+  const move = (left: number) => page.mouse.move(left, y);
+  const outside = x + 52;
+  await move(x - 50);
+  await rail.evaluate(async (el) => {
+    const fade = el
+      .getAnimations()
+      .find((a) => (a as CSSTransition).transitionProperty === "--tact-thumb-y");
+    if (!fade) throw new Error("No thumb transition");
+    await fade.finished;
+  });
+  const fadeInEnd = frames.length;
+  await move(x);
+  await rail.evaluate(async (el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const hoverEnd = frames.length;
+  await move(outside);
+  await rail.evaluate(async (el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  if (browserName !== "firefox") {
+    await page.screencast.stop();
+    const colors = await page.evaluate(
+      async ({ frames, x, y }) => {
+        const ctx = document.createElement("canvas").getContext("2d");
+        if (!ctx) throw new Error("Missing canvas");
+        const values = [];
+        for (const url of frames) {
+          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+          // Trace recording can downsample the frame. Restore CSS pixel coordinates.
+          ctx.drawImage(bitmap, -x, -y, 1200, 805);
+          bitmap.close();
+          values.push(ctx.getImageData(0, 0, 1, 1).data[0]);
+        }
+        return values;
+      },
+      { frames, x, y },
+    );
+    expect(
+      colors.slice(0, fadeInEnd).some((c) => c > 205 && c < 248),
+      colors.join(),
+    ).toBe(true);
+    expect(
+      colors.slice(fadeInEnd, hoverEnd).some((c) => c > 183 && c < 195),
+      colors.join(),
+    ).toBe(true);
+    expect(
+      colors.slice(hoverEnd).some((c) => c > 205 && c < 248),
+      colors.join(),
+    ).toBe(true);
+  }
+
+  await move(x - 50);
+  // Freeze a real transition halfway, then reverse it with a pointer exit.
+  const halfway = await rail.evaluate((el) => {
+    for (const animation of el.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 320;
+    }
+    return getComputedStyle(el).getPropertyValue("--tact-thumb-y");
+  });
+  await move(outside);
+  const reverse = await rail.evaluate((el) => {
+    const fade = el
+      .getAnimations()
+      .find((a) => (a as CSSTransition).transitionProperty === "--tact-thumb-y");
+    return fade?.effect?.getTiming().duration;
+  });
+  expect(halfway).toContain("0.12");
+  expect(Number(reverse)).toBeCloseTo(320, 0);
+  await move(x - 20);
+  await move(outside);
+  await expect(rail).toHaveCSS("--tact-thumb-y", clear);
+  expect(await rail.boundingBox()).toEqual(box);
+});
+
+test("the horizontal viewport thumb stays pressed during an off-track drag", async ({
+  page,
+  browserName,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "/components");
+  await page.addStyleTag({ content: "body { min-width: 1800px }" });
+  const root = page.locator("html");
+  await page.mouse.move(680, 772);
+  await expect(root).toHaveCSS("--tact-thumb-x", clear);
+  await page.mouse.move(680, 773);
+  await expect(root).not.toHaveCSS("--tact-thumb-x", clear);
+  const width = await root.evaluate((el) => el.clientWidth);
+  if (browserName === "firefox") {
+    await page.mouse.wheel(120, 0);
+    await page.mouse.move(680, 350);
+  } else {
+    const sample = () => stripe(page, 460, 796, true);
+    expectStripe(await sample(), 255, 198);
+    await page.mouse.move(680, 800);
+    expectStripe(await sample(), 255, 180);
+    await page.mouse.down();
+    await page.mouse.move(748, 714, { steps: 3 });
+    await expect.poll(() => page.evaluate(() => window.scrollX)).toBeGreaterThan(0);
+    expectStripe(await sample(), 255, 166);
+    await page.mouse.up();
+    expectStripe(await sample(), 255, 198);
+  }
+  await expect.poll(() => page.evaluate(() => window.scrollX)).toBeGreaterThan(0);
+  await expect(root).toHaveCSS("--tact-thumb-x", clear);
+  expect(await root.evaluate((el) => el.clientWidth)).toBe(width);
+});

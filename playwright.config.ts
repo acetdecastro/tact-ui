@@ -11,6 +11,7 @@ const crossBrowser = [
   "patterns.spec.ts",
   "relay-auth.spec.ts",
   "selection.spec.ts",
+  "scrollbar-motion.spec.ts",
 ];
 
 export default defineConfig({
