@@ -38,6 +38,12 @@ fi
 swift test --package-path "$tmp/$name"
 check_examples "$tmp/$name"
 
+# Compile the skill's copyable SwiftUI example against the installed release.
+sed -n '/^```swift$/,/^```$/p' skills/tact-ui/references/swiftui.md | sed '1d;$d' > "$tmp/SkillNameEditor.swift"
+test -s "$tmp/SkillNameEditor.swift"
+bin=$(swift build --package-path "$tmp/$name" --show-bin-path)
+swiftc -swift-version 6 -typecheck -I "$bin" -I "$bin/Modules" "$tmp/SkillNameEditor.swift"
+
 # Pick an installed runtime and a device type it actually supports.
 read -r model runtime < <(xcrun simctl list runtimes --json | node --input-type=module -e '
   import { readFileSync } from "node:fs";

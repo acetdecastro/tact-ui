@@ -44,7 +44,11 @@ try {
   }
   const modules = [...allComponents, ...Object.values(patternFiles)];
   const examples = await Promise.all(modules.map(async (name) => [name, await exampleCode(name)]));
+  const skill = readFileSync(join(root, "skills/tact-ui/references/react.md"), "utf8");
+  const editor = skill.match(/```tsx\n([\s\S]+?)\n```/);
+  assert(editor, "The React skill should include a copyable example");
   examples.push(
+    ["SkillNameEditor", editor[1]],
     ["SaveBook", readFileSync("docs/SaveBook.tsx", "utf8")],
     ["Install", installCode],
     ...Object.keys(catalog.productThemes).map((id) => [`Product-${id}`, productCode(id, "system")]),
