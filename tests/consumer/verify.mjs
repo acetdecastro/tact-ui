@@ -105,7 +105,7 @@ async function inspectPackage() {
   assert(compressed < 12 * 1024, "Review CSS growth before raising the 12 KiB gzip budget");
   const directive = /^["']use client["']/;
   assert.doesNotMatch(readFileSync(join(dist, "index.js"), "utf8"), directive);
-  for (const entry of ["card", "navigation-layout", "form-layout", "charts"]) {
+  for (const entry of ["card", "kbd", "navigation-layout", "form-layout", "charts"]) {
     assert.doesNotMatch(readFileSync(join(dist, `components/${entry}.js`), "utf8"), directive, entry);
   }
   for (const entry of [
@@ -127,6 +127,7 @@ async function inspectPackage() {
     "components/feedback",
     "components/avatar",
     "components/collapsible",
+    "components/accordion",
     "components/popover",
     "components/progress",
   ]) {
@@ -257,6 +258,18 @@ async function checkPage(page, tailwind, tokens) {
     await expect(action).toHaveCSS("min-height", height);
     await expect(action).toHaveCSS("font-family", family);
     await expect(action.locator('svg[aria-hidden="true"]')).toBeVisible();
+    const terms = section.getByRole("button", { name: "Payment terms" });
+    await expect(terms).toHaveCSS("min-height", height);
+    await expect(terms).toHaveCSS("font-family", family);
+    await terms.press("Space");
+    const panel = section.getByRole("region", { name: "Payment terms" });
+    await expect(panel).toBeVisible();
+    const keys = panel.locator("kbd > kbd");
+    await expect(keys).toHaveText(["Shift", "Tab"]);
+    await expect(keys.first()).toHaveCSS("font-family", family);
+    await expect(keys.first()).toHaveCSS("color", rgb(tokens["color.text.primary"][theme]));
+    await terms.press("Space");
+    await expect(section.getByText("Due in 30 days")).toBeHidden();
     await section.getByRole("radio", { name: "Month" }).press("ArrowRight");
     await expect(section.getByRole("radio", { name: "Year" })).toBeChecked();
     const details = section.getByRole("button", { name: "Collection details" });

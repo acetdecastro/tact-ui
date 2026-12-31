@@ -92,6 +92,7 @@ test("search indexes grouped props and component helpers", async ({ page }) => {
     ["TableSortHead onSort", "TableSortHead · onSort"],
     ["CardAction", "Card"],
     ["CollapsibleIndicator", "Collapsible"],
+    ["AccordionPanel", "Accordion"],
     ["PopoverClose", "Popover"],
     ["initials", "Avatar"],
     ["progressbar", "Progress"],

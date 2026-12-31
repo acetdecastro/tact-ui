@@ -1,6 +1,10 @@
 import "@tact-ui/react/fonts.css";
 import "@tact-ui/react/styles.css";
 import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
   ActionBar,
   Autocomplete,
   Avatar,
@@ -20,6 +24,8 @@ import {
   DialogClose,
   Field,
   Heading,
+  Kbd,
+  KbdGroup,
   Metric,
   Notice,
   NumberField,
@@ -112,6 +118,25 @@ function Consumer() {
             </Dialog>
           </CardFooter>
         </Card>
+        <Accordion>
+          <AccordionItem value="due">
+            <AccordionTrigger>Payment terms</AccordionTrigger>
+            <AccordionPanel>
+              <p>Due in 30 days</p>
+              <p>
+                Press{" "}
+                <KbdGroup>
+                  <Kbd>Shift</Kbd>+<Kbd>Tab</Kbd>
+                </KbdGroup>{" "}
+                to move back.
+              </p>
+            </AccordionPanel>
+          </AccordionItem>
+          <AccordionItem value="currency">
+            <AccordionTrigger>Currency</AccordionTrigger>
+            <AccordionPanel>Philippine peso</AccordionPanel>
+          </AccordionItem>
+        </Accordion>
       </Stack>
       <div className="notice-samples">
         {(["neutral", "information", "success", "warning", "error"] as const).map((tone) => (

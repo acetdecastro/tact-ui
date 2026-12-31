@@ -158,6 +158,46 @@ export const coreGuides = {
       "Enter and Space toggle the panel. The trigger announces its expanded state. Closed content stays out of the tab order, including during the exit animation.",
     states: "Close Project team, then reopen it with the keyboard. Focus stays on the trigger.",
   },
+  Accordion: {
+    group: "Layout",
+    description: "Let people open related sections while keeping every heading in view.",
+    anatomy:
+      "Each AccordionItem pairs an AccordionTrigger inside a heading with an AccordionPanel named by that trigger.",
+    props: [
+      ["AccordionItem.value", "string", "Required. Give each section a stable, unique name."],
+      [
+        "value / defaultValue",
+        "string[]",
+        "Control open sections or choose initial ones. An empty array closes all sections.",
+      ],
+      ["onValueChange", "(values, details) => void", "Receives the next array of open values."],
+      ["multiple", "boolean", "Allow more than one open section. Defaults to false."],
+      ["disabled", "boolean", "Prevent changes to the whole group or an individual item."],
+      [
+        "AccordionTrigger.headingLevel",
+        "1 | 2 | 3 | 4 | 5 | 6",
+        "Match the surrounding outline. Defaults to 3.",
+      ],
+      ["AccordionTrigger.render", "ReactElement | function", "Compose the trigger with another button."],
+      [
+        "keepMounted",
+        "boolean",
+        "Keep drafts in closed panels. Set on the group or on individual panels.",
+      ],
+      [
+        "hiddenUntilFound",
+        "boolean",
+        "Keep closed panels available to browser find where supported. Overrides keepMounted.",
+      ],
+      ["className / ref", "string / Ref", "Apply to each part. The trigger ref points to its button."],
+    ],
+    usage:
+      "Group related questions or settings. Use multiple when readers need to compare answers. For one optional detail, use Collapsible.",
+    accessibility:
+      "Tab moves through triggers and open controls. Enter or Space toggles the focused section. Put links and fields inside the panel so the trigger has a single action.",
+    states:
+      "Edit the book title, open Reading notes and return to Book details. The field keeps your changes until you reset the preview.",
+  },
   Avatar: {
     group: "Information",
     description: "Identify a person by their photo or initials.",
@@ -225,6 +265,23 @@ export const coreGuides = {
       "Choose the element for its meaning. For form labels use Label or Field so selecting the text can focus its control.",
     states:
       "The preview pairs a muted caption with body copy. Hide the author to see how the layout handles optional metadata.",
+  },
+  Kbd: {
+    group: "Information",
+    description: "Show the keys that activate an action.",
+    anatomy: "Kbd renders a native kbd element. KbdGroup nests individual keys inside another kbd.",
+    props: [
+      content,
+      ["KbdGroup", "Optional wrapper", "Group the keys for a single keyboard shortcut."],
+      ["className", "string", "Adds a class to either element."],
+      ["ref", "Ref<HTMLElement>", "Points to the native kbd element."],
+    ],
+    usage:
+      "Place a shortcut next to its action. Handle the keys on the relevant field or control so they stay local to the task.",
+    accessibility:
+      "Keep a visible button for touch and pointer users. Set aria-keyshortcuts on the action, describe any symbols in words and leave key labels out of the tab order.",
+    states:
+      "Edit the note and press Control or Command with Enter to count its words. Enter alone starts a new line. The key labels stay still.",
   },
   Heading: {
     group: "Information",

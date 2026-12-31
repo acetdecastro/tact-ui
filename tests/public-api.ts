@@ -1,5 +1,9 @@
 // Removing or renaming an entry in these v1 imports requires a major version.
 export {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
   TactProvider,
   type TactCorners,
   type TactProviderProps,
@@ -53,6 +57,8 @@ export {
   IconButton,
   Inline,
   Label,
+  Kbd,
+  KbdGroup,
   Link,
   ListRow,
   Menu,

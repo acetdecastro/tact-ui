@@ -76,6 +76,10 @@ Pair [Progress](http://localhost:3000/components/progress) with a visible count 
 
 Use [Collapsible](http://localhost:3000/components/collapsible) for optional details that expand in place. Keep the trigger available while the panel closes. A [Popover](http://localhost:3000/components/popover) lets someone check a summary or change a setting beside the trigger. Keep the page usable and the panel short. Use a dialog for decisions that need the person’s full attention.
 
+Use [Accordion](http://localhost:3000/components/accordion) for related sections with distinct headings. Let readers open several steps when they need to compare them. Keep draft fields mounted and set the trigger heading level to match the page outline.
+
+Use [Kbd](http://localhost:3000/components/kbd) for a keyboard hint. Group the keys for one shortcut with KbdGroup. Keep the action available by touch and explain symbolic keys in text for assistive technology. The large working search keys on the introduction are product artwork and retain their own keycap geometry.
+
 Prefer native elements for content, tables, links and simple inputs. Base UI manages composite interactions. Supply a real name, preserve the ref and compose triggers using `render`. Use the primary action once per task. Keep secondary controls quiet. Loading retains the action name and prevents duplicate activation. Keep unavailable, empty and filtered-out states distinct. Explain a recovery action when one is available. Use undo for reversible changes.
 
 Use [ActionBar](http://localhost:3000/components/action-bar) for actions on selected records. Keep the count and clear control visible. Select all applies to the displayed rows. Separate selection from actions such as completing a task, and offer one Undo per batch.

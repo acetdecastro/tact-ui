@@ -12,10 +12,12 @@ const root = join(process.cwd(), "../..");
 const adapter = readFileSync(join(root, "packages/react/src/icons.tsx"), "utf8");
 const icons = Array.from(adapter.matchAll(/^export const (\w+Icon)\b/gm), ([, name]) => name).sort();
 const related: Record<string, string[]> = {
+  Accordion: ["AccordionItem", "AccordionTrigger", "AccordionPanel"],
   Card: ["CardHeader", "CardTitle", "CardDescription", "CardAction", "CardContent", "CardFooter"],
   Collapsible: ["CollapsibleIndicator"],
   DataTable: ["DataTableRow"],
   Dialog: ["DialogClose"],
+  Kbd: ["KbdGroup"],
   Popover: ["PopoverClose"],
   Table: [
     "TableHeader",
@@ -60,9 +62,11 @@ const aliases: Record<string, string> = {
   "Tailwind CSS": "tailwindcss v4 utilities className overrides layers theme bridge design tokens",
   Theming: "theme appearance branding accent color customizer",
   Iconography: "icons kubai",
+  Kbd: "keyboard shortcut key combination",
   Avatar: "profile photo initials",
   Progress: "progressbar segmented continuous steps completion",
   Collapsible: "disclosure expand collapse",
+  Accordion: "faq disclosure grouped panels",
   Popover: "anchored popup nonmodal",
   TextInput: "text field input search clear",
   SegmentedControl: "radio group",

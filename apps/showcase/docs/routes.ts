@@ -14,9 +14,10 @@ export const sections = {
 };
 export const groups = {
   Navigation: ["Sidebar", "NavigationGroup", "Breadcrumbs", "CommandPalette"],
-  Layout: ["Container", "Stack", "Inline", "Divider", "Card", "Collapsible", "Tabs"],
+  Layout: ["Container", "Stack", "Inline", "Divider", "Card", "Collapsible", "Accordion", "Tabs"],
   Information: [
     "Text",
+    "Kbd",
     "Heading",
     "Metric",
     "ListRow",
