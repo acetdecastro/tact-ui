@@ -21,7 +21,7 @@
     "start": "npm run start -w showcase",
     "lint": "biome lint .",
     "typecheck": "npm run lib && node scripts/swift-icons.mjs --check && npm run typecheck -w showcase && tsc -p tests/tsconfig.json",
-    "test": "npm run test -w @tact-ui/tokens && vitest run",
+    "test": "npm run test -w @tact-ui/tokens && vitest run && node --test tests/consumer/rezly-service.mjs",
     "icons:swift": "npm run lib && node scripts/swift-icons.mjs",
     "icons:check": "node scripts/icons.mjs",
     "screenshots:update": "playwright test visual.spec.ts scrollbar.spec.ts --update-snapshots=changed",
