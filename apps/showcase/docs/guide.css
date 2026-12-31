@@ -653,6 +653,19 @@
     padding: 1rem 0.875rem;
   }
 }
+/* At large text sizes, keep the wordmark and all three icon actions in reach. */
+@container guide (max-width: 17rem) {
+  .guide-head > div {
+    height: max(64px, 20cqi);
+  }
+  .guide-head .tact-brand {
+    font-size: 8cqi;
+  }
+  .guide-actions {
+    --tact-control-height: max(44px, 14cqi);
+    gap: 1cqi;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .guide-keys:is(:hover, :active) .key-base {
     transform: none;

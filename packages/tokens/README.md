@@ -18,7 +18,7 @@ Use `data-tact-corners="sharp"`, `crisp`, `round` (default) or `soft` independen
 
 System appearance is the default, with light as the fallback. Set `data-tact-theme` to `light`, `dark` or `system` on the document or a subtree. Set `data-tact-density` to `comfortable` (default) or `compact` independently. Controls can use `--tact-control-height` and rows can use `--tact-row-gap` to follow that choice. Reduced motion sets the duration variables to zero. Avoid depending on a transition end event for a state change.
 
-For product customization, override semantic pairs on the same element as the theme. The variables have zero selector specificity. Check contrast for every affected state on both backgrounds. Changing a palette variable at runtime will not change the generated semantic values.
+For one-off customization, override semantic pairs on the same element as the theme. The variables have zero selector specificity. Check contrast for every affected state on both backgrounds. Changing a palette variable at runtime will not change the generated semantic values.
 
 In Tailwind v4 import `@tact-ui/tokens/theme.css` after Tailwind and the variables. This opt-in bridge exposes utilities such as `bg-tact-canvas`, `text-tact-body`, `gap-tact-4` and shadcn aliases such as `bg-primary`, `text-primary-foreground` and `ring-ring`. Omit the bridge if your host already owns those aliases.
 
@@ -33,13 +33,28 @@ const ink = token("dark", "color.text.primary");
 
 JavaScript returns the resolved values for explicit appearances. Use CSS for live appearance, density, and product overrides. Read `@tact-ui/tokens/manifest.json` for typed records keyed by the same name. Each record supplies `type`, `unit`, `light` and `dark`. The exported `IconSize` type follows the numbered icon dimensions.
 
+## Versioned product themes
+
+Choose a preset in the [live guide](http://localhost:3000/docs/product-themes). Apply it to a document with `<html data-tact-product="rezly-v1">`, a subtree with React `<TactProvider product="rezly-v1">`, or a SwiftUI view with `.tactProductTheme(.rezlyV1)`. Existing consumers keep the default palette until they opt in. Each web product scope follows system appearance unless you set `data-tact-theme` on it. Explicit `data-tact-density` and `data-tact-corners` values override the preset. A nested appearance change retains the product accent. Reduced motion still zeros the duration tokens.
+
+| Product ID | Swift case | Type design | Corners | Density | Duration scale |
+| --- | --- | --- | --- | --- | --- |
+| `folio-v1` | `.folioV1` | Serif | Soft | Comfortable | 100% |
+| `ledger-v1` | `.ledgerV1` | Sans | Crisp | Compact | 75% |
+| `relay-v1` | `.relayV1` | Sans | Round | Compact | 100% |
+| `rezly-v1` | `.rezlyV1` | Rounded | Round | Comfortable | 90% |
+
+Read `productThemes` and `ProductThemeName` from `@tact-ui/tokens` for a typed catalog. On Apple platforms use `TactTokens.ProductTheme.allCases`. The type design uses platform fonts with fallbacks on web. Native density adjusts row spacing while retaining 44-point action targets. For custom SwiftUI animations, use the selected preset’s duration with the shared timing curve and disable animation when `accessibilityReduceMotion` is set.
+
+Add a sibling to the root `$extensions["org.tact-ui.products"]` map in `tokens.json` to release a new preset. Give each published design an immutable ID ending in `-v` and a positive integer. Pair the two palette references with the standard contrasting action foregrounds. Choose existing corner and density names, a type design from the table and a positive duration factor up to 1. Preserve existing IDs, reference values and base roles when adding a new version. Run token generation and tests, check web hover and keyboard states, and review native settings before apps adopt it.
+
 ## SwiftUI
 
 Add the repository root as a Swift package and import `TactTokens`, or copy [generated/TactTokens.swift](./generated/TactTokens.swift) into the app target. Semantic pairs expose packed light and dark sRGB. In SwiftUI, read the current color scheme with `@Environment(\.colorScheme)` and call `TactTokens.colorTextPrimary.color(for: scheme)`. Dimensions use points and durations use seconds. Use `TactTokens.animationSelection` for selection changes, or `nil` when Reduce Motion is enabled. The adapter includes both density scales, text sizes, font data, radii, icon metrics and shadows. See the [native example and verification steps](../../docs/swiftui.md).
 
 ## Authoring conventions
 
-This project uses a subset of the [DTCG 2025.10 format](https://www.designtokens.org/tr/2025.10/format/). The transformer understands groups, inherited `$type`, `$description`, leaf `$value`, group `$root` values and whole-token aliases such as `{space.4}`. Write references from the document root, including `.$root` where applicable. Aliases must preserve types. The transformer does not process JSON Pointers, extensions, group inheritance or property-level references.
+This project uses a subset of the [DTCG 2025.10 format](https://www.designtokens.org/tr/2025.10/format/). The transformer understands groups, inherited `$type`, `$description`, leaf `$value`, group `$root` values and whole-token aliases such as `{space.4}`. Write references from the document root, including `.$root` where applicable. Aliases must preserve types. The product extension selects existing tokens and stays outside the flat token manifest. The transformer does not process JSON Pointers, other extensions, group inheritance or property-level references.
 
 - Use lowercase names, numbers and hyphens. Paths are dot-separated and become hyphens in CSS. The resolver rejects dangling references, cycles, CSS name collisions and incomplete themes.
 - Define immutable values once. Use `theme.light` and `theme.dark` for matching semantic roles, including colors and shadows. The mode prefix and terminal `$root` disappear from public names. For example, `theme.light.color.surface.$root` supplies the light value for `color.surface`.

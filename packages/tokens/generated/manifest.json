@@ -191,6 +191,54 @@
     "light": "#13253e",
     "dark": "#13253e"
   },
+  "palette.rust-deep": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#803c38",
+    "dark": "#803c38"
+  },
+  "palette.rust-bright": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#f1aa98",
+    "dark": "#f1aa98"
+  },
+  "palette.pine-deep": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#195538",
+    "dark": "#195538"
+  },
+  "palette.pine-bright": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#88dcaa",
+    "dark": "#88dcaa"
+  },
+  "palette.indigo-deep": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#404181",
+    "dark": "#404181"
+  },
+  "palette.indigo-bright": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#b3b8ff",
+    "dark": "#b3b8ff"
+  },
+  "palette.teal-deep": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#075f62",
+    "dark": "#075f62"
+  },
+  "palette.teal-bright": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#80ded4",
+    "dark": "#80ded4"
+  },
   "palette.frost": {
     "type": "color",
     "unit": "sRGB",

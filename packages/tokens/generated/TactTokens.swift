@@ -6,6 +6,70 @@ import Foundation
 #endif
 
 public enum TactTokens {
+    public enum ProductTheme: String, Sendable, CaseIterable {
+        case standard
+        case folioV1 = "folio-v1"
+        case ledgerV1 = "ledger-v1"
+        case relayV1 = "relay-v1"
+        case rezlyV1 = "rezly-v1"
+
+        public var primaryBackground: Appearance<UInt32> {
+            switch self {
+            case .standard: TactTokens.colorActionPrimaryBackground
+            case .folioV1: .init(light: 0x803c38, dark: 0xf1aa98)
+            case .ledgerV1: .init(light: 0x195538, dark: 0x88dcaa)
+            case .relayV1: .init(light: 0x404181, dark: 0xb3b8ff)
+            case .rezlyV1: .init(light: 0x075f62, dark: 0x80ded4)
+            }
+        }
+        public var primaryForeground: Appearance<UInt32> { TactTokens.colorActionPrimaryForeground }
+
+        public var corners: Corners {
+            switch self {
+            case .standard: .round
+            case .folioV1: .soft
+            case .ledgerV1: .crisp
+            case .relayV1: .round
+            case .rezlyV1: .round
+            }
+        }
+        public var rowGap: CGFloat {
+            switch self {
+            case .standard: TactTokens.densityComfortableRowGap
+            case .folioV1: TactTokens.densityComfortableRowGap
+            case .ledgerV1: TactTokens.densityCompactRowGap
+            case .relayV1: TactTokens.densityCompactRowGap
+            case .rezlyV1: TactTokens.densityComfortableRowGap
+            }
+        }
+        public var motionScale: Double {
+            switch self {
+            case .standard: 1
+            case .folioV1: 1
+            case .ledgerV1: 0.75
+            case .relayV1: 1
+            case .rezlyV1: 0.9
+            }
+        }
+        public var durationPress: Double { TactTokens.durationPress * motionScale }
+        public var durationSelection: Double { TactTokens.durationSelection * motionScale }
+        public var durationTransition: Double { TactTokens.durationTransition * motionScale }
+        public var durationGesture: Double { TactTokens.durationGesture * motionScale }
+
+        #if canImport(SwiftUI)
+        @available(iOS 13, macOS 10.15, tvOS 13, watchOS 6, *)
+        public var fontDesign: Font.Design {
+            switch self {
+            case .standard: .default
+            case .folioV1: .serif
+            case .ledgerV1: .default
+            case .relayV1: .default
+            case .rezlyV1: .rounded
+            }
+        }
+        #endif
+    }
+
     public enum Corners: String, Sendable, CaseIterable {
         case sharp, crisp, round, soft
 

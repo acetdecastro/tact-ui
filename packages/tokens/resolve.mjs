@@ -85,7 +85,9 @@ function flatten(node, path = [], inheritedType, leaves = new Map()) {
     `Invalid token group at ${name}`,
   );
   const type = node.$type ?? inheritedType;
-  const children = Object.keys(node).filter((key) => !["$type", "$description", "$value"].includes(key));
+  const children = Object.keys(node).filter(
+    (key) => !["$type", "$description", "$value"].includes(key) && (path.length || key !== "$extensions"),
+  );
   if ("$value" in node) {
     requireToken(
       name && !children.length && Object.hasOwn(units, type),

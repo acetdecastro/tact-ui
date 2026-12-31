@@ -1,4 +1,19 @@
 // Source strings shared by the live guides and standalone TypeScript checks.
+import type { ProductThemeName } from "@tact-ui/tokens";
+
+export const productCode = (id: ProductThemeName, appearance: string) =>
+  `import "@tact-ui/react/styles.css";
+import { TactProvider } from "@tact-ui/react";
+import type { ReactNode } from "react";
+
+export function Product({ children }: { children: ReactNode }) {
+  return (
+    <TactProvider product="${id}" data-tact-theme="${appearance}">
+      {children}
+    </TactProvider>
+  );
+}`;
+
 export const installCode = `import "@tact-ui/react/fonts.css";
 import "@tact-ui/react/styles.css";
 import { Button, Metric, Stack } from "@tact-ui/react";

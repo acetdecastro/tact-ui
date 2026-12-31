@@ -80,7 +80,7 @@ test("validates token values before formatting", () => {
 test("drift checks are deterministic and leave edits untouched", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "tact-tokens-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const file of ["tokens.json", "resolve.mjs", "generate.mjs"]) {
+  for (const file of ["tokens.json", "resolve.mjs", "products.mjs", "generate.mjs"]) {
     copyFileSync(new URL(file, import.meta.url), join(cwd, file));
   }
   const run = (...args) =>

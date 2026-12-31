@@ -40,7 +40,7 @@
 :where([data-tact-theme="dark"]) {
   --tact-button-scheme: dark;
 }
-:where([data-tact-theme="system"]) {
+:where([data-tact-theme="system"], [data-tact-product]:not([data-tact-theme])) {
   --tact-button-scheme: light dark;
 }
 .tact-button {
@@ -785,6 +785,7 @@
 }
 @media (forced-colors: active) {
   .tact-thumb,
+  .tact-switch[data-checked] .tact-thumb,
   .tact-status::before {
     background: ButtonText;
   }

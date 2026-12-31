@@ -1,3 +1,4 @@
+import type { ProductThemeName } from "@tact-ui/tokens";
 import { createElement } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/utils.js";
@@ -6,11 +7,12 @@ type DivProps = ComponentProps<"div">;
 export type TactCorners = "sharp" | "crisp" | "round" | "soft";
 export interface TactProviderProps extends DivProps {
   corners?: TactCorners;
+  product?: ProductThemeName;
 }
 
-/** Scope corner geometry to a subtree, including its portalled overlays. */
-export function TactProvider({ corners, ...props }: TactProviderProps) {
-  return <div data-tact-corners={corners} {...props} />;
+/** Scope product defaults and corner geometry, including portalled overlays. */
+export function TactProvider({ corners, product, ...props }: TactProviderProps) {
+  return <div data-tact-corners={corners} data-tact-product={product} {...props} />;
 }
 
 export interface ContainerProps extends DivProps {

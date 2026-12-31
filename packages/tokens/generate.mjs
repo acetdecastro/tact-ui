@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolveProducts, swiftProducts } from "./products.mjs";
 import { resolve } from "./resolve.mjs";
 import source from "./tokens.json" with { type: "json" };
 
 const manifest = resolve(source);
+const products = resolveProducts(source, manifest);
 const entries = Object.entries(manifest);
 const notice = "Generated from tokens.json. Run npm run tokens to refresh.";
 const cssName = (key) => `--tact-${key.replaceAll(".", "-")}`;
@@ -47,12 +49,35 @@ const radiusAliases = new Map(
   }),
 );
 
+// Explicit density and corner choices have priority over a product default.
+function presetSelectors(attribute, preset) {
+  const defaults = Object.entries(products)
+    .filter(([, product]) => product[attribute] === preset)
+    .map(([id]) => `[data-tact-product="${id}"]:not([data-tact-${attribute}])`);
+  return [`[data-tact-${attribute}="${preset}"]`, ...defaults].join(", ");
+}
+
 function cornerCSS(preset) {
   const rules = roles.map(
     (role) => `  ${radiusAliases.get(`radius.${role}`)}: var(--tact-corners-${preset}-${role});`,
   );
-  return `:where([data-tact-corners="${preset}"]) {
+  return `:where(${presetSelectors("corners", preset)}) {
 ${rules.join("\n")}
+}`;
+}
+
+function productCSS([id, { accent, motionScale, typography }]) {
+  const sans = web(manifest["font.sans"], "light");
+  const fonts = { sans, serif: "ui-serif, Georgia, serif", rounded: `ui-rounded, ${sans}` };
+  const motion = entries
+    .filter(([, token]) => token.type === "duration")
+    .map(([name, token]) => `  ${cssName(name)}: ${token.light * motionScale}ms;`)
+    .join("\n");
+  return `:where([data-tact-product="${id}"]) {
+  --tact-product-accent-light: ${accent.light};
+  --tact-product-accent-dark: ${accent.dark};
+  --tact-font-sans: ${fonts[typography]};
+${motion}
 }`;
 }
 
@@ -60,7 +85,13 @@ function tokenizeCSS() {
   const declarations = (filter, mode = "light") =>
     entries
       .filter(([name]) => filter(name))
-      .map(([name, token]) => `  ${cssName(name)}: ${web(token, mode)};`)
+      .map(([name, token]) => {
+        const value = web(token, mode);
+        const resolved = name === "color.action.primary.background"
+          ? `var(--tact-product-accent-${mode}, ${value})`
+          : value;
+        return `  ${cssName(name)}: ${resolved};`;
+      })
       .join("\n");
   const palette = (name) => Object.hasOwn(source.theme.light, name.split(".")[0]);
   const density = (option) =>
@@ -72,29 +103,30 @@ function tokenizeCSS() {
 :where(:root) {
 ${declarations((name) => !palette(name) && !radiusAliases.has(name))}
 }
-:where(:root, [data-tact-corners]) {
+${Object.entries(products).map(productCSS).join("\n")}
+:where(:root, [data-tact-corners], [data-tact-product]) {
 ${Array.from(radiusAliases, ([key, size]) => `  ${cssName(key)}: var(${size});`).join("\n")}
 }
 ${presets.map(cornerCSS).join("\n")}
-:where(:root, [data-tact-density="comfortable"]) {
+:where(:root, ${presetSelectors("density", "comfortable")}) {
 ${density("comfortable")}
 }
-:where([data-tact-density="compact"]) {
+:where(${presetSelectors("density", "compact")}) {
 ${density("compact")}
 }
-:where(:root, [data-tact-theme="light"], [data-tact-theme="system"]) {
+:where(:root, [data-tact-product], [data-tact-theme="light"], [data-tact-theme="system"]) {
 ${declarations(palette)}
 }
 :where([data-tact-theme="dark"]) {
 ${declarations(palette, "dark")}
 }
 @media (prefers-color-scheme: dark) {
-  :where(:root:not([data-tact-theme="light"]), [data-tact-theme="system"]) {
+  :where(:root:not([data-tact-theme="light"]), [data-tact-theme="system"], [data-tact-product]:not([data-tact-theme])) {
 ${declarations(palette, "dark").replace(/^/gm, "  ")}
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(:root) {
+  :where(:root, [data-tact-product]) {
 ${entries
   .filter(([, token]) => token.type === "duration")
   .map(([key]) => `    ${cssName(key)}: 0ms;`)
@@ -230,6 +262,8 @@ import Foundation
 #endif
 
 public enum TactTokens {
+${swiftProducts(products, swiftName)}
+
     public enum Corners: String, Sendable, CaseIterable {
         case ${presets.join(", ")}
 
@@ -308,17 +342,20 @@ ${animations.join("\n")}
 
 const values = (mode) => Object.fromEntries(entries.map(([key, token]) => [key, token[mode]]));
 const tokens = JSON.stringify({ light: values("light"), dark: values("dark") }, null, 2);
+const productThemes = JSON.stringify(products, null, 2);
 const iconSizes = entries.filter(([name]) => /^icon\.\d+$/.test(name)).map(([, token]) => token.light);
 const files = {
   "manifest.json": `${JSON.stringify(manifest, null, 2)}\n`,
   "tokens.css": tokenizeCSS(),
   "theme.css": tailwindCSS(),
-  "index.js": `// ${notice}\nexport const tokens = ${tokens};\n`,
+  "index.js": `// ${notice}\nexport const tokens = ${tokens};\nexport const productThemes = ${productThemes};\n`,
   "index.d.ts": `// ${notice}
 export declare const tokens: ${tokens};
 export type Theme = keyof typeof tokens;
 export type TokenName = keyof typeof tokens.light;
 export type IconSize = ${iconSizes.join(" | ")};
+export declare const productThemes: ${productThemes};
+export type ProductThemeName = keyof typeof productThemes;
 `,
   "TactTokens.swift": swift(),
 };

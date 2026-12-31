@@ -2,6 +2,7 @@
 // Read the small adapter at build time so search doesn't bundle the glyphs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { productThemes } from "@tact-ui/tokens";
 import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import metadata from "../package.json" with { type: "json" };
 import type { SearchData } from "./search-index.ts";
@@ -48,6 +49,7 @@ export const catalog = {
   version: metadata.version,
   components,
   tokens,
+  productThemes,
   icons,
   utilities: [
     { name: "scrollbarRef", href: "/docs/layout-patterns#scrollbars" },
@@ -61,6 +63,7 @@ const aliases: Record<string, string> = {
   "Relay · Project management": "SaaS dashboard workspace tasks sign in register sidebar",
   "Tailwind CSS": "tailwindcss v4 utilities className overrides layers theme bridge design tokens",
   Theming: "theme appearance branding accent color customizer",
+  "Product themes": "TactProvider Folio Ledger Relay Rezly SwiftUI productThemes preset brand",
   Iconography: "icons kubai",
   Kbd: "keyboard shortcut key combination",
   Avatar: "profile photo initials",

@@ -32,6 +32,14 @@
   --tact-palette-blue-pale: #edf4ff;
   --tact-palette-blue-bright: #89bbff;
   --tact-palette-blue-dim: #13253e;
+  --tact-palette-rust-deep: #803c38;
+  --tact-palette-rust-bright: #f1aa98;
+  --tact-palette-pine-deep: #195538;
+  --tact-palette-pine-bright: #88dcaa;
+  --tact-palette-indigo-deep: #404181;
+  --tact-palette-indigo-bright: #b3b8ff;
+  --tact-palette-teal-deep: #075f62;
+  --tact-palette-teal-bright: #80ded4;
   --tact-palette-frost: #f5f5f5;
   --tact-font-sans: "Sunghyun Sans", system-ui, sans-serif;
   --tact-type-caption: 0.75rem;
@@ -109,7 +117,43 @@
   --tact-density-compact-control-height: 2.25rem;
   --tact-density-compact-row-gap: 0.5rem;
 }
-:where(:root, [data-tact-corners]) {
+:where([data-tact-product="folio-v1"]) {
+  --tact-product-accent-light: #803c38;
+  --tact-product-accent-dark: #f1aa98;
+  --tact-font-sans: ui-serif, Georgia, serif;
+  --tact-duration-press: 120ms;
+  --tact-duration-selection: 180ms;
+  --tact-duration-transition: 280ms;
+  --tact-duration-gesture: 500ms;
+}
+:where([data-tact-product="ledger-v1"]) {
+  --tact-product-accent-light: #195538;
+  --tact-product-accent-dark: #88dcaa;
+  --tact-font-sans: "Sunghyun Sans", system-ui, sans-serif;
+  --tact-duration-press: 90ms;
+  --tact-duration-selection: 135ms;
+  --tact-duration-transition: 210ms;
+  --tact-duration-gesture: 375ms;
+}
+:where([data-tact-product="relay-v1"]) {
+  --tact-product-accent-light: #404181;
+  --tact-product-accent-dark: #b3b8ff;
+  --tact-font-sans: "Sunghyun Sans", system-ui, sans-serif;
+  --tact-duration-press: 120ms;
+  --tact-duration-selection: 180ms;
+  --tact-duration-transition: 280ms;
+  --tact-duration-gesture: 500ms;
+}
+:where([data-tact-product="rezly-v1"]) {
+  --tact-product-accent-light: #075f62;
+  --tact-product-accent-dark: #80ded4;
+  --tact-font-sans: ui-rounded, "Sunghyun Sans", system-ui, sans-serif;
+  --tact-duration-press: 108ms;
+  --tact-duration-selection: 162ms;
+  --tact-duration-transition: 252ms;
+  --tact-duration-gesture: 450ms;
+}
+:where(:root, [data-tact-corners], [data-tact-product]) {
   --tact-radius-detail: var(--tact-radius-xs);
   --tact-radius-item: var(--tact-radius-sm);
   --tact-radius-control: var(--tact-radius-md);
@@ -125,7 +169,7 @@
   --tact-radius-xl: var(--tact-corners-sharp-overlay);
   --tact-radius-2xl: var(--tact-corners-sharp-display);
 }
-:where([data-tact-corners="crisp"]) {
+:where([data-tact-corners="crisp"], [data-tact-product="ledger-v1"]:not([data-tact-corners])) {
   --tact-radius-xs: var(--tact-corners-crisp-detail);
   --tact-radius-sm: var(--tact-corners-crisp-item);
   --tact-radius-md: var(--tact-corners-crisp-control);
@@ -133,7 +177,7 @@
   --tact-radius-xl: var(--tact-corners-crisp-overlay);
   --tact-radius-2xl: var(--tact-corners-crisp-display);
 }
-:where([data-tact-corners="round"]) {
+:where([data-tact-corners="round"], [data-tact-product="relay-v1"]:not([data-tact-corners]), [data-tact-product="rezly-v1"]:not([data-tact-corners])) {
   --tact-radius-xs: var(--tact-corners-round-detail);
   --tact-radius-sm: var(--tact-corners-round-item);
   --tact-radius-md: var(--tact-corners-round-control);
@@ -141,7 +185,7 @@
   --tact-radius-xl: var(--tact-corners-round-overlay);
   --tact-radius-2xl: var(--tact-corners-round-display);
 }
-:where([data-tact-corners="soft"]) {
+:where([data-tact-corners="soft"], [data-tact-product="folio-v1"]:not([data-tact-corners])) {
   --tact-radius-xs: var(--tact-corners-soft-detail);
   --tact-radius-sm: var(--tact-corners-soft-item);
   --tact-radius-md: var(--tact-corners-soft-control);
@@ -149,15 +193,15 @@
   --tact-radius-xl: var(--tact-corners-soft-overlay);
   --tact-radius-2xl: var(--tact-corners-soft-display);
 }
-:where(:root, [data-tact-density="comfortable"]) {
+:where(:root, [data-tact-density="comfortable"], [data-tact-product="folio-v1"]:not([data-tact-density]), [data-tact-product="rezly-v1"]:not([data-tact-density])) {
   --tact-control-height: var(--tact-density-comfortable-control-height);
   --tact-row-gap: var(--tact-density-comfortable-row-gap);
 }
-:where([data-tact-density="compact"]) {
+:where([data-tact-density="compact"], [data-tact-product="ledger-v1"]:not([data-tact-density]), [data-tact-product="relay-v1"]:not([data-tact-density])) {
   --tact-control-height: var(--tact-density-compact-control-height);
   --tact-row-gap: var(--tact-density-compact-row-gap);
 }
-:where(:root, [data-tact-theme="light"], [data-tact-theme="system"]) {
+:where(:root, [data-tact-product], [data-tact-theme="light"], [data-tact-theme="system"]) {
   --tact-color-canvas: #ffffff;
   --tact-color-surface: #ffffff;
   --tact-color-surface-raised: #ffffff;
@@ -166,7 +210,7 @@
   --tact-color-text-secondary: #535353;
   --tact-color-text-muted: #686868;
   --tact-color-text-tertiary: #6e6e6e;
-  --tact-color-action-primary-background: #151516;
+  --tact-color-action-primary-background: var(--tact-product-accent-light, #151516);
   --tact-color-action-primary-foreground: #ffffff;
   --tact-color-action-secondary-background: #f7f7f7;
   --tact-color-action-secondary-foreground: #111111;
@@ -199,7 +243,7 @@
   --tact-color-text-secondary: #d3d3d3;
   --tact-color-text-muted: #adadad;
   --tact-color-text-tertiary: #adadad;
-  --tact-color-action-primary-background: #f7f7f7;
+  --tact-color-action-primary-background: var(--tact-product-accent-dark, #f7f7f7);
   --tact-color-action-primary-foreground: #111111;
   --tact-color-action-secondary-background: #303030;
   --tact-color-action-secondary-foreground: #f7f7f7;
@@ -224,7 +268,7 @@
   --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #0000007a;
 }
 @media (prefers-color-scheme: dark) {
-  :where(:root:not([data-tact-theme="light"]), [data-tact-theme="system"]) {
+  :where(:root:not([data-tact-theme="light"]), [data-tact-theme="system"], [data-tact-product]:not([data-tact-theme])) {
     --tact-color-canvas: #0c0c0c;
     --tact-color-surface: #0c0c0c;
     --tact-color-surface-raised: #171717;
@@ -233,7 +277,7 @@
     --tact-color-text-secondary: #d3d3d3;
     --tact-color-text-muted: #adadad;
     --tact-color-text-tertiary: #adadad;
-    --tact-color-action-primary-background: #f7f7f7;
+    --tact-color-action-primary-background: var(--tact-product-accent-dark, #f7f7f7);
     --tact-color-action-primary-foreground: #111111;
     --tact-color-action-secondary-background: #303030;
     --tact-color-action-secondary-foreground: #f7f7f7;
@@ -259,7 +303,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(:root) {
+  :where(:root, [data-tact-product]) {
     --tact-duration-press: 0ms;
     --tact-duration-selection: 0ms;
     --tact-duration-transition: 0ms;

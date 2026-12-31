@@ -7,6 +7,7 @@ import { allComponents, links } from "../apps/showcase/docs/routes.ts";
 import { destinations } from "../apps/showcase/docs/search-index.ts";
 import {
   installCode,
+  productCode,
   layoutCode,
   copyCode,
   lockCode,
@@ -45,6 +46,7 @@ try {
   examples.push(
     ["SaveBook", readFileSync("docs/SaveBook.tsx", "utf8")],
     ["Install", installCode],
+    ...Object.keys(catalog.productThemes).map((id) => [`Product-${id}`, productCode(id, "system")]),
     ["RootLayout", layoutCode],
     ["TailwindProfile", profileCode],
     ...cards.map(({ name, classes }) => [`Tailwind${name}`, cardCode(classes)]),

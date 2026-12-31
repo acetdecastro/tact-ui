@@ -4,6 +4,7 @@ import Link from "next/link";
 import { TailwindPreview } from "./TailwindPreview";
 import { bridgeCSS, nativeCSS, profileCode, variableClasses } from "./tailwind";
 import { Customizer } from "./Customizer";
+import { ProductThemes } from "./ProductThemes";
 import { IconDirectory, TokenDirectory } from "./Directory";
 import { FirstComponent } from "./First";
 import { Install } from "./Install";
@@ -465,9 +466,26 @@ struct ReadingAction: View {
       </p>
       <h2>Product colors</h2>
       <p>
+        For shared presets, start with <Link href="/docs/product-themes">Product themes</Link>.{" "}
         Set the primary action foreground and background together. The customizer checks the pair for
         each appearance and uses the lower contrast ratio between the resting and hovered button. Check
         focus, pressed and disabled states in your product too.
+      </p>
+    </>,
+  ],
+  "Product themes": [
+    "Compare the same notification settings across products. Open the summary to check the accent, type and corners in a dialog.",
+    <>
+      <ProductThemes />
+      <h2>Release a new preset</h2>
+      <p>
+        Add a versioned entry to <code>org.tact-ui.products</code> in the token source. Reference
+        palette colors for both appearances. Select typography, corners, density and a motion scale.
+        Run <code>npm run tokens</code> and review both platforms together.
+      </p>
+      <p>
+        Keep shipped identifiers and their values stable. For an intentional redesign, add a new
+        version such as <code>folio-v2</code>. Each app can then migrate on its own schedule.
       </p>
     </>,
   ],

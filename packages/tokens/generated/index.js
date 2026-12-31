@@ -33,6 +33,14 @@ export const tokens = {
     "palette.blue-pale": "#edf4ff",
     "palette.blue-bright": "#89bbff",
     "palette.blue-dim": "#13253e",
+    "palette.rust-deep": "#803c38",
+    "palette.rust-bright": "#f1aa98",
+    "palette.pine-deep": "#195538",
+    "palette.pine-bright": "#88dcaa",
+    "palette.indigo-deep": "#404181",
+    "palette.indigo-bright": "#b3b8ff",
+    "palette.teal-deep": "#075f62",
+    "palette.teal-bright": "#80ded4",
     "palette.frost": "#f5f5f5",
     "font.sans": "Sunghyun Sans",
     "type.caption": 12,
@@ -206,6 +214,14 @@ export const tokens = {
     "palette.blue-pale": "#edf4ff",
     "palette.blue-bright": "#89bbff",
     "palette.blue-dim": "#13253e",
+    "palette.rust-deep": "#803c38",
+    "palette.rust-bright": "#f1aa98",
+    "palette.pine-deep": "#195538",
+    "palette.pine-bright": "#88dcaa",
+    "palette.indigo-deep": "#404181",
+    "palette.indigo-bright": "#b3b8ff",
+    "palette.teal-deep": "#075f62",
+    "palette.teal-bright": "#80ded4",
     "palette.frost": "#f5f5f5",
     "font.sans": "Sunghyun Sans",
     "type.caption": 12,
@@ -345,5 +361,47 @@ export const tokens = {
       "blur": 40,
       "spread": 0
     }
+  }
+};
+export const productThemes = {
+  "folio-v1": {
+    "accent": {
+      "light": "#803c38",
+      "dark": "#f1aa98"
+    },
+    "typography": "serif",
+    "corners": "soft",
+    "density": "comfortable",
+    "motionScale": 1
+  },
+  "ledger-v1": {
+    "accent": {
+      "light": "#195538",
+      "dark": "#88dcaa"
+    },
+    "typography": "sans",
+    "corners": "crisp",
+    "density": "compact",
+    "motionScale": 0.75
+  },
+  "relay-v1": {
+    "accent": {
+      "light": "#404181",
+      "dark": "#b3b8ff"
+    },
+    "typography": "sans",
+    "corners": "round",
+    "density": "compact",
+    "motionScale": 1
+  },
+  "rezly-v1": {
+    "accent": {
+      "light": "#075f62",
+      "dark": "#80ded4"
+    },
+    "typography": "rounded",
+    "corners": "round",
+    "density": "comfortable",
+    "motionScale": 0.9
   }
 };
