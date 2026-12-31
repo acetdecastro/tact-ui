@@ -77,7 +77,11 @@ export function Auth({ onEnter }: AuthProps) {
           <RelayMark />
           Relay
         </span>
-        <Button nativeButton={false} render={<Link role="link" href="/examples" />} variant="ghost">
+        <Button
+          nativeButton={false}
+          render={<Link role="link" href="/examples" prefetch={false} />}
+          variant="ghost"
+        >
           <ArrowLeftIcon size={16} />
           Examples
         </Button>

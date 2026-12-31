@@ -1,6 +1,6 @@
 import { Skeleton } from "@tact-ui/react";
 import { Suspense } from "react";
-import { Relay } from "../../../relay/Relay";
+import { RelayEntry } from "../../../relay/Entry";
 import { RelayMark } from "../../../relay/RelayMark";
 import "../../../relay/relay.css";
 
@@ -19,7 +19,7 @@ export default function Page() {
   return (
     <div className="relay">
       <Suspense fallback={loading}>
-        <Relay fallback={loading} />
+        <RelayEntry fallback={loading} />
       </Suspense>
     </div>
   );

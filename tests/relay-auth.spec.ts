@@ -90,11 +90,15 @@ test("Relay registration opens a populated Overview, survives refresh and resets
 });
 
 test("Relay protects saved links and resumes a valid destination after sign-in", async ({ page }) => {
+  // The first workspace load must restore focus even without a simulated loading delay.
+  await page.addInitScript(() =>
+    sessionStorage.setItem("tact.demo.relay", JSON.stringify({ previewLoads: false })),
+  );
   await page.goto(dueToday);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Approve final copy");
   await signIn(page);
-  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeFocused();
   await expect(page.locator("main")).toContainText("Approve final copy");
   await expect(page.locator("main")).not.toContainText("Plan site navigation");
   await signOut(page);

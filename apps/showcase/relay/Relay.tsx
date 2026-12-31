@@ -1,8 +1,6 @@
 "use client";
 
 import { useSave } from "../components/useSave";
-import { usePreviewLoad, WorkspacePreview } from "../components/ExampleLoading";
-import { useDemo } from "../components/demo";
 import { DemoIndicator } from "../components/FailureSimulator";
 import {
   Button,
@@ -14,33 +12,16 @@ import {
   UndoIcon,
   useToast,
 } from "@tact-ui/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { type RefObject, useEffect, useRef, useState } from "react";
-import { Auth } from "./Auth";
+import { useRouter } from "next/navigation";
+import { type RefObject, useRef, useState } from "react";
 import { useEditors } from "./Editors";
-import {
-  type Destination,
-  destination,
-  relayHref,
-  projectsHref,
-  tasksHref,
-  reportHref,
-  reports,
-} from "./links";
-import {
-  applyChange,
-  type Change,
-  type Identity,
-  type Session,
-  type Task,
-  type TaskPatch,
-  TODAY,
-} from "./model";
+import { type Destination, relayHref, projectsHref, tasksHref, reportHref, reports } from "./links";
+import { applyChange, type Change, type Session, type Task, type TaskPatch, TODAY } from "./model";
 import { Overview } from "./Overview";
 import { Projects } from "./Projects";
 import { Reports } from "./Reports";
 import { Sidebar } from "./Sidebar";
-import { useRelaySession } from "./session";
+import type { useRelaySession } from "./session";
 import { Tasks } from "./Tasks";
 
 const sampleDate = new Date(TODAY).toLocaleDateString("en-GB", {
@@ -295,71 +276,16 @@ function WorkspaceView({
   );
 }
 
-export function Relay(props: { fallback: React.ReactNode }) {
-  const { sandbox } = useDemo("relay");
-  return <RelayContent key={String(sandbox)} {...props} />;
-}
-function RelayContent({ fallback }: { fallback: React.ReactNode }) {
-  const actions = useRelaySession();
+export function RelayWorkspace({
+  preview,
+  ...props
+}: Omit<WorkspaceProps, "lastToast"> & { current: string; preview: React.ReactNode }) {
   const lastToast = useRef<ChangeToast | null>(null);
-  const { ready, session, signIn } = actions;
-  const loading = usePreviewLoad("relay", { active: !!session });
-  const query = useSearchParams();
-  const [registration, setRegistration] = useState<Identity | null>(null);
-
-  // Next commits a query change asynchronously. Wait before exposing the new workspace.
-  useEffect(() => {
-    if (registration && !query.size) {
-      signIn(registration);
-      setRegistration(null);
-    }
-  }, [registration, query, signIn]);
-  const route = session && destination(query, session.workspace);
-  const invalid = !!session && !route;
-  const current = !session
-    ? "entry"
-    : route?.view === "projects"
-      ? `projects/${route.projectId}`
-      : route?.view === "reports"
-        ? `reports/${route.report.id}`
-        : (route?.view ?? "overview");
-  const previous = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!ready || loading) return;
-    if (invalid) window.history.replaceState(null, "", relayHref);
-    if (previous.current && previous.current !== current) {
-      window.scrollTo(0, 0);
-      document.getElementById("relay-heading")?.focus({ preventScroll: true });
-    }
-    previous.current = current;
-  }, [current, invalid, ready, loading]);
-
-  if (!ready) return fallback;
-  if (loading) return <WorkspacePreview collapsed={session?.collapsed} />;
-  if (!session)
-    return (
-      <Auth
-        onEnter={(identity, registered) => {
-          if (registered && query.size) {
-            setRegistration(identity);
-            window.history.replaceState(null, "", relayHref);
-          } else {
-            signIn(identity);
-          }
-        }}
-      />
-    );
+  if (preview) return preview;
   // Navigation resets drafts but must not restart a confirmation's timeout.
   return (
     <ToastProvider timeout={5000} limit={3}>
-      <Workspace
-        current={current}
-        lastToast={lastToast}
-        session={session}
-        route={route ?? { view: "overview" }}
-        actions={actions}
-      />
+      <Workspace {...props} lastToast={lastToast} />
     </ToastProvider>
   );
 }
