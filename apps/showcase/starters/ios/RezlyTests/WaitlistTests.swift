@@ -14,7 +14,10 @@ final class WaitlistTests: XCTestCase {
         if #available(iOS 17, *) {
             try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .textClipped])
         }
-        add.tap()
+        let firstParty = app.buttons["queue.firstParty"]
+        XCTAssertEqual(firstParty.label, "Add a party")
+        XCTAssertFalse(app.searchFields.firstMatch.exists)
+        firstParty.tap()
         let save = app.buttons["Join waitlist"]
         XCTAssertFalse(save.isEnabled)
         let name = app.textFields["queue.guest"]
@@ -22,11 +25,13 @@ final class WaitlistTests: XCTestCase {
         name.typeText(guest)
         save.tap()
         XCTAssertTrue(app.buttons["Seat \(guest)"].waitForExistence(timeout: 4))
+        XCTAssertFalse(firstParty.exists)
         app.terminate()
         app.launch()
         let seat = app.buttons["Seat \(guest)"]
         XCTAssertTrue(seat.waitForExistence(timeout: 5))
         seat.tap()
+        XCTAssertTrue(firstParty.waitForExistence(timeout: 4))
         app.buttons["Seated"].tap()
         app.buttons["Return \(guest)"].tap()
         app.buttons["Waiting"].tap()
@@ -39,7 +44,14 @@ final class WaitlistTests: XCTestCase {
         app.buttons["Clear seated parties"].tap()
         app.buttons["Clear seated"].tap()
         XCTAssertTrue(app.staticTexts["No parties seated"].waitForExistence(timeout: 4))
-        app.buttons["Waiting"].tap()
-        XCTAssertTrue(app.buttons["Seat Sam"].exists)
+        app.buttons["Show waiting"].tap()
+        XCTAssertTrue(app.buttons["Seat Sam"].waitForExistence(timeout: 4))
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 4))
+        search.tap()
+        search.typeText("zzz")
+        XCTAssertTrue(app.staticTexts["No matching guests"].waitForExistence(timeout: 4))
+        app.buttons["Clear search"].tap()
+        XCTAssertTrue(app.buttons["Seat Sam"].waitForExistence(timeout: 4))
     }
 }

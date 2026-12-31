@@ -2,10 +2,11 @@ import SwiftUI
 import TactUI
 
 struct AddParty: View {
-    let add: (Party) -> Void
+    let add: (Party) -> Bool
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var size = 2
+    @State private var failed = false
     private var guest: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -21,8 +22,13 @@ struct AddParty: View {
                 } footer: {
                     Text("The party will join the end of the waitlist on this device.")
                 }
-                TactButton("Join waitlist", icon: .plus) { add(Party(name: guest, size: size)) }
-                    .disabled(guest.isEmpty || guest.count > 80)
+                if failed {
+                    TactNotice("Could not add this party. Your details are here. Try again.", tone: .error)
+                }
+                TactButton("Join waitlist", icon: .plus) {
+                    failed = !add(Party(name: guest, size: size))
+                }
+                .disabled(guest.isEmpty || guest.count > 80)
             }
             .navigationTitle("Add a party")
             .navigationBarTitleDisplayMode(.inline)
