@@ -9,7 +9,7 @@ async function pauseClock(page: Page) {
 
 for (const [view, label, content] of [
   ["reader", "Loading reading sessions", "Log reading"],
-  ["invoices", "Loading invoices", "Export invoices"],
+  ["invoices", "Loading invoices", "Invoice tools"],
   ["dashboard", "Loading overview", "View all"],
   ["relay", "Loading workspace", "New task"],
 ] as const) {

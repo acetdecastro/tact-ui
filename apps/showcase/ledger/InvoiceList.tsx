@@ -1,11 +1,12 @@
 import { useSearchShortcut } from "../components/useSearchShortcut";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActionBar,
   ArrowDownIcon,
   ArrowUpIcon,
   Button,
-  CalendarIcon,
+  Collapsible,
+  CollapsibleIndicator,
   ContextMenu,
   type MenuItem,
   CheckIcon,
@@ -20,7 +21,6 @@ import {
   MoreHorizontalIcon,
   Pagination,
   SearchIcon,
-  Select,
   DataTable,
   TableBody,
   TableCell,
@@ -31,9 +31,10 @@ import {
   TextInput,
   Tooltip,
 } from "@tact-ui/react";
-import { useColumnWidths, ColumnPicker, useSelection } from "../components/Selection";
-import { MoreFilters } from "./MoreFilters";
-import { SavedViews } from "../components/SavedViews";
+import { useColumnWidths, useSelection } from "../components/Selection";
+import { MoreFilters, QuickFilters } from "./MoreFilters";
+import { useNarrowLayout } from "../components/ResponsivePanel";
+import { RecordTools } from "../components/RecordTools";
 import { Customer, InvoiceStatus } from "./components";
 import {
   type Filters,
@@ -44,17 +45,10 @@ import {
   displayDate,
   filterRows,
   invoiceCsv,
-  monthOptions,
   pesos,
-  statuses,
 } from "./data";
 
 const perPage = 6;
-const dates = [{ value: "", label: "All dates" }, ...monthOptions];
-const statusOptions = [
-  { value: "", label: "All statuses" },
-  ...statuses.map((label) => ({ label, value: label })),
-];
 
 function download(rows: Invoice[]) {
   const url = URL.createObjectURL(new Blob([invoiceCsv(rows)], { type: "text/csv;charset=utf-8" }));
@@ -95,6 +89,26 @@ export function InvoiceList({
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const searchInput = useSearchShortcut();
+  const narrow = useNarrowLayout();
+  const focusedLayout = useRef<{ narrow: boolean } | null>(null);
+  const trackTools = {
+    onFocusCapture: () => {
+      focusedLayout.current = { narrow };
+    },
+    onBlurCapture: () => {
+      focusedLayout.current = null;
+    },
+  };
+  // Rotation can replace a dropdown, a chip or the filter disclosure. Keep
+  // keyboard focus on the search field when its previous target unmounts.
+  useLayoutEffect(() => {
+    if (
+      focusedLayout.current &&
+      focusedLayout.current.narrow !== narrow &&
+      document.activeElement === document.body
+    )
+      searchInput.current?.focus();
+  }, [narrow, searchInput]);
   const [filters, setFilters] = useState<Filters>(
     paidIn ? { ...defaults, status: "Paid", month: paidIn } : defaults,
   );
@@ -134,6 +148,20 @@ export function InvoiceList({
     update({ search: "", status: "", month: "", start: "", end: "", customers: [] });
     searchInput.current?.focus();
   }
+  const activeFilters = !!chips.length && (
+    <FilterBar clearLabel="Reset filters" onClear={clearFilters}>
+      {chips.map(({ label, remove }) => (
+        <FilterChip
+          key={label}
+          label={label}
+          onRemove={() => {
+            remove();
+            searchInput.current?.focus();
+          }}
+        />
+      ))}
+    </FilterBar>
+  );
   function sort(field: SortField) {
     update({ field, ascending: filters.field === field ? !filters.ascending : true });
   }
@@ -174,48 +202,132 @@ export function InvoiceList({
   }
   return (
     <>
-      <div className="ledger-tools">
-        <div className="ledger-search">
-          <TextInput
-            leading={<SearchIcon />}
-            clearable
-            clearLabel="Clear search"
-            ref={searchInput}
-            aria-keyshortcuts="Control+/ Meta+/"
-            title="Search (Command / or Ctrl /)"
-            aria-label="Search invoices"
-            type="search"
-            placeholder="Search invoices"
-            value={filters.search}
-            onValueChange={(search) => update({ search })}
+      <div className="ledger-toolbar" data-selecting={selection.mode || undefined}>
+        <div className="ledger-tools" {...trackTools}>
+          <div className="ledger-search">
+            <TextInput
+              leading={<SearchIcon />}
+              clearable
+              clearLabel="Clear search"
+              ref={searchInput}
+              aria-keyshortcuts="Control+/ Meta+/"
+              title="Search (Command / or Ctrl /)"
+              aria-label="Search invoices"
+              type="search"
+              placeholder="Search invoices"
+              value={filters.search}
+              onValueChange={(search) => update({ search })}
+            />
+          </div>
+          {!narrow && (
+            <>
+              <QuickFilters filters={filters} update={update} />
+              <Tooltip content="Export filtered invoices as CSV">
+                <IconButton
+                  data-kubai-trigger
+                  aria-label="Export invoices"
+                  variant="secondary"
+                  disabled={!ready || !filtered.length}
+                  onClick={() => download(filtered)}
+                >
+                  <DownloadIcon motion={filtered.length > 0} />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
+        </div>
+        <div className="selection-tools ledger-actions">
+          {!selection.mode && <MoreFilters filters={filters} rows={rows} update={update} />}
+          <RecordTools
+            noun="invoices"
+            selection={selection}
+            hasRows={filtered.length > 0}
+            items={[
+              {
+                label: "Export invoices",
+                icon: <DownloadIcon size={16} />,
+                onClick: () => download(filtered),
+                disabled: !ready || !filtered.length,
+              },
+            ]}
+            views={{
+              scope: "invoices",
+              current: {
+                search: filters.search,
+                order: filters.field,
+                hidden,
+                customers: filters.customers ?? [],
+                filters: {
+                  month: filters.month,
+                  status: filters.status,
+                  start: filters.start ?? "",
+                  end: filters.end ?? "",
+                  direction: filters.ascending ? "asc" : "desc",
+                },
+              },
+              restore: (view) => {
+                const { month, status, start, end, direction } = view.filters;
+                update({
+                  month: month ?? "",
+                  status: status ?? "",
+                  start,
+                  end,
+                  ascending: direction === "asc",
+                  field: view.order === "due" || view.order === "amount" ? view.order : "issued",
+                  customers: view.customers,
+                  search: view.search,
+                });
+                setHidden(view.hidden);
+              },
+            }}
+            columns={{
+              widths: widths.controls,
+              columns: ["Issued", "Due date"],
+              hidden,
+              onChange: (next) => {
+                setHidden(next);
+                if (
+                  (filters.field === "issued" && next.includes("Issued")) ||
+                  (filters.field === "due" && next.includes("Due date"))
+                )
+                  sort("amount");
+              },
+            }}
           />
         </div>
-        <Select
-          aria-label="Status"
-          placeholder="Status"
-          options={statusOptions}
-          value={filters.status}
-          onValueChange={(status) => update({ status })}
-        />
-        <Select
-          aria-label="Date"
-          placeholder="Date"
-          options={dates}
-          icon={<CalendarIcon />}
-          value={filters.month}
-          onValueChange={(month) => update({ month, start: "", end: "" })}
-        />
-        <Tooltip content="Export filtered invoices as CSV">
-          <IconButton
-            data-kubai-trigger
-            aria-label="Export invoices"
-            variant="secondary"
-            disabled={!ready || !filtered.length}
-            onClick={() => download(filtered)}
-          >
-            <DownloadIcon motion={filtered.length > 0} />
-          </IconButton>
-        </Tooltip>
+        <div className="ledger-results">
+          <span aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "invoice" : "invoices"}
+          </span>
+          {!!filtered.length && (
+            <fieldset className="ledger-mobile-sort" aria-label="Sort invoices">
+              {(
+                [
+                  ["issued", "Issued"],
+                  ["due", "Due date"],
+                  ["amount", "Amount"],
+                ] as const
+              )
+                .filter(([, label]) => !hidden.includes(label))
+                .map(([field, label]) => (
+                  <button
+                    type="button"
+                    key={field}
+                    onClick={() => sort(field)}
+                    aria-pressed={filters.field === field}
+                  >
+                    {label}
+                    {filters.field === field &&
+                      (filters.ascending ? (
+                        <ArrowUpIcon size={16} title="Ascending" />
+                      ) : (
+                        <ArrowDownIcon size={16} title="Descending" />
+                      ))}
+                  </button>
+                ))}
+            </fieldset>
+          )}
+        </div>
       </div>
       {filters.status === "Paid" && filters.month && (
         <p className="ledger-period">Payments received in {displayDate(filters.month, "month")}</p>
@@ -227,111 +339,25 @@ export function InvoiceList({
           {filters.end && `through ${displayDate(filters.end)}`}
         </p>
       )}
-      {!!chips.length && (
-        <FilterBar clearLabel="Reset filters" onClear={clearFilters}>
-          {chips.map(({ label, remove }) => (
-            <FilterChip
-              key={label}
-              label={label}
-              onRemove={() => {
-                remove();
-                searchInput.current?.focus();
-              }}
-            />
-          ))}
-        </FilterBar>
-      )}
-      <div className="ledger-results">
-        <span aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? "invoice" : "invoices"}
-        </span>
-        <div className="selection-tools">
-          {!selection.mode && (
-            <>
-              <MoreFilters filters={filters} rows={rows} update={update} />
-              <SavedViews
-                scope="invoices"
-                current={{
-                  search: filters.search,
-                  order: filters.field,
-                  hidden,
-                  customers: filters.customers ?? [],
-                  filters: {
-                    month: filters.month,
-                    status: filters.status,
-                    start: filters.start ?? "",
-                    end: filters.end ?? "",
-                    direction: filters.ascending ? "asc" : "desc",
-                  },
-                }}
-                restore={(view) => {
-                  const { month, status, start, end, direction } = view.filters;
-                  update({
-                    month: month ?? "",
-                    status: status ?? "",
-                    start,
-                    end,
-                    ascending: direction === "asc",
-                    field: view.order === "due" || view.order === "amount" ? view.order : "issued",
-                    customers: view.customers,
-                    search: view.search,
-                  });
-                  setHidden(view.hidden);
-                }}
-              />
-            </>
-          )}
-          {filtered.length > 0 && (
-            <>
-              {!selection.mode && (
-                <ColumnPicker
-                  widths={widths.controls}
-                  columns={["Issued", "Due date"]}
-                  hidden={hidden}
-                  onChange={(next) => {
-                    setHidden(next);
-                    if (
-                      (filters.field === "issued" && next.includes("Issued")) ||
-                      (filters.field === "due" && next.includes("Due date"))
-                    )
-                      sort("amount");
-                  }}
-                />
-              )}
-              {selection.controls}
-            </>
+      {activeFilters && (
+        <div {...trackTools}>
+          {narrow && chips.length > 1 ? (
+            <Collapsible
+              trigger={
+                <Button size="sm" variant="ghost">
+                  <CollapsibleIndicator /> {chips.length} active filters
+                </Button>
+              }
+            >
+              {activeFilters}
+            </Collapsible>
+          ) : (
+            activeFilters
           )}
         </div>
-      </div>
+      )}
       {filtered.length ? (
         <>
-          <div className="ledger-mobile-sort">
-            <span>Sort by</span>
-            {(
-              [
-                ["issued", "Issued"],
-                ["due", "Due date"],
-                ["amount", "Amount"],
-              ] as const
-            )
-              .filter(([, label]) => !hidden.includes(label))
-              .map(([field, label]) => (
-                <button
-                  type="button"
-                  key={field}
-                  onClick={() => sort(field)}
-                  aria-pressed={filters.field === field}
-                >
-                  {label}
-                  {filters.field === field &&
-                    (filters.ascending ? (
-                      <ArrowUpIcon size={16} title="Ascending" />
-                    ) : (
-                      <ArrowDownIcon size={16} title="Descending" />
-                    ))}
-                </button>
-              ))}
-          </div>
           <DataTable {...widths.tableProps} className="ledger-table" aria-label="Invoices">
             <TableHeader>
               <DataTableRow>

@@ -69,9 +69,15 @@ function InvoiceRows() {
         <Skeleton className="ms-auto" shape="block" width="18%" />
         <Skeleton shape="circle" />
       </div>
-      <div className="flex gap-2 justify-end">
+      <div className="flex gap-2 justify-end max-[44rem]:hidden">
         {["filters", "views", "columns", "select"].map((item) => (
           <Skeleton key={item} width="min(20%,5rem)" height="2rem" />
+        ))}
+      </div>
+      <div className="flex items-center gap-3 min-[44rem]:hidden">
+        <Skeleton className="me-auto" width="22%" />
+        {["issued", "due", "amount"].map((item) => (
+          <Skeleton key={item} width="15%" />
         ))}
       </div>
       {["60%", "80%", "44%", "67%", "55%", "74%"].map((width) => (

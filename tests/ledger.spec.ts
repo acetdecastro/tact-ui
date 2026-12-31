@@ -113,6 +113,54 @@ test("sorting and pagination work with keyboard row actions and restore focus", 
 
 test.describe("on a narrow touch screen", () => {
   test.use({ viewport: { width: 320, height: 720 }, hasTouch: true, colorScheme: "dark" });
+  test("compact toolbar keeps two invoices in view and commits only applied filter drafts", async ({
+    page,
+  }) => {
+    await page.goto(invoices);
+    await expect(button(page, "Invoice tools")).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search invoices" })).toBeVisible();
+    await expect(button(page, "Export invoices")).toBeHidden();
+    await expect(button(page, "Columns")).toBeHidden();
+    await expect(page.getByRole("combobox", { name: "Status" })).toBeHidden();
+    await expect(page.locator("tbody tr").nth(1)).toBeInViewport({ ratio: 1 });
+
+    const filters = button(page, "Filters");
+    const sheet = page.getByRole("dialog", { name: "Invoice filters" });
+    await filters.tap();
+    await expect(sheet).toBeVisible();
+    await expect
+      .poll(() => sheet.evaluate((element) => Math.round(element.getBoundingClientRect().bottom)))
+      .toBe(720);
+    await select(page, "Status", "Pending");
+    await button(page, "Close").tap();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator(".ledger-results")).toContainText("24 invoices");
+
+    await filters.tap();
+    await select(page, "Status", "Paid");
+    await select(page, "Date", "December 2026");
+    await button(page, "Apply filters").tap();
+    await expect(button(page, "Filters (2)")).toBeVisible();
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.locator("tbody")).toContainText("INV-1029");
+    await expect(page.locator("tbody tr").first()).toBeInViewport({ ratio: 1 });
+    const details = button(page, "2 active filters");
+    await details.tap();
+    await expect(button(page, "Remove filter: Month · December 2026")).toBeVisible();
+    await details.tap();
+    await button(page, "Invoice tools").tap();
+    const file = page.waitForEvent("download");
+    await page.getByRole("menuitem", { name: "Export invoices" }).tap();
+    const csv = await readFile(await (await file).path(), "utf8");
+    expect(csv.split("\r\n")).toHaveLength(2);
+    expect(csv).toContain("INV-1029");
+    await button(page, "Filters (2)").tap();
+    await button(page, "Clear").tap();
+    await button(page, "Apply filters").tap();
+    await expect(filters).toBeVisible();
+    await expect(page.locator(".ledger-results")).toContainText("24 invoices");
+  });
+
   test("navigation and long invoice data stay usable", async ({ page }) => {
     await page.goto(invoices);
     const id = button(page, "INV-1048");
@@ -154,6 +202,156 @@ test.describe("on a narrow touch screen", () => {
     await button(page, "Undo").tap();
     await expect(page.getByRole("row").filter({ hasText: customer })).toContainText("Pending");
   });
+});
+
+test("invoice tools return keyboard focus after sorting, reopening a view and selecting records", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(invoices);
+  const menu = button(page, "Invoice tools");
+  async function choose(name: string) {
+    await menu.press("Enter");
+    const action = page.getByRole("menuitem", { name, exact: true });
+    await expect(action).toBeVisible();
+    await action.press("Enter");
+  }
+  await choose("Visible columns");
+  await page.getByRole("checkbox", { name: "Issued" }).press("Space");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  const sort = page.getByRole("group", { name: "Sort invoices" });
+  await expect(sort.getByRole("button", { name: /Issued/ })).toBeHidden();
+  await sort.getByRole("button", { name: "Amount Ascending" }).press("Space");
+  await expect(sort.getByRole("button", { name: "Amount Descending" })).toBeFocused();
+  await expect(page.locator("tbody tr").first()).toContainText("₱107,000.00");
+  await choose("Saved views");
+  await page.getByLabel("View name").fill("Largest first");
+  await button(page, "Save current view").press("Enter");
+  await expect(button(page, "Largest first")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await page.reload();
+  await choose("Saved views");
+  await button(page, "Largest first").press("Enter");
+  await expect(menu).toBeFocused();
+  await expect(sort.getByRole("button", { name: "Amount Descending" })).toBeVisible();
+  await choose("Select invoices");
+  await expect(button(page, "Cancel selection")).toBeFocused();
+  await page.getByRole("checkbox", { name: "Select all visible invoices" }).press("Space");
+  await expect(page.getByRole("group", { name: "Selection actions" })).toContainText("6 selected");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+
+  await choose("Visible columns");
+  const columns = page.getByRole("dialog", { name: "Visible columns" });
+  await expect(columns).toBeVisible();
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(button(page, "Columns")).toBeVisible();
+  await expect(columns.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Columns")).toBeFocused();
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await menu.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Saved views" })).toBeFocused();
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(page.getByRole("menu")).toBeHidden();
+  await expect(button(page, "Views")).toBeFocused();
+});
+
+for (const sandbox of [false, true]) {
+  test(`malformed saved views leave valid ${sandbox ? "sandbox" : "session"} views usable`, async ({
+    page,
+  }) => {
+    await page.addInitScript((sandbox) => {
+      sessionStorage.setItem("tact.demo.ledger", JSON.stringify({ sandbox }));
+      const key = sandbox ? "tact.sandbox.ledger.views" : "tact.ledger.invoiceViews";
+      const valid = {
+        name: "Studio invoices",
+        search: "Forma Studio",
+        order: "issued",
+        hidden: [],
+        customers: [],
+        filters: {},
+      };
+      sessionStorage.setItem(
+        key,
+        JSON.stringify([null, { name: 1 }, { ...valid, name: "Invalid", filters: [] }, valid]),
+      );
+    }, sandbox);
+    await page.goto(invoices);
+    await button(page, "Views").click();
+    await expect(button(page, "Invalid")).toBeHidden();
+    await button(page, "Studio invoices").click();
+    await expect(page.getByRole("searchbox", { name: "Search invoices" })).toHaveValue("Forma Studio");
+    await expect(button(page, "Views")).toBeFocused();
+  });
+}
+
+test("the invoice toolbar adapts to zoom and moves focus out of a replaced desktop filter", async ({
+  page,
+}) => {
+  await page.goto(invoices);
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "2";
+  });
+  const table = page.getByRole("table", { name: "Invoices" });
+  await expect(table).toHaveCSS("display", "block");
+  await expect(page.getByRole("group", { name: "Sort invoices" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "";
+  });
+
+  await page.getByRole("combobox", { name: "Status" }).press("Enter");
+  await expect(page.getByRole("option", { name: "Pending" })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(page.getByRole("searchbox", { name: "Search invoices" })).toBeFocused();
+});
+
+test("filter chips and disclosure keep keyboard focus in search across layout changes", async ({
+  page,
+}) => {
+  await page.goto(`${invoices}?paidIn=2027-01`);
+  const search = page.getByRole("searchbox", { name: "Search invoices" });
+  const mobile = { width: 390, height: 800 };
+  const desktop = { width: 1024, height: 800 };
+  await button(page, "Reset filters").focus();
+  await page.setViewportSize(mobile);
+  await expect(search).toBeFocused();
+  const disclosure = button(page, "2 active filters");
+  await disclosure.focus();
+  await page.setViewportSize(desktop);
+  await expect(search).toBeFocused();
+  await button(page, "Remove filter: Status · Paid").focus();
+  await page.setViewportSize(mobile);
+  await expect(search).toBeFocused();
+});
+
+test("Undo after the last overdue invoice settles leaves dismissed column controls closed", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("tact.demo.ledger", JSON.stringify({ mode: "slow", latency: "3000" }));
+  });
+  await page.goto(invoices);
+  await select(page, "Status", "Overdue");
+  await button(page, "Actions for INV-1046").click();
+  await page.getByRole("menuitem", { name: "Mark as paid" }).click();
+  await button(page, "Columns").click();
+  const columns = page.getByRole("dialog", { name: "Visible columns" });
+  await expect(columns).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No matching invoices" })).toBeVisible();
+  await expect(columns).toBeHidden();
+  await button(page, "Undo").click();
+  await expect(button(page, "Columns")).toBeVisible();
+  await expect(button(page, "Actions for INV-1046")).toBeFocused();
+  await expect(columns).toBeHidden();
 });
 
 test("settling a filtered overdue invoice updates totals, keeps Undo reachable and restores focus", async ({
