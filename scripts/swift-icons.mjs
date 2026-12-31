@@ -63,6 +63,7 @@ for (const [name, Icon] of Object.entries({ CatalogTab: LayoutGridIcon, Settings
   if (!svg.includes('viewBox="0 0 24 24"') || /<defs|transform=|opacity=|mask=/.test(svg))
     throw new Error(`Review unsupported Kubai template for ${name}`);
   const template = svg
+    .replace(">", `><title>${name.replace(/Tab$/, "")}</title>`)
     .replaceAll("currentColor", "#000")
     .replace(/ (?:overflow|aria-hidden|class|style|data-l|pathLength)="[^"]*"/g, "");
   const path = `${catalog}/${name}.imageset`;
