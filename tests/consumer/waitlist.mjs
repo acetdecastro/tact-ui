@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect } from "@playwright/test";
-import { pack } from "../../scripts/pack.mjs";
+import { verifyShared } from "./shared-waitlist.mjs";
+import { pack, packStarters, packSwift } from "../../scripts/pack.mjs";
 
 const directory = realpathSync(mkdtempSync(join(tmpdir(), "rezly-consumer-")));
 const app = join(directory, "waitlist");
@@ -172,15 +173,17 @@ async function verify(bundle, current, previousStorage) {
 }
 
 try {
-  cpSync(resolve("apps/showcase/starters/web"), app, {
-    recursive: true,
-    filter: (path) => !/\/(node_modules|dist)$/.test(path),
-  });
+  const zip = pack(directory);
+  packSwift(directory);
+  const starters = packStarters(directory);
+  // Exercise the allowlist from the actual distribution, including the loopback service.
+  execFileSync("unzip", ["-q", starters, "-d", directory]);
+  renameSync(join(starters.slice(0, -4), "web"), app);
   const previous = process.env.TACT_PREVIOUS_RELEASE;
   const previousStorage = previous ? await verify(resolve(previous), false) : undefined;
-  const zip = pack(directory);
   execFileSync("unzip", ["-q", zip, "-d", directory]);
   await verify(zip.slice(0, -4), true, previousStorage);
+  await verifyShared(app);
 } finally {
   await browser.close();
   rmSync(directory, { recursive: true, force: true });

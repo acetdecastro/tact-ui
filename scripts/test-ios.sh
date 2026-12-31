@@ -7,7 +7,12 @@ if [[ -z "${DEVELOPER_DIR:-}" && -d /Applications/Xcode.app ]]; then
 fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/tact-ios.XXXXXX")
 device=""
+service=""
 cleanup() {
+  if [[ -n "$service" ]]; then
+    kill "$service" 2>/dev/null || true
+    wait "$service" 2>/dev/null || true
+  fi
   if [[ -n "$device" ]]; then
     xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
     xcrun simctl delete "$device"
@@ -79,6 +84,18 @@ for app in TactCatalog Rezly; do
     source=apps/ios
   else
     source=apps/showcase/starters/ios
+    # Give the simulator a private, ephemeral service on an OS-assigned port.
+    export TEST_RUNNER_REZLY_HOST_CODE=hosttest TEST_RUNNER_REZLY_VIEWER_CODE=viewtest
+    REZLY_HOST_CODE="$TEST_RUNNER_REZLY_HOST_CODE" REZLY_VIEWER_CODE="$TEST_RUNNER_REZLY_VIEWER_CODE" \
+      REZLY_DATABASE=:memory: PORT=0 node apps/showcase/starters/web/server.mjs > "$tmp/service-url" &
+    service=$!
+    for ((i=0; i<100; ++i)); do
+      [[ -s "$tmp/service-url" ]] && break
+      kill -0 "$service"
+      sleep 0.1
+    done
+    read -r TEST_RUNNER_REZLY_SERVER < "$tmp/service-url"
+    export TEST_RUNNER_REZLY_SERVER
   fi
   cp -R "$source" "$tmp/$app"
   project="$tmp/$app/$app.xcodeproj"
@@ -87,6 +104,11 @@ for app in TactCatalog Rezly; do
   check "$app" -project "$project"
   if [[ "$app" == TactCatalog ]]; then
     diff -r "$source/Catalog/Samples" "$tmp/build-$app/Build/Products/Debug-iphonesimulator/$app.app/Samples"
+  else
+    grep -q 'testSharedWaitlist.*passed' "artifacts/ios/$app.log" || {
+      echo "The shared waitlist test did not run to completion."
+      exit 1
+    }
   fi
   for style in light dark; do
     xcrun simctl ui "$device" appearance "$style"
