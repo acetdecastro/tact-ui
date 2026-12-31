@@ -23,64 +23,102 @@ struct WaitlistView: View {
     @State private var confirming = false
     @State private var query = ""
     @State private var toast: TactToast?
+    @AccessibilityFocusState private var focusStatus: Bool
 
     private var queueTransition: Animation? {
         reduceMotion ? nil : TactTokens.easeStandard.animation(duration: product.durationTransition)
     }
 
-    @discardableResult
-    private func save(_ list: [Party], message: String) -> Bool {
-        do {
-            try withAnimation(queueTransition) { try store.save(list) }
-            toast = TactToast(message, tone: .success)
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-            return true
-        } catch {
-            // The add sheet shows its own retry message alongside the unsaved draft.
-            if !adding { toast = TactToast("Could not save the waitlist.", tone: .error) }
+    private func save(_ edit: Edit, message: String) async {
+        guard !store.busy else { return }
+        guard await store.sync(edit) else {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
-            return false
+            return
         }
+        if case .add(let party) = edit {
+            // An acknowledged retry can return a newer snapshot from another host.
+            let current = store.parties?.first { $0.id == party.id }
+            showingSeated = current?.seated == true
+            query = ""
+            adding = false
+            if current == nil {
+                toast = TactToast("\(party.name) joined and is no longer on the list.", tone: .information)
+                return
+            }
+            if showingSeated {
+                toast = TactToast("\(party.name) is already seated.", tone: .information)
+                return
+            }
+        } else {
+            // The action that had focus has just disappeared.
+            focusStatus = true
+        }
+        toast = TactToast(message, tone: .success)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let parties = store.parties {
-                    queue(parties)
-                } else {
-                    TactNotice("Could not read your waitlist. The original data is still on this device.",
-                               tone: .error).padding()
-                }
+            if store.needsSignIn {
+                SignIn(store: store)
+            } else {
+                waitlist
             }
-            .navigationTitle("Waitlist")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    TactIconButton("Add party", icon: .plus, variant: .ghost) { adding = true }
-                        .disabled(store.parties == nil)
-                        .accessibilityIdentifier("queue.add")
-                }
+        }
+        .onReceive(store.$error) { message in
+            if let message, !store.needsSignIn {
+                UIAccessibility.post(notification: .announcement, argument: message)
             }
-            .sheet(isPresented: $adding) {
-                AddParty { party in
-                    guard let list = store.parties,
-                          save(list + [party], message: "\(party.name) joined the waitlist.") else { return false }
-                    showingSeated = false
-                    query = ""
-                    adding = false
-                    return true
-                }
+        }
+        .onChange(of: store.needsSignIn) { ended in
+            if ended {
+                toast = nil
+                query = ""
+                showingSeated = false
             }
-            .confirmationDialog("Clear all seated parties?", isPresented: $confirming, titleVisibility: .visible) {
-                Button("Clear seated", role: .destructive) {
-                    guard let list = store.parties else { return }
-                    save(list.filter { !$0.seated }, message: "Cleared seated parties.")
-                }
-            } message: {
-                Text("Remove all seated names from this device. Waiting parties will stay.")
+        }
+        .sheet(isPresented: $adding, onDismiss: store.cancelAdd) {
+            AddParty(store: store) { party in
+                await save(.add(party), message: "\(party.name) joined the waitlist.")
             }
         }
         .tactToast($toast)
+    }
+
+    private var waitlist: some View {
+        Group {
+            if let parties = store.parties {
+                queue(parties)
+            } else {
+                TactNotice("Could not read your waitlist. The original data is still on this device.",
+                           tone: .error).padding()
+            }
+        }
+        .navigationTitle("Waitlist")
+        .toolbar {
+            if store.shared {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Sign out") { Task { await store.signOut() } }
+                        .disabled(store.busy)
+                }
+            }
+            if store.canEdit || !store.shared {
+                ToolbarItem(placement: .primaryAction) {
+                    TactIconButton("Add party", icon: .plus, variant: .ghost) { adding = true }
+                        .disabled(!store.canEdit || store.busy)
+                        .accessibilityIdentifier("queue.add")
+                }
+            }
+        }
+        .confirmationDialog("Clear all seated parties?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Clear seated", role: .destructive) {
+                Task { await save(.clear, message: "Cleared seated parties.") }
+            }
+        } message: {
+            Text(store.shared
+                ? "Remove seated names for everyone. Waiting parties will stay."
+                : "Remove all seated names from this device. Waiting parties will stay.")
+        }
     }
 
     @ViewBuilder private func queue(_ list: [Party]) -> some View {
@@ -91,47 +129,74 @@ struct WaitlistView: View {
         }
         let content = List {
             Section {
+                if store.shared {
+                    TactListRow(store.canEdit ? "Shared · Host" : "Shared · View only") {
+                        TactButton("Refresh", variant: .secondary, loading: store.activity == .refresh) {
+                            Task {
+                                if await store.sync() { toast = TactToast("Waitlist updated.") }
+                            }
+                        }
+                    }
+                }
+                if let error = store.error, !adding {
+                    TactNotice(error, tone: .error)
+                }
                 ViewThatFits(in: .horizontal) {
                     HStack { totals(waiting) }
                     VStack(alignment: .leading) { totals(waiting) }
                 }
                 .foregroundStyle(product.primaryBackground.color(for: scheme))
                 .contentTransition(reduceMotion ? .identity : .numericText())
-                Picker("Party status", selection: $showingSeated) {
-                    Text("Waiting").tag(false)
-                    Text("Seated").tag(true)
-                }.pickerStyle(.segmented)
+                if textSize.isAccessibilitySize {
+                    statusPicker.pickerStyle(.menu)
+                } else {
+                    statusPicker.pickerStyle(.segmented)
+                }
             }
             Section {
                 if visible.isEmpty { emptyQueue(searching: !term.isEmpty) }
                 ForEach(visible) { party in
                     TactListRow(party.name, detail: party.size == 1 ? "1 guest" : "\(party.size) guests") {
-                        Button(party.seated ? "Return" : "Seat") {
-                            guard var latest = store.parties,
-                                  let index = latest.firstIndex(where: { $0.id == party.id }),
-                                  latest[index].seated == party.seated else { return }
-                            latest[index].seated.toggle()
-                            let result = party.seated ? "returned to the waitlist" : "was seated"
-                            save(latest, message: "\(party.name) \(result).")
+                        if store.canEdit {
+                            TactButton(party.seated ? "Return" : "Seat", variant: .secondary,
+                                       loading: store.activity == .move(party.id)) {
+                                let result = party.seated ? "returned to the waitlist" : "was seated"
+                                Task { await save(.move(party), message: "\(party.name) \(result).") }
+                            }
+                            .accessibilityLabel("\(party.seated ? "Return" : "Seat") \(party.name)")
                         }
-                        .buttonStyle(TactButtonStyle(.secondary))
-                        .accessibilityLabel("\(party.seated ? "Return" : "Seat") \(party.name)")
                     }
                 }
-                if showingSeated && !visible.isEmpty && term.isEmpty {
-                    Button("Clear seated parties", role: .destructive) { confirming = true }
+                if store.canEdit && showingSeated && !visible.isEmpty && term.isEmpty {
+                    if store.activity == .clear {
+                        ProgressView("Clearing seated parties")
+                    } else {
+                        Button("Clear seated parties", role: .destructive) { confirming = true }
+                    }
                 }
             } footer: {
-                Text("Saved on this device only. Clear seated parties at the end of service.")
+                Text(store.shared
+                    ? "Refresh to see changes from other devices."
+                    : "Saved on this device only. Clear seated parties at the end of service.")
                     .foregroundStyle(TactTokens.colorTextSecondary.color(for: scheme))
             }
         }
+        .disabled(store.busy)
         .animation(queueTransition, value: showingSeated)
+        .animation(queueTransition, value: store.version)
         if list.isEmpty && query.isEmpty {
             content
         } else {
             content.searchable(text: $query, prompt: "Find a guest")
         }
+    }
+
+    private var statusPicker: some View {
+        Picker("Party status", selection: $showingSeated) {
+            Text("Waiting").tag(false)
+            Text("Seated").tag(true)
+        }
+        .accessibilityFocused($focusStatus)
     }
 
     @ViewBuilder private func emptyQueue(searching: Bool) -> some View {
@@ -141,17 +206,22 @@ struct WaitlistView: View {
             }
         } else if showingSeated {
             TactEmptyState("No parties seated", detail: "Seated parties appear here until you clear them.") {
-                TactButton("Show waiting", variant: .secondary) { showingSeated = false }
+                TactButton("Show waiting", variant: .secondary) {
+                    showingSeated = false
+                    focusStatus = true
+                }
             }
         } else {
             VStack(spacing: 0) {
                 if !textSize.isAccessibilitySize {
-                    PlaceCard()
-                        .padding(.top, TactTokens.space3)
+                    PlaceCard().padding(.top, TactTokens.space3)
                 }
-                TactEmptyState("Nobody waiting", detail: "Track walk-ins as they arrive.") {
-                    TactButton("Add a party") { adding = true }
-                        .accessibilityIdentifier("queue.firstParty")
+                TactEmptyState("Nobody waiting", detail: store.canEdit
+                               ? "Track walk-ins as they arrive." : "A host can add a party.") {
+                    if store.canEdit {
+                        TactButton("Add a party") { adding = true }
+                            .accessibilityIdentifier("queue.firstParty")
+                    }
                 }
             }
         }
