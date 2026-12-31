@@ -6,7 +6,7 @@ One task exercises the same theme and control choices in two independent apps. A
 
 Start in **Waiting** and add a test party from the empty list. Search appears once there are guests. Try an unmatched name, clear the search and seat the party. Check the confirmation, switch to **Seated** and return the party. The iPhone app also gives haptic feedback on supported devices. Larger accessibility text takes priority over the place card illustration.
 
-Run `npm run pack:local` in the tact-ui repository and extract the resulting `artifacts/Rezly-<version>.zip` **outside the workspace**. You can move the resulting folder intact. It includes both apps and their local dependencies.
+Download `Rezly-2.6.0.zip` from the [2.6.0 release](https://github.com/acetdecastro/tact-ui/releases/tag/v2.6.0) or build it under `artifacts/` with `npm run pack:local` in the repository. Extract the ZIP **outside the workspace**. Keep the folder intact when moving it. It includes both apps, their local dependencies and the optional shared service.
 
 From the extracted `web` directory, use Node 24 and npm 11.
 
@@ -22,7 +22,7 @@ On a Mac open `ios/Rezly.xcodeproj`, select Rezly and run on an iPhone simulator
 
 ## Share a list with the iPhone simulator
 
-Use the starter built from this checkout. Run the commands below from the extracted `web` directory after `npm install`. Replace the example codes with two distinct test values.
+Run the commands below from the extracted `web` directory after `npm install`. Replace the example codes with two distinct test values.
 
 ```sh
 npm run build
@@ -50,8 +50,8 @@ The [web sources](web/) are an installation template. In the repository the inst
 Run `npm run test:consumer` and `npm run test:ios` from the repository root. To check an upgrade, provide a trusted, extracted prior web release and a prior Swift package folder. The web test installs the prior release, creates both waiting and seated records and carries them through the upgrade. The native check compiles the original Swift examples against each version. It runs the new iOS apps against the current release.
 
 ```sh
-TACT_PREVIOUS_RELEASE=/path/to/tact-ui-2.4.0 npm run test:consumer
-TACT_PREVIOUS_SWIFT=/path/to/TactUI-2.4.0 npm run test:ios
+TACT_PREVIOUS_RELEASE=/path/to/tact-ui-2.5.0 npm run test:consumer
+TACT_PREVIOUS_SWIFT=/path/to/TactUI-2.5.0 npm run test:ios
 ```
 
 The local installer produces a relative file dependency for each web package. To upgrade a copied iOS app, add the new Swift package alongside the old one and change the project’s local package reference. Keep the previous package available until the new build passes the same workflow.

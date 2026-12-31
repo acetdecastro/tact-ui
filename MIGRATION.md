@@ -1,11 +1,39 @@
 # Upgrading tact-ui
 
+## Moving from 2.5 to 2.6
+
+Keep the 2.5.0 vendor folder and save the current project files for rollback. If you have an existing agent skill, move `.agents/skills/tact-ui/` outside the skills directory first. Save any customizations. The installer stops if the existing files differ.
+
+Run **one** of these commands from the app root. Omit `--skill` to install only the library.
+
+**React**
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.6.0 init --skill
+```
+
+Commit `vendor/tact-ui/2.6.0/`, the manifest and lockfile together. Existing imports and stylesheets still work. Check the [conflicting edits pattern](apps/showcase/docs/previews/ResolveEdits.tsx) for a copyable draft recovery flow.
+
+**SwiftUI**
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.6.0 init --platform swift --skill
+```
+
+Switch your local package reference in Xcode or `Package.swift` to `Vendor/TactUI-2.6.0`. Keep the existing product links. Rebuild the app and check validation feedback on forms.
+
+For a global skill, omit `--skill`, move the previous `$CODEX_HOME/skills/tact-ui/` or `~/.codex/skills/tact-ui/` outside the skills directory and follow the [global install steps](docs/cli.md#agent-skill). Start a new agent session after updating the skill.
+
+The [shared Rezly service](apps/showcase/starters/README.md#share-a-list-with-the-iphone-simulator) is optional. Upgrading the library leaves copied starter code and existing on-device waitlists intact. Use the 2.6.0 starter archive to try shared mode with test data.
+
+**Rollback** — Restore the previous React manifest and lockfile and reinstall using `vendor/tact-ui/2.5.0/`, or restore the Swift package reference to `Vendor/TactUI-2.5.0`. Restore the saved 2.5 skill, rebuild and rerun the app’s tests.
+
 ## Moving from 2.4 to 2.5
 
-Existing component imports, product presets and waitlist storage keys carry over. Use [the 2.5.0 npx installer](docs/cli.md) from your app’s root. Keep the previous vendor directory until you have rebuilt the app and checked your workflows.
+Existing component imports, product presets and waitlist storage keys carry over. Use [the 2.5.0 npx installer](https://github.com/acetdecastro/tact-ui/blob/v2.5.0/docs/cli.md) from your app’s root. Keep the previous vendor directory until you have rebuilt the app and checked your workflows.
 
 1. **Back up the skill.** If you installed an earlier skill, move `.agents/skills/tact-ui/` outside the skills directory and keep any edits. For a global install, move `$CODEX_HOME/skills/tact-ui/` or its default `~/.codex/skills/tact-ui/` instead. The installer checks all requested destinations before writing and stops if a managed file differs.
-2. **Update the library.** Run the command for your platform below. Omit `--skill` for the library alone. If you manage a global skill, omit that flag and follow the [global installation instructions](docs/cli.md#agent-skill) separately.
+2. **Update the library.** Run the command for your platform below. Omit `--skill` for the library alone. If you manage a global skill, omit that flag and follow the [global installation instructions](https://github.com/acetdecastro/tact-ui/blob/v2.5.0/docs/cli.md#agent-skill) separately.
 3. **Verify the upgrade.** Rebuild your app and run its tests. Start a new agent session after installing the skill. If you customized the old skill, review your edits against the new files before reapplying them.
 
 ### React
