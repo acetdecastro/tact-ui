@@ -60,9 +60,11 @@ test("SwiftUI animations use the manifest curve and convert milliseconds to seco
     }
     if (entry.type === "duration") {
       assert.equal(Number(declaration(key)), entry.light / 1000, key);
+      if (key === "scrollbar.delay") continue;
       const name = key.slice("duration.".length);
       const duration = `duration${name[0].toUpperCase()}${name.slice(1)}`;
-      assert.equal(declaration(`animation.${name}`), `easeStandard.animation(duration: ${duration})`);
+      const ease = key === "duration.scrollbar" ? "easeScrollbar" : "easeStandard";
+      assert.equal(declaration(`animation.${name}`), `${ease}.animation(duration: ${duration})`);
     }
   }
   assert.ok(swift.includes("Animation.timingCurve(x1, y1, x2, y2, duration: duration)"));

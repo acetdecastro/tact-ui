@@ -15,6 +15,28 @@ function requireToken(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+// Keep the portable #RRGGBB contract. Composite the translucent thumb on each
+// canvas, then mix with opaque black in sRGB. Round once at the end.
+function scrollbarColor(read, mode, state) {
+  function fraction(name) {
+    const value = read(`scrollbar.${name}`, "number");
+    requireToken(value >= 0 && value <= 1, `Invalid scrollbar.${name}`);
+    return value;
+  }
+  const opacity = fraction("opacity");
+  const black = state === "thumb" ? 0 : fraction(`${state}-black`);
+  const foreground = read(`theme.${mode}.color.text.primary`, "color");
+  const canvas = read(`theme.${mode}.color.canvas`, "color");
+  const channels = [1, 3, 5].map((i) => {
+    const channel = (hex) => Number.parseInt(hex.slice(i, i + 2), 16);
+    const thumb = channel(foreground) * opacity + channel(canvas) * (1 - opacity);
+    return Math.round(thumb * (1 - black))
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
 function readLiteral(name, type, value) {
   const check = (ok) => requireToken(ok, `Invalid ${type} at ${name}`);
   const isFraction = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
@@ -86,7 +108,8 @@ function flatten(node, path = [], inheritedType, leaves = new Map()) {
   );
   const type = node.$type ?? inheritedType;
   const children = Object.keys(node).filter(
-    (key) => !["$type", "$description", "$value"].includes(key) && (path.length || key !== "$extensions"),
+    (key) =>
+      !["$type", "$description", "$value"].includes(key) && (path.length || key !== "$extensions"),
   );
   if ("$value" in node) {
     requireToken(
@@ -111,6 +134,14 @@ function flatten(node, path = [], inheritedType, leaves = new Map()) {
 
 export function resolve(source) {
   const leaves = flatten(source);
+  // Keep existing theme aliases usable, including cycle and name checks.
+  for (const mode of ["light", "dark"]) {
+    for (const state of ["thumb", "hover", "pressed"]) {
+      const path = `theme.${mode}.color.scrollbar.${state}`;
+      requireToken(!leaves.has(path), `Duplicate derived color ${path}`);
+      leaves.set(path, { type: "color", derive: () => scrollbarColor(read, mode, state) });
+    }
+  }
   const visiting = new Set();
   const resolved = new Map();
   function read(name, expectedType) {
@@ -123,7 +154,11 @@ export function resolve(source) {
     visiting.add(name);
     const { type, value } = leaf;
     const alias = typeof value === "string" && value.match(/^\{([^{}]+)\}$/);
-    const result = alias ? read(alias[1], type) : readLiteral(name, type, value);
+    const result = leaf.derive
+      ? leaf.derive()
+      : alias
+        ? read(alias[1], type)
+        : readLiteral(name, type, value);
     visiting.delete(name);
     resolved.set(name, result);
     return result;

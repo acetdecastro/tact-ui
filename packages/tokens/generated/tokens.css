@@ -99,10 +99,20 @@
   --tact-corners-soft-display: 2.25rem;
   --tact-border-width: 0.0625rem;
   --tact-blur-backdrop: 0.125rem;
+  --tact-scrollbar-thickness: 5px;
+  --tact-scrollbar-grab: 9px;
+  --tact-scrollbar-spacing: 8px;
+  --tact-scrollbar-edge: 32px;
+  --tact-scrollbar-delay: 400ms;
+  --tact-scrollbar-opacity: 0.24;
+  --tact-scrollbar-hover-black: 0.09;
+  --tact-scrollbar-pressed-black: 0.16;
   --tact-duration-press: 120ms;
   --tact-duration-selection: 180ms;
+  --tact-duration-scrollbar: 180ms;
   --tact-duration-transition: 280ms;
   --tact-duration-gesture: 500ms;
+  --tact-ease-scrollbar: cubic-bezier(0.42, 0, 0.58, 1);
   --tact-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --tact-icon-16: 1rem;
   --tact-icon-20: 1.25rem;
@@ -218,9 +228,6 @@
   --tact-color-action-destructive-foreground: #ffffff;
   --tact-color-border-subtle: #ebebeb;
   --tact-color-border-control: #858585;
-  --tact-color-scrollbar-thumb: #858585;
-  --tact-color-scrollbar-hover: #535353;
-  --tact-color-scrollbar-pressed: #303030;
   --tact-color-focus: #1554aa;
   --tact-color-success: #24643b;
   --tact-color-success-background: #edf8ef;
@@ -233,6 +240,9 @@
   --tact-shadow-sm: 0rem 0.0625rem 0.1875rem 0rem #00000014;
   --tact-shadow-md: 0rem 0.25rem 1rem 0rem #0000001a;
   --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #00000024;
+  --tact-color-scrollbar-thumb: color-mix(in srgb, var(--tact-color-text-primary) calc(var(--tact-scrollbar-opacity) * 100%), transparent);
+  --tact-color-scrollbar-hover: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-hover-black) * 100%));
+  --tact-color-scrollbar-pressed: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-pressed-black) * 100%));
 }
 :where([data-tact-theme="dark"]) {
   --tact-color-canvas: #0c0c0c;
@@ -251,9 +261,6 @@
   --tact-color-action-destructive-foreground: #0c0c0c;
   --tact-color-border-subtle: #303030;
   --tact-color-border-control: #909090;
-  --tact-color-scrollbar-thumb: #6e6e6e;
-  --tact-color-scrollbar-hover: #adadad;
-  --tact-color-scrollbar-pressed: #d3d3d3;
   --tact-color-focus: #89bbff;
   --tact-color-success: #86d59b;
   --tact-color-success-background: #132b1c;
@@ -266,6 +273,9 @@
   --tact-shadow-sm: 0rem 0.0625rem 0.1875rem 0rem #00000042;
   --tact-shadow-md: 0rem 0.25rem 1rem 0rem #0000005c;
   --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #0000007a;
+  --tact-color-scrollbar-thumb: color-mix(in srgb, var(--tact-color-text-primary) calc(var(--tact-scrollbar-opacity) * 100%), transparent);
+  --tact-color-scrollbar-hover: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-hover-black) * 100%));
+  --tact-color-scrollbar-pressed: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-pressed-black) * 100%));
 }
 @media (prefers-color-scheme: dark) {
   :where(:root:not([data-tact-theme="light"]), [data-tact-theme="system"], [data-tact-product]:not([data-tact-theme])) {
@@ -285,9 +295,6 @@
     --tact-color-action-destructive-foreground: #0c0c0c;
     --tact-color-border-subtle: #303030;
     --tact-color-border-control: #909090;
-    --tact-color-scrollbar-thumb: #6e6e6e;
-    --tact-color-scrollbar-hover: #adadad;
-    --tact-color-scrollbar-pressed: #d3d3d3;
     --tact-color-focus: #89bbff;
     --tact-color-success: #86d59b;
     --tact-color-success-background: #132b1c;
@@ -300,12 +307,16 @@
     --tact-shadow-sm: 0rem 0.0625rem 0.1875rem 0rem #00000042;
     --tact-shadow-md: 0rem 0.25rem 1rem 0rem #0000005c;
     --tact-shadow-lg: 0rem 0.75rem 2.5rem 0rem #0000007a;
+    --tact-color-scrollbar-thumb: color-mix(in srgb, var(--tact-color-text-primary) calc(var(--tact-scrollbar-opacity) * 100%), transparent);
+    --tact-color-scrollbar-hover: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-hover-black) * 100%));
+    --tact-color-scrollbar-pressed: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-pressed-black) * 100%));
   }
 }
 @media (prefers-reduced-motion: reduce) {
   :where(:root, [data-tact-product]) {
     --tact-duration-press: 0ms;
     --tact-duration-selection: 0ms;
+    --tact-duration-scrollbar: 0ms;
     --tact-duration-transition: 0ms;
     --tact-duration-gesture: 0ms;
   }

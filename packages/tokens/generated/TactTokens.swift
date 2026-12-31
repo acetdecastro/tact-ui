@@ -208,10 +208,20 @@ public enum TactTokens {
     public static let cornersSoftDisplay: CGFloat = 36
     public static let borderWidth: CGFloat = 1
     public static let blurBackdrop: CGFloat = 2
+    public static let scrollbarThickness: CGFloat = 5
+    public static let scrollbarGrab: CGFloat = 9
+    public static let scrollbarSpacing: CGFloat = 8
+    public static let scrollbarEdge: CGFloat = 32
+    public static let scrollbarDelay: Double = 0.4
+    public static let scrollbarOpacity: Double = 0.24
+    public static let scrollbarHoverBlack: Double = 0.09
+    public static let scrollbarPressedBlack: Double = 0.16
     public static let durationPress: Double = 0.12
     public static let durationSelection: Double = 0.18
+    public static let durationScrollbar: Double = 0.18
     public static let durationTransition: Double = 0.28
     public static let durationGesture: Double = 0.5
+    public static let easeScrollbar: TimingCurve = .init(x1: 0.42, y1: 0, x2: 0.58, y2: 1)
     public static let easeStandard: TimingCurve = .init(x1: 0.2, y1: 0, x2: 0, y2: 1)
     public static let icon16: CGFloat = 16
     public static let icon20: CGFloat = 20
@@ -241,9 +251,6 @@ public enum TactTokens {
     public static let colorActionDestructiveForeground: Appearance<UInt32> = .init(light: 0xffffff, dark: 0x0c0c0c)
     public static let colorBorderSubtle: Appearance<UInt32> = .init(light: 0xebebeb, dark: 0x303030)
     public static let colorBorderControl: Appearance<UInt32> = .init(light: 0x858585, dark: 0x909090)
-    public static let colorScrollbarThumb: Appearance<UInt32> = .init(light: 0x858585, dark: 0x6e6e6e)
-    public static let colorScrollbarHover: Appearance<UInt32> = .init(light: 0x535353, dark: 0xadadad)
-    public static let colorScrollbarPressed: Appearance<UInt32> = .init(light: 0x303030, dark: 0xd3d3d3)
     public static let colorFocus: Appearance<UInt32> = .init(light: 0x1554aa, dark: 0x89bbff)
     public static let colorSuccess: Appearance<UInt32> = .init(light: 0x24643b, dark: 0x86d59b)
     public static let colorSuccessBackground: Appearance<UInt32> = .init(light: 0xedf8ef, dark: 0x132b1c)
@@ -265,6 +272,9 @@ public enum TactTokens {
         light: Shadow(color: 0x000000, alpha: 0.14, offsetX: 0, offsetY: 12, blur: 40, spread: 0),
         dark: Shadow(color: 0x000000, alpha: 0.48, offsetX: 0, offsetY: 12, blur: 40, spread: 0)
     )
+    public static let colorScrollbarThumb: Appearance<UInt32> = .init(light: 0xc6c6c6, dark: 0x444444)
+    public static let colorScrollbarHover: Appearance<UInt32> = .init(light: 0xb4b4b4, dark: 0x3e3e3e)
+    public static let colorScrollbarPressed: Appearance<UInt32> = .init(light: 0xa6a6a6, dark: 0x393939)
 
     // Original fixture names.
     public static let inkLight: UInt32 = 0x111111
@@ -306,6 +316,7 @@ public extension TactTokens.TimingCurve {
 public extension TactTokens {
     static let animationPress = easeStandard.animation(duration: durationPress)
     static let animationSelection = easeStandard.animation(duration: durationSelection)
+    static let animationScrollbar = easeScrollbar.animation(duration: durationScrollbar)
     static let animationTransition = easeStandard.animation(duration: durationTransition)
     static let animationGesture = easeStandard.animation(duration: durationGesture)
 }

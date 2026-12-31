@@ -164,7 +164,6 @@ for (const mode of modes) {
     for (const surface of ["canvas", "surface", "surface.raised", "surface.subtle"]) {
       for (const ink of [...text, ...feedback]) contrast(ink, surface);
       contrast("border.control", surface, 3);
-      for (const state of ["thumb", "hover", "pressed"]) contrast(`scrollbar.${state}`, surface, 3);
       contrast("focus", surface, 3);
     }
     for (const key of feedback) contrast(key, `${key}.background`);
@@ -173,6 +172,42 @@ for (const mode of modes) {
     }
   });
 }
+
+test("scrollbar colors follow each foreground and preserve the canvas-composited RGB contract", () => {
+  const states = ["thumb", "hover", "pressed"];
+  const colors = (mode) => states.map((state) => tokens[mode][`color.scrollbar.${state}`]);
+  // The translucent thumb has lower contrast than a control border. Check its
+  // exact paint separately, including darker hover and pressed states in dark mode.
+  assert.deepEqual(colors("light"), ["#c6c6c6", "#b4b4b4", "#a6a6a6"]);
+  assert.deepEqual(colors("dark"), ["#444444", "#3e3e3e", "#393939"]);
+  const data = structuredClone(source);
+  data.scrollbar.opacity.$value = 0.5;
+  data.theme.light.color.text.primary.$value = "{palette.blue-deep}";
+  data.theme.light.color.focus.$value = "{theme.light.color.scrollbar.thumb}";
+  const resolved = resolve(data);
+  assert.equal(resolved["color.scrollbar.thumb"].light, "#8aaad5");
+  assert.equal(resolved["color.focus"].light, "#8aaad5");
+  rejects(/Invalid scrollbar.hover-black/, (data) => {
+    data.scrollbar["hover-black"].$value = 9;
+  });
+  rejects(/Alias cycle/, (data) => {
+    data.theme.dark.color.text.primary.$value = "{theme.dark.color.scrollbar.thumb}";
+  });
+});
+
+test("scrollbar geometry stays in CSS pixels and only the fade responds to reduced motion", () => {
+  const css = read("tokens.css");
+  for (const [name, px] of Object.entries({ thickness: 5, grab: 9, spacing: 8, edge: 32 })) {
+    assert.ok(css.includes(`--tact-scrollbar-${name}: ${px}px;`));
+  }
+  const [normal, reduced] = css.split("@media (prefers-reduced-motion: reduce)");
+  assert.deepEqual(normal.match(/--tact-duration-scrollbar: [^;]+/g), [
+    "--tact-duration-scrollbar: 180ms",
+  ]);
+  assert.ok(normal.includes("--tact-ease-scrollbar: cubic-bezier(0.42, 0, 0.58, 1);"));
+  assert.ok(reduced.includes("--tact-duration-scrollbar: 0ms;"));
+  assert.deepEqual(css.match(/--tact-scrollbar-delay: [^;]+/g), ["--tact-scrollbar-delay: 400ms"]);
+});
 
 test("corner presets preserve the radius hierarchy and leave full rounding alone", () => {
   const css = read("tokens.css");

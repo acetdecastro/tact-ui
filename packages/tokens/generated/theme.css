@@ -36,6 +36,7 @@
   --radius-tact-display: var(--tact-radius-display);
   --radius-tact-full: var(--tact-radius-full);
   --blur-tact-backdrop: var(--tact-blur-backdrop);
+  --ease-tact-scrollbar: var(--tact-ease-scrollbar);
   --ease-tact-standard: var(--tact-ease-standard);
   --color-tact-canvas: var(--tact-color-canvas);
   --color-tact-surface: var(--tact-color-surface);
@@ -53,9 +54,6 @@
   --color-tact-action-destructive-foreground: var(--tact-color-action-destructive-foreground);
   --color-tact-border-subtle: var(--tact-color-border-subtle);
   --color-tact-border-control: var(--tact-color-border-control);
-  --color-tact-scrollbar-thumb: var(--tact-color-scrollbar-thumb);
-  --color-tact-scrollbar-hover: var(--tact-color-scrollbar-hover);
-  --color-tact-scrollbar-pressed: var(--tact-color-scrollbar-pressed);
   --color-tact-focus: var(--tact-color-focus);
   --color-tact-success: var(--tact-color-success);
   --color-tact-success-background: var(--tact-color-success-background);
@@ -68,6 +66,9 @@
   --shadow-tact-sm: var(--tact-shadow-sm);
   --shadow-tact-md: var(--tact-shadow-md);
   --shadow-tact-lg: var(--tact-shadow-lg);
+  --color-tact-scrollbar-thumb: var(--tact-color-scrollbar-thumb);
+  --color-tact-scrollbar-hover: var(--tact-color-scrollbar-hover);
+  --color-tact-scrollbar-pressed: var(--tact-color-scrollbar-pressed);
   --color-background: var(--tact-color-canvas);
   --color-foreground: var(--tact-color-text-primary);
   --color-card: var(--tact-color-surface);

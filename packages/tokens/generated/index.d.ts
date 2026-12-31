@@ -106,10 +106,25 @@ export declare const tokens: {
     "corners.soft.display": 36,
     "border.width": 1,
     "blur.backdrop": 2,
+    "scrollbar.thickness": 5,
+    "scrollbar.grab": 9,
+    "scrollbar.spacing": 8,
+    "scrollbar.edge": 32,
+    "scrollbar.delay": 400,
+    "scrollbar.opacity": 0.24,
+    "scrollbar.hover-black": 0.09,
+    "scrollbar.pressed-black": 0.16,
     "duration.press": 120,
     "duration.selection": 180,
+    "duration.scrollbar": 180,
     "duration.transition": 280,
     "duration.gesture": 500,
+    "ease.scrollbar": [
+      0.42,
+      0,
+      0.58,
+      1
+    ],
     "ease.standard": [
       0.2,
       0,
@@ -144,9 +159,6 @@ export declare const tokens: {
     "color.action.destructive.foreground": "#ffffff",
     "color.border.subtle": "#ebebeb",
     "color.border.control": "#858585",
-    "color.scrollbar.thumb": "#858585",
-    "color.scrollbar.hover": "#535353",
-    "color.scrollbar.pressed": "#303030",
     "color.focus": "#1554aa",
     "color.success": "#24643b",
     "color.success.background": "#edf8ef",
@@ -179,7 +191,10 @@ export declare const tokens: {
       "offsetY": 12,
       "blur": 40,
       "spread": 0
-    }
+    },
+    "color.scrollbar.thumb": "#c6c6c6",
+    "color.scrollbar.hover": "#b4b4b4",
+    "color.scrollbar.pressed": "#a6a6a6"
   },
   "dark": {
     "palette.white": "#ffffff",
@@ -287,10 +302,25 @@ export declare const tokens: {
     "corners.soft.display": 36,
     "border.width": 1,
     "blur.backdrop": 2,
+    "scrollbar.thickness": 5,
+    "scrollbar.grab": 9,
+    "scrollbar.spacing": 8,
+    "scrollbar.edge": 32,
+    "scrollbar.delay": 400,
+    "scrollbar.opacity": 0.24,
+    "scrollbar.hover-black": 0.09,
+    "scrollbar.pressed-black": 0.16,
     "duration.press": 120,
     "duration.selection": 180,
+    "duration.scrollbar": 180,
     "duration.transition": 280,
     "duration.gesture": 500,
+    "ease.scrollbar": [
+      0.42,
+      0,
+      0.58,
+      1
+    ],
     "ease.standard": [
       0.2,
       0,
@@ -325,9 +355,6 @@ export declare const tokens: {
     "color.action.destructive.foreground": "#0c0c0c",
     "color.border.subtle": "#303030",
     "color.border.control": "#909090",
-    "color.scrollbar.thumb": "#6e6e6e",
-    "color.scrollbar.hover": "#adadad",
-    "color.scrollbar.pressed": "#d3d3d3",
     "color.focus": "#89bbff",
     "color.success": "#86d59b",
     "color.success.background": "#132b1c",
@@ -360,7 +387,10 @@ export declare const tokens: {
       "offsetY": 12,
       "blur": 40,
       "spread": 0
-    }
+    },
+    "color.scrollbar.thumb": "#444444",
+    "color.scrollbar.hover": "#3e3e3e",
+    "color.scrollbar.pressed": "#393939"
   }
 };
 export type Theme = keyof typeof tokens;

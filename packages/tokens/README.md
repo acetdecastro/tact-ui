@@ -33,6 +33,26 @@ const ink = token("dark", "color.text.primary");
 
 JavaScript returns the resolved values for explicit appearances. Use CSS for live appearance, density, and product overrides. Read `@tact-ui/tokens/manifest.json` for typed records keyed by the same name. Each record supplies `type`, `unit`, `light` and `dark`. The exported `IconSize` type follows the numbered icon dimensions.
 
+## Native scrollbars
+
+The [scrollbar preview](http://localhost:3000/docs/layout-patterns#scrollbars) shows the React styles. The token stylesheet alone leaves browser scrollbars unchanged.
+
+| CSS variable | Default | Purpose |
+| --- | --- | --- |
+| `--tact-scrollbar-thickness` | 5px | Painted thumb on either axis |
+| `--tact-scrollbar-grab` | 9px | Native target, including both 2px transparent borders |
+| `--tact-scrollbar-spacing` | 8px | Content clearance where needed |
+| `--tact-scrollbar-edge` | 32px | Document edge proximity |
+| `--tact-scrollbar-delay` | 400ms | Document scroll inactivity |
+| `--tact-duration-scrollbar` | 180ms | Visibility and color transitions |
+| `--tact-ease-scrollbar` | ease-in-out | Timing curve in both directions |
+
+Product presets keep this timing. Reduced motion sets the fade to zero and preserves the inactivity delay. Scrollbar dimensions stay in CSS pixels at any root font size.
+
+At each theme boundary, `--tact-color-scrollbar-thumb` uses `--tact-color-text-primary` at 24% opacity. `--tact-color-scrollbar-hover` and `--tact-color-scrollbar-pressed` mix that translucent thumb with 9% and 16% black in sRGB. Adjust the fractions `--tact-scrollbar-opacity`, `--tact-scrollbar-hover-black` and `--tact-scrollbar-pressed-black` on the theme element, or override all three color roles on one scroll container. JavaScript, JSON and Swift keep their opaque RGB format by compositing these colors over the theme canvas. CSS blends over the actual surface.
+
+These subtle colors fall below 3:1 against the default canvas. For higher contrast, supply stronger color roles and check each state against the actual surface. Forced colors use system scrollbars.
+
 ## Versioned product themes
 
 Choose a preset in the [live guide](http://localhost:3000/docs/product-themes). Apply it to a document with `<html data-tact-product="rezly-v1">`, a subtree with React `<TactProvider product="rezly-v1">`, or a SwiftUI view with `.tactProductTheme(.rezlyV1)`. Existing consumers keep the default palette until they opt in. Each web product scope follows system appearance unless you set `data-tact-theme` on it. Explicit `data-tact-density` and `data-tact-corners` values override the preset. A nested appearance change retains the product accent. Reduced motion still zeros the duration tokens.
@@ -59,5 +79,5 @@ This project uses a subset of the [DTCG 2025.10 format](https://www.designtokens
 - Use lowercase names, numbers and hyphens. Paths are dot-separated and become hyphens in CSS. The resolver rejects dangling references, cycles, CSS name collisions and incomplete themes.
 - Define immutable values once. Use `theme.light` and `theme.dark` for matching semantic roles, including colors and shadows. The mode prefix and terminal `$root` disappear from public names. For example, `theme.light.color.surface.$root` supplies the light value for `color.surface`.
 - Store opaque sRGB components in the unit interval. The neutral manifest encodes them as six-digit hex values. A single shadow also carries separate alpha and logical dimensions.
-- Author non-negative dimensions with the DTCG `px` unit as logical design units. The web adapter divides by 16 for rem. Native code reads points before applying platform scaling. Durations use ms. Easing uses four Bézier coordinates. Type roles use a size, with separate font family and numeric weight tokens.
+- Author non-negative dimensions with the DTCG `px` unit as logical design units. The web adapter divides by 16 for rem except for the fixed scrollbar geometry. Native code reads points before applying platform scaling. Durations use ms. Easing uses four Bézier coordinates. Type roles use a size, with separate font family and numeric weight tokens.
 - Keep visual values out of the generator. Add mappings there only for platform conventions, such as shadcn names, browser fallback fonts and native scalar types.

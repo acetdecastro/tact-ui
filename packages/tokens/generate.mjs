@@ -10,11 +10,22 @@ const notice = "Generated from tokens.json. Run npm run tokens to refresh.";
 const cssName = (key) => `--tact-${key.replaceAll(".", "-")}`;
 const rem = (value) => `${value / 16}rem`;
 
-function web(token, mode) {
+function web(key, mode) {
+  const token = manifest[key];
   const value = token[mode];
   switch (token.type) {
     case "dimension":
-      return rem(value);
+      return key.startsWith("scrollbar.") ? `${value}px` : rem(value);
+    case "color": {
+      // Mix at the theme boundary so transparent thumbs follow foreground overrides.
+      if (key === "color.scrollbar.thumb")
+        return "color-mix(in srgb, var(--tact-color-text-primary) calc(var(--tact-scrollbar-opacity) * 100%), transparent)";
+      if (key === "color.scrollbar.hover" || key === "color.scrollbar.pressed") {
+        const state = key.split(".")[2];
+        return `color-mix(in srgb, var(--tact-color-scrollbar-thumb), black calc(var(--tact-scrollbar-${state}-black) * 100%))`;
+      }
+      return value;
+    }
     case "duration":
       return `${value}ms`;
     case "fontFamily":
@@ -67,10 +78,10 @@ ${rules.join("\n")}
 }
 
 function productCSS([id, { accent, motionScale, typography }]) {
-  const sans = web(manifest["font.sans"], "light");
+  const sans = web("font.sans", "light");
   const fonts = { sans, serif: "ui-serif, Georgia, serif", rounded: `ui-rounded, ${sans}` };
   const motion = entries
-    .filter(([, token]) => token.type === "duration")
+    .filter(([name]) => name.startsWith("duration.") && name !== "duration.scrollbar")
     .map(([name, token]) => `  ${cssName(name)}: ${token.light * motionScale}ms;`)
     .join("\n");
   return `:where([data-tact-product="${id}"]) {
@@ -85,11 +96,12 @@ function tokenizeCSS() {
   const declarations = (filter, mode = "light") =>
     entries
       .filter(([name]) => filter(name))
-      .map(([name, token]) => {
-        const value = web(token, mode);
-        const resolved = name === "color.action.primary.background"
-          ? `var(--tact-product-accent-${mode}, ${value})`
-          : value;
+      .map(([name]) => {
+        const value = web(name, mode);
+        const resolved =
+          name === "color.action.primary.background"
+            ? `var(--tact-product-accent-${mode}, ${value})`
+            : value;
         return `  ${cssName(name)}: ${resolved};`;
       })
       .join("\n");
@@ -128,7 +140,7 @@ ${declarations(palette, "dark").replace(/^/gm, "  ")}
 @media (prefers-reduced-motion: reduce) {
   :where(:root, [data-tact-product]) {
 ${entries
-  .filter(([, token]) => token.type === "duration")
+  .filter(([key]) => key.startsWith("duration."))
   .map(([key]) => `    ${cssName(key)}: 0ms;`)
   .join("\n")}
   }
@@ -238,9 +250,11 @@ function swift() {
         break;
       case "duration": {
         emit(name, "Double", light / 1000);
+        if (!key.startsWith("duration.")) break;
         const animation = name.replace(/^duration/, "animation");
+        const ease = key === "duration.scrollbar" ? "easeScrollbar" : "easeStandard";
         register(animation);
-        animations.push(`    static let ${animation} = easeStandard.animation(duration: ${name})`);
+        animations.push(`    static let ${animation} = ${ease}.animation(duration: ${name})`);
         break;
       }
       case "cubicBezier": {

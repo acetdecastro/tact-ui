@@ -629,6 +629,54 @@
     "light": 2,
     "dark": 2
   },
+  "scrollbar.thickness": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 5,
+    "dark": 5
+  },
+  "scrollbar.grab": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 9,
+    "dark": 9
+  },
+  "scrollbar.spacing": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 8,
+    "dark": 8
+  },
+  "scrollbar.edge": {
+    "type": "dimension",
+    "unit": "logical",
+    "light": 32,
+    "dark": 32
+  },
+  "scrollbar.delay": {
+    "type": "duration",
+    "unit": "ms",
+    "light": 400,
+    "dark": 400
+  },
+  "scrollbar.opacity": {
+    "type": "number",
+    "unit": null,
+    "light": 0.24,
+    "dark": 0.24
+  },
+  "scrollbar.hover-black": {
+    "type": "number",
+    "unit": null,
+    "light": 0.09,
+    "dark": 0.09
+  },
+  "scrollbar.pressed-black": {
+    "type": "number",
+    "unit": null,
+    "light": 0.16,
+    "dark": 0.16
+  },
   "duration.press": {
     "type": "duration",
     "unit": "ms",
@@ -636,6 +684,12 @@
     "dark": 120
   },
   "duration.selection": {
+    "type": "duration",
+    "unit": "ms",
+    "light": 180,
+    "dark": 180
+  },
+  "duration.scrollbar": {
     "type": "duration",
     "unit": "ms",
     "light": 180,
@@ -652,6 +706,22 @@
     "unit": "ms",
     "light": 500,
     "dark": 500
+  },
+  "ease.scrollbar": {
+    "type": "cubicBezier",
+    "unit": null,
+    "light": [
+      0.42,
+      0,
+      0.58,
+      1
+    ],
+    "dark": [
+      0.42,
+      0,
+      0.58,
+      1
+    ]
   },
   "ease.standard": {
     "type": "cubicBezier",
@@ -837,24 +907,6 @@
     "light": "#858585",
     "dark": "#909090"
   },
-  "color.scrollbar.thumb": {
-    "type": "color",
-    "unit": "sRGB",
-    "light": "#858585",
-    "dark": "#6e6e6e"
-  },
-  "color.scrollbar.hover": {
-    "type": "color",
-    "unit": "sRGB",
-    "light": "#535353",
-    "dark": "#adadad"
-  },
-  "color.scrollbar.pressed": {
-    "type": "color",
-    "unit": "sRGB",
-    "light": "#303030",
-    "dark": "#d3d3d3"
-  },
   "color.focus": {
     "type": "color",
     "unit": "sRGB",
@@ -968,5 +1020,23 @@
       "blur": 40,
       "spread": 0
     }
+  },
+  "color.scrollbar.thumb": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#c6c6c6",
+    "dark": "#444444"
+  },
+  "color.scrollbar.hover": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#b4b4b4",
+    "dark": "#3e3e3e"
+  },
+  "color.scrollbar.pressed": {
+    "type": "color",
+    "unit": "sRGB",
+    "light": "#a6a6a6",
+    "dark": "#393939"
   }
 }
