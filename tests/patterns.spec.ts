@@ -201,7 +201,7 @@ test("hosts can compare a stale draft with the latest handoff and choose either 
     if (replace) await page.reload();
     await note.fill("Set up the terrace for four.");
     await save.press("Enter");
-    await expect(example.getByText(/Latest handoff note/)).toBeFocused();
+    await expect(example.locator("p").filter({ hasText: "Latest handoff note" })).toBeFocused();
     await expect(example.getByText(/Hold the terrace until six/)).toBeVisible();
     await expect(note).toHaveValue("Set up the terrace for four.");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

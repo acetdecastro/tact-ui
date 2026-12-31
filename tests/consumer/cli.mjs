@@ -123,6 +123,9 @@ try {
     assert(installation.usage.split("\n").includes(command), command);
   }
   assert.deepEqual(offline("show", "Button"), button);
+  const resolution = offline("show", "Conflicting edits");
+  assert.equal(resolution.kind, "pattern");
+  assert.equal(resolution.example, read(join(repo, "apps/showcase/docs/previews/ResolveEdits.tsx")));
   assert.equal(
     offline("show", "FormsSample").example,
     read(join(repo, "apps/ios/Catalog/Samples/FormsSample.swift")),
