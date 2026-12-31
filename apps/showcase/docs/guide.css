@@ -1,9 +1,10 @@
 .guide {
+  container: guide / inline-size;
   --rule: var(--tact-color-border-subtle);
   --soft: var(--tact-color-surface-subtle);
   --muted: var(--tact-color-text-muted);
   --ink: var(--tact-color-text-primary);
-  --gutter: clamp(1.2rem, 6vw, 7rem);
+  --gutter: clamp(1.2rem, 6cqi, 7rem);
   --guide-nav-height: 4.75rem;
 }
 .guide-head {
@@ -129,28 +130,49 @@
   grid-template-columns: 1.55fr 1fr;
   align-items: center;
   gap: 2rem;
-  padding-block: clamp(5rem, 8vw, 8rem);
+  padding-block: clamp(3.75rem, 5cqi, 5.5rem);
 }
 .guide-hero h1,
 .guide-example-index h1 {
-  font-size: clamp(2.6rem, 4.65vw, 4.45rem);
+  font-size: clamp(2.6rem, 4.65cqi, 4.45rem);
   line-height: 1.055;
   letter-spacing: -0.042em;
   font-weight: var(--tact-weight-medium);
 }
 .guide-hero p,
 .guide-example-index > p {
-  font-size: clamp(1.1rem, 1.6vw, 1.375rem);
+  font-size: clamp(1.1rem, 1.6cqi, 1.375rem);
   margin: 1.6rem 0 2rem;
   letter-spacing: -0.025em;
   color: var(--tact-color-text-secondary);
   text-wrap: balance;
 }
-.guide-hero > div .tact-button {
+.guide-start {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--tact-space-2) var(--tact-space-6);
+}
+.guide-start > a:last-child,
+.guide-install-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tact-space-2);
+  font-weight: var(--tact-weight-medium);
+  letter-spacing: -0.02em;
+  min-height: var(--tact-size-md);
+}
+.guide-start > a:last-child:hover,
+.guide-install-link:hover,
+.guide-quick summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.guide-start .tact-button {
   padding: 0.85rem 1.6rem;
   font-size: 1.0625rem;
 }
-.guide-home h2,
+.guide-home:not(.guide-example-index) h2,
 .guide-article > h2,
 .guide-gallery h2 {
   font-size: 1.5rem;
@@ -160,50 +182,27 @@
   margin-bottom: 1.25rem;
 }
 .guide-feature,
-.guide-quick,
-.guide-example-index .guide-examples {
+.guide-quick {
   border-top: 1px solid var(--rule);
-  padding-block: 2.3rem 3rem;
+  padding-block: 2rem 3rem;
+}
+.guide-feature-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tact-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--tact-space-5);
+}
+.guide-feature-title p {
+  color: var(--tact-color-text-secondary);
+  font-size: var(--tact-type-label);
+}
+.guide-home .guide-feature-title h2 {
+  margin: 0;
 }
 .guide-example-index {
   padding-top: clamp(3.5rem, 7vw, 7rem);
-}
-.guide-examples {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.23fr);
-  gap: clamp(1rem, 2vw, 2rem);
-}
-.guide-examples a {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 1.2rem;
-  font-weight: var(--tact-weight-semibold);
-  line-height: 1.4;
-  letter-spacing: -0.035em;
-  padding-block: 0.625rem;
-}
-.guide-examples a > svg:first-child {
-  width: 2.4rem;
-}
-.guide-examples a[href="/examples/relay"] > svg:first-child {
-  height: auto;
-}
-.guide-examples a > svg:last-child {
-  margin-left: auto;
-  color: var(--muted);
-  transition: transform var(--tact-duration-selection);
-}
-.guide-examples a:hover > svg:last-child {
-  transform: translate(2px, -2px);
-  color: var(--ink);
-}
-.guide-examples span {
-  display: block;
-  font-size: 1rem;
-  letter-spacing: -0.015em;
-  color: var(--muted);
-  font-weight: var(--tact-weight-regular);
 }
 .guide-quick {
   display: grid;
@@ -216,18 +215,55 @@
   color: var(--tact-color-text-secondary);
   margin-bottom: 1.25rem;
 }
-.guide-quick .tact-stack > p {
-  margin: 0;
+.guide-quick .tact-stack > p,
+.guide-quick .tact-accordion-content > :last-child {
+  margin-bottom: 0;
+}
+.guide-quick .tact-accordion {
+  margin-bottom: var(--tact-space-4);
+  border-block: var(--tact-border-width) solid var(--rule);
+}
+.guide-quick code {
+  overflow-wrap: anywhere;
+}
+.guide-quick summary {
+  width: fit-content;
+  min-height: var(--tact-size-md);
+  padding-block: var(--tact-space-2);
+  font-weight: var(--tact-weight-medium);
+  list-style: none;
+}
+.guide-quick summary::-webkit-details-marker {
+  display: none;
+}
+.guide-quick summary svg {
+  display: inline;
+  vertical-align: -0.15em;
+  margin-right: var(--tact-space-1);
+}
+.guide-quick details[open] summary svg {
+  transform: rotate(90deg);
 }
 .guide-keys.tact-button,
 .guide-keys.tact-button[data-variant="ghost"]:hover:not(:disabled) {
   justify-self: center;
-  display: flex;
-  gap: 0.17em;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.4em 0.17em;
   padding: 0.2em 0.1em 0.3em;
   background: transparent;
-  font-size: clamp(2.8rem, 5.35vw, 5.1rem);
+  font-size: clamp(2.8rem, 5.35cqi, 5.1rem);
   border-radius: 0.4em;
+}
+.key-caption {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--tact-type-label);
+  font-weight: var(--tact-weight-regular);
+  letter-spacing: normal;
+}
+.guide-keys:is(:focus-visible, :hover) .key-caption {
+  color: var(--ink);
 }
 .key-base {
   display: block;
@@ -266,6 +302,10 @@
     0 1px 1px white,
     0 -1px 1px #0004;
 }
+/* The letter is part of the key artwork. Search is the visible button label. */
+.key-face[data-engraving]::before {
+  content: attr(data-engraving);
+}
 /* Scale the keycap engraving with the adjacent K as the illustration resizes. */
 .key-face svg {
   width: 0.94em;
@@ -297,6 +337,9 @@
   grid-template-columns: 12.5rem minmax(0, 1fr);
   gap: clamp(2rem, 8vw, 8rem);
   align-items: start;
+}
+.guide-sheet > main {
+  min-width: 0;
 }
 .guide-sheet > .guide-links {
   --header-height: calc(var(--guide-nav-height) + var(--tact-border-width));
@@ -481,7 +524,21 @@
   top: 0.5rem;
   right: 0.45rem;
 }
-.guide-code [role="status"]:not(:empty) {
+/* A persistent recovery message must leave every line selectable. */
+.guide-code:has(> [data-copy-failed]) {
+  display: flex;
+  flex-direction: column;
+}
+.guide-code:has(> [data-copy-failed]) pre {
+  padding-block-start: var(--tact-space-2);
+}
+.guide-code [data-copy-failed] {
+  order: -1;
+  min-height: var(--tact-space-12);
+  padding: var(--tact-space-3) var(--tact-space-16) var(--tact-space-1) var(--tact-space-4);
+  font-size: var(--tact-type-label);
+}
+.guide-code [role="status"]:not(:empty, [data-copy-failed]) {
   position: absolute;
   top: 0.75rem;
   right: 3rem;
@@ -509,17 +566,7 @@
   margin-inline: -0.75rem;
   color: var(--tact-color-text-secondary);
 }
-@media (max-width: 80rem) {
-  .guide-examples {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem 2rem;
-  }
-}
-@media (max-width: 64rem) {
-  .guide-examples {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem 3rem;
-  }
+@container guide (max-width: 64rem) {
   .guide-quick {
     gap: 5%;
   }
@@ -538,7 +585,7 @@
     width: 92%;
   }
 }
-@media (max-width: 50rem) {
+@container guide (max-width: 50rem) {
   .guide-head > div {
     grid-template-columns: 1fr auto;
     height: 4rem;
@@ -560,30 +607,30 @@
   .guide-hero {
     grid-template-columns: 1fr;
     text-align: center;
-    padding-block: 3.5rem 3rem;
-    gap: 2.5rem;
+    padding-block: 3rem 2rem;
+    gap: 1.75rem;
   }
   .guide-hero h1 {
-    font-size: clamp(1.875rem, 8.4vw, 3.25rem);
+    font-size: clamp(1.875rem, 8.4cqi, 3.25rem);
   }
   .guide-hero p {
-    margin-block: 1.25rem 1.5rem;
+    margin: 1.25rem auto 1.5rem;
+  }
+  .guide-start {
+    justify-content: center;
+    column-gap: var(--tact-space-4);
   }
   .guide-keys.tact-button,
   .guide-keys.tact-button[data-variant="ghost"]:hover:not(:disabled) {
-    font-size: clamp(2.5rem, 12vw, 3.75rem);
+    font-size: clamp(2.5rem, 12cqi, 3.75rem);
   }
   .guide-article {
     padding-top: 2.25rem;
   }
 }
-@media (max-width: 36rem) {
-  .guide-examples,
+@container guide (max-width: 36rem) {
   .guide-gallery {
     grid-template-columns: 1fr;
-    gap: 0.5rem;
-  }
-  .guide-gallery {
     gap: 1.5rem;
   }
   .guide-feature {
@@ -607,8 +654,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .guide-keys:is(:hover, :active) .key-base,
-  .guide-examples a:hover > svg:last-child {
+  .guide-keys:is(:hover, :active) .key-base {
     transform: none;
   }
 }

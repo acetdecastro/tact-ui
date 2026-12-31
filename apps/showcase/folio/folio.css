@@ -318,24 +318,6 @@
   max-width: 73rem;
   margin: clamp(4rem, min(6.4vw, 10vh), 7rem) auto 0;
 }
-.folio-scrub {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: ew-resize;
-}
-.folio-preview:has(:focus-visible) {
-  outline: 2px solid var(--tact-color-focus);
-  outline-offset: 1rem;
-  border-radius: var(--tact-radius-control);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .folio-preview:has(:active) {
-    --tact-duration-gesture: 50ms;
-  }
-}
 .folio-preview output {
   display: block;
   position: absolute;

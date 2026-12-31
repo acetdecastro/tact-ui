@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Stack, Text } from "@tact-ui/react";
+import { ChevronRightIcon, Stack, Text } from "@tact-ui/react";
 import { SaveBook } from "./SaveBook";
 import { Code } from "./Code";
 
-export async function FirstComponent() {
+export async function FirstComponent({ compact = false }: { compact?: boolean }) {
   const source = await readFile(join(process.cwd(), "docs/SaveBook.tsx"), "utf8");
+  const code = <Code>{source.trim()}</Code>;
   return (
     <Stack>
       <Text as="p" tone="secondary">
@@ -14,7 +15,16 @@ export async function FirstComponent() {
       <div className="guide-preview">
         <SaveBook />
       </div>
-      <Code>{source.trim()}</Code>
+      {compact ? (
+        <details>
+          <summary>
+            <ChevronRightIcon size={16} /> View source
+          </summary>
+          {code}
+        </details>
+      ) : (
+        code
+      )}
     </Stack>
   );
 }

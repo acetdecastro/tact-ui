@@ -107,11 +107,30 @@ export function SearchKeys() {
         </span>
       </span>
       <span className="key-base" aria-hidden="true">
-        <span className="key-face">K</span>
+        <span className="key-face" data-engraving="K" />
       </span>
+      <span className="key-caption">Search</span>
     </Button>
   );
 }
+
+// Only move the sidebar. A document-level scroll would displace deep links to
+// props and tokens. Observe the rail so this also works when it becomes visible.
+function revealCurrentGuide(link: HTMLAnchorElement | null) {
+  const rail = link?.closest("nav");
+  if (!link || !rail) return;
+  const observer = new ResizeObserver(() => {
+    if (!rail.clientHeight) return;
+    const bounds = rail.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom) {
+      rail.scrollTop += item.top - bounds.top - (bounds.height - item.height) / 2;
+    }
+  });
+  observer.observe(rail);
+  return () => observer.disconnect();
+}
+
 export function GuideLinks({ close }: { close?: () => void }) {
   const path = usePathname();
   const library = path.startsWith("/components");
@@ -122,16 +141,21 @@ export function GuideLinks({ close }: { close?: () => void }) {
       {Object.entries(source).map(([group, names]) => (
         <div key={group}>
           <p>{group}</p>
-          {names.map((name) => (
-            <GuideLink
-              key={name}
-              href={prefix + slug(name)}
-              onClick={close}
-              aria-current={path === prefix + slug(name) ? "page" : undefined}
-            >
-              {name}
-            </GuideLink>
-          ))}
+          {names.map((name) => {
+            const href = prefix + slug(name);
+            const current = path === href;
+            return (
+              <GuideLink
+                key={name}
+                ref={current && !close ? revealCurrentGuide : undefined}
+                href={href}
+                onClick={close}
+                aria-current={current ? "page" : undefined}
+              >
+                {name}
+              </GuideLink>
+            );
+          })}
         </div>
       ))}
     </nav>

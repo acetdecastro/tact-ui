@@ -7,7 +7,9 @@ export function ComponentArticle({ name, code }: { name: string; code: string })
   return (
     <article className="guide-article">
       <p className="guide-eyebrow">{group}</p>
-      <h1>{name}</h1>
+      <h1 id="main" tabIndex={-1}>
+        {name}
+      </h1>
       <p className="guide-lead">{description}</p>
       <Preview name={name} />
       <p>{states}</p>

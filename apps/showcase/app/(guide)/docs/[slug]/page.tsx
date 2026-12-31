@@ -14,9 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <main id="main" className="guide-sheet">
+    <div className="guide-sheet">
       <GuideLinks />
-      <Article name={await resolve(params)} />
-    </main>
+      <main>
+        <Article name={await resolve(params)} />
+      </main>
+    </div>
   );
 }

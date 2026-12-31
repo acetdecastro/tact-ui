@@ -6,7 +6,7 @@ const forbidden =
 // These inline illustrations are product identities or data, never action glyphs.
 const artwork = new Map([
   ["apps/showcase/docs/Navigation.tsx", "0 0 36 36"],
-  ["apps/showcase/docs/Intro.tsx", "0 0 48 34"],
+  ["apps/showcase/docs/Examples.tsx", "0 0 48 34"],
   ["apps/showcase/folio/Brand.tsx", "0 0 48 34"],
   ["apps/showcase/ledger/Ledger.tsx", "0 0 36 32"],
   ["apps/showcase/ledger/components.tsx", "0 0 32 24"],

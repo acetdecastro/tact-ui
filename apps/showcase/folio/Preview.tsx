@@ -1,22 +1,37 @@
 "use client";
 import { useState } from "react";
 import { Book } from "./Book";
-export function Preview() {
+import styles from "./book.module.css";
+
+export function Preview({ showTotal = false }: { showTotal?: boolean }) {
   const [minutes, setMinutes] = useState(24);
+  const goal = 30;
   return (
-    <div className="folio-preview">
-      <Book large progress={minutes / 30} />
-      <input
-        className="folio-scrub"
-        type="range"
-        aria-label="Reading progress preview"
-        aria-valuetext={`${minutes} of 30 minutes`}
-        min={0}
-        max={30}
-        value={minutes}
-        onChange={(event) => setMinutes(event.target.valueAsNumber)}
-      />
-      <output aria-hidden="true">{minutes} of 30 min</output>
-    </div>
+    <>
+      {showTotal && (
+        <>
+          <strong>{minutes} min</strong>
+          <p>{minutes === goal ? "Goal reached" : `of ${goal} min today`}</p>
+        </>
+      )}
+      <div className={`${styles.preview} ${showTotal ? styles.sample : "folio-preview"}`}>
+        <Book large progress={minutes / goal} />
+        <input
+          className={styles.scrub}
+          type="range"
+          aria-label="Reading progress preview"
+          aria-valuetext={`${minutes} of ${goal} minutes`}
+          min={0}
+          max={goal}
+          value={minutes}
+          onChange={(event) => setMinutes(event.target.valueAsNumber)}
+        />
+        {!showTotal && (
+          <output aria-hidden="true">
+            {minutes} of {goal} min
+          </output>
+        )}
+      </div>
+    </>
   );
 }

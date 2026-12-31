@@ -60,3 +60,30 @@
     transition: left var(--tact-duration-gesture) var(--tact-ease-standard);
   }
 }
+
+.sample {
+  position: relative;
+  margin-top: var(--tact-space-6);
+}
+.scrub {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.preview:has(:focus-visible) {
+  outline: 2px solid var(--tact-color-focus);
+  outline-offset: var(--tact-space-4);
+  border-radius: var(--tact-radius-control);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview:has(:active) {
+    --tact-duration-gesture: 50ms;
+  }
+}
+
+.sample:has(:focus-visible) {
+  outline-offset: var(--tact-space-2);
+}

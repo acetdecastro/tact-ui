@@ -7,9 +7,15 @@ export function useCopy(text: string) {
   const attempt = useRef(0);
   useEffect(() => {
     if (!result) return;
+    if (result.text !== text) {
+      setResult(null);
+      return;
+    }
+    // Leave manual copy instructions available until a retry or a new snippet.
+    if (!result.copied) return;
     const timer = window.setTimeout(() => setResult(null), 2400);
     return () => window.clearTimeout(timer);
-  }, [result]);
+  }, [result, text]);
 
   async function copy() {
     const current = ++attempt.current;
@@ -39,7 +45,7 @@ export function CopyCode({ text, label = "Copy code" }: { text: string; label?: 
       >
         <CopyIcon size={16} />
       </IconButton>
-      <span role="status">
+      <span role="status" data-copy-failed={failed || undefined}>
         {copied ? "Copied" : failed ? "Select the code and copy it manually." : ""}
       </span>
     </>

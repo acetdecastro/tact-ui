@@ -6,7 +6,9 @@ export const metadata = { title: "Components" };
 export default function Page() {
   return (
     <article className="guide-article">
-      <h1>Components</h1>
+      <h1 id="main" tabIndex={-1}>
+        Components
+      </h1>
       <p className="guide-lead">
         Explore the live examples, copy their source and check keyboard behavior.
       </p>

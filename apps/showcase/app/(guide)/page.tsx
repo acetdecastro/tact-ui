@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ArrowRightIcon, Button } from "@tact-ui/react";
+import { GuideLink } from "../../docs/GuideLink";
 import { SearchKeys } from "../../docs/Navigation";
-import { Examples, Install } from "../../docs/Intro";
+import { Examples } from "../../docs/Examples";
+import { Install } from "../../docs/Install";
 import { FirstComponent } from "../../docs/First";
+import { allComponents } from "../../docs/routes";
 
 export default function Home() {
   return (
@@ -14,25 +17,35 @@ export default function Home() {
             <br />
             Tangible interactions.
           </h1>
-          <p>A React design system for independent products.</p>
-          <Button render={<Link role="link" href="/docs/getting-started" />} nativeButton={false}>
-            Get started <ArrowRightIcon />
-          </Button>
+          <p>A React design system built on Base UI.</p>
+          <div className="guide-start">
+            <Button render={<Link role="link" href="/docs/getting-started" />} nativeButton={false}>
+              Get started <ArrowRightIcon />
+            </Button>
+            <GuideLink href="/components">Browse {allComponents.length} components</GuideLink>
+          </div>
         </div>
         <SearchKeys />
       </section>
       <section className="guide-feature">
-        <h2>Examples</h2>
+        <div className="guide-feature-title">
+          <h2>Live examples</h2>
+          <p>Drag the bookmark, select a month or complete a task.</p>
+        </div>
         <Examples />
       </section>
       <div className="guide-quick">
         <section>
           <h2>Local installation</h2>
-          <Install />
+          <p>Use Node 24 and npm 11 with a React 19 app.</p>
+          <Install steps />
+          <GuideLink className="guide-install-link" href="/docs/installation">
+            Full installation guide <ArrowRightIcon size={16} />
+          </GuideLink>
         </section>
         <section>
           <h2>First component</h2>
-          <FirstComponent />
+          <FirstComponent compact />
         </section>
       </div>
     </main>

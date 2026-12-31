@@ -16,7 +16,14 @@ export function CopyImport({ name }: { name: string }) {
         <CopyIcon size={16} />
       </IconButton>
       <span role="status" className={failed ? "col-span-full" : "sr-only"}>
-        {copied ? `${name} copied` : failed ? text : ""}
+        {copied ? (
+          `${name} copied`
+        ) : failed ? (
+          <>
+            Clipboard unavailable. Copy this import manually.
+            <code className="mt-tact-1 block select-all">{text}</code>
+          </>
+        ) : null}
       </span>
     </>
   );

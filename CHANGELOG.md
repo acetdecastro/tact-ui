@@ -1,5 +1,11 @@
 # tact-ui changes
 
+## Unreleased
+
+- Try the Folio bookmark, Ledger chart and Relay task on the homepage. The examples directory links each product to its component guides.
+- Added Accordion for grouped sections and Kbd and KbdGroup for shortcut hints. Local setup and documentation search demonstrate both patterns.
+- Skip links bypass the guide index, the selected guide stays in view and manual copy instructions remain available when clipboard access fails.
+
 ## 2.3.0
 
 - Avatar groups overlap through the overflow button. Compact secondary controls use smaller corners. Resize handles appear on header hover or keyboard focus and stop before the last visible column.

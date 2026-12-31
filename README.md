@@ -13,7 +13,9 @@ npm ci
 npm run dev
 ```
 
-Open [the introduction](http://localhost:3000/). Press ⌘ K or Ctrl K to search guides, props, icons, tokens and appearance actions. Use ↑ and ↓ to choose a result, Enter to open it and Escape to return. Use the monitor button for system, light or dark appearance. Libraries compile before startup. TypeScript and the shared CSS watch for changes alongside Next.js. Regenerate tokens when editing the JSON.
+On [the introduction](http://localhost:3000/), drag Folio’s bookmark, select a payment month or finish Relay’s next task. These previews use local state and leave the full demos untouched. The [examples directory](http://localhost:3000/examples) links each product to the components it uses.
+
+Press ⌘ K or Ctrl K to search guides, props, icons, tokens and appearance actions. Use ↑ and ↓ to choose a result, Enter to open it and Escape to return. Use the monitor button for system, light or dark appearance. Libraries compile before startup. TypeScript and the shared CSS watch for changes alongside Next.js. Regenerate tokens when editing the JSON.
 
 | Surface | Local route | Try it |
 | --- | --- | --- |
@@ -180,8 +182,8 @@ Start from the public [component exports](packages/react/src/index.ts). Add shar
 | Group | Public components |
 | --- | --- |
 | Navigation | Sidebar, NavigationGroup, Breadcrumbs, CommandPalette |
-| Layout | Container, Stack, Inline, Divider, [Card](http://localhost:3000/components/card), CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, [Collapsible](http://localhost:3000/components/collapsible), CollapsibleIndicator, Tabs |
-| Information | Text, Heading, Metric, ListRow, [Avatar](http://localhost:3000/components/avatar), AvatarGroup, Timeline, [Progress](http://localhost:3000/components/progress), Status, Notice |
+| Layout | Container, Stack, Inline, Divider, [Card](http://localhost:3000/components/card), CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, [Collapsible](http://localhost:3000/components/collapsible), CollapsibleIndicator, [Accordion](http://localhost:3000/components/accordion), AccordionItem, AccordionTrigger, AccordionPanel, Tabs |
+| Information | Text, [Kbd](http://localhost:3000/components/kbd), KbdGroup, Heading, Metric, ListRow, [Avatar](http://localhost:3000/components/avatar), AvatarGroup, Timeline, [Progress](http://localhost:3000/components/progress), Status, Notice |
 | Actions | Button, IconButton, Link |
 | Forms | InputGroup, FileUpload, InlineEdit, DateRangePicker, MultiSelect, Field, Label, TextInput, Textarea, NumberField, DateField, Calendar, Checkbox, Select, Autocomplete, Combobox, SegmentedControl, Switch |
 | Overlays | Dialog, DialogClose, Drawer, AlertDialog, [Popover](http://localhost:3000/components/popover), PopoverClose, ContextMenu, Menu, Tooltip, TooltipProvider, ToastProvider, useToast |
@@ -206,6 +208,17 @@ npx shadcn@latest add checkbox switch select dropdown-menu tooltip --yes
 The CLI accepts `nova` for the preset and writes `base-nova` as the style. The shared and application configurations use neutral, CSS variables and the CLI-supported Lucide scaffold setting. The template became two local packages and one app. Registry styling was replaced with scoped classes and the generated SVG sizing constraints were removed. Button, Input and Dialog are backed by Base UI, as are the composite controls. No Lucide or Radix product dependency is installed.
 
 For future work inspect the [CLI](https://ui.shadcn.com/docs/cli) and [monorepo guidance](https://ui.shadcn.com/docs/monorepo). Run `npx shadcn@latest add -c apps/showcase separator --dry-run` to check source routing. Review diffs before replacing adapted code. Convert generated aliases to relative ESM imports with .js extensions. Use the local class helper where appropriate. Follow [Base UI composition](https://base-ui.com/react/handbook/composition) and the [Tailwind Next.js guide](https://tailwindcss.com/docs/installation/framework-guides/nextjs).
+
+### Base UI patterns reviewed
+
+The shadcn Base UI dry runs for all four components below resolved to `packages/react/src/components`. The implementations use the workspace class helper, tokens and Kubai adapter.
+
+| Pattern | Fit for tact-ui |
+| --- | --- |
+| [Accordion](https://ui.shadcn.com/docs/components/base/accordion) | Added for grouped setup steps. Collapsible still serves a single optional panel. |
+| [Kbd](https://ui.shadcn.com/docs/components/base/kbd) | Added native keyboard hints to search. Keep the action and its event handler in the owning feature. |
+| [Radio Group](https://ui.shadcn.com/docs/components/base/radio-group) | A useful next addition for stacked choices with descriptions. SegmentedControl already covers short alternatives. |
+| [Slider](https://ui.shadcn.com/docs/components/base/slider) | Consider for a range with separate lower and upper bounds. Keep the native range for Folio’s single bookmark. |
 
 ### Kubai
 

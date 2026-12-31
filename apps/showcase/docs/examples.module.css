@@ -1,0 +1,195 @@
+.examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+.product {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--tact-space-2);
+}
+
+.reading,
+.payments,
+.project {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 15rem;
+  padding: var(--tact-space-6) clamp(1rem, 8cqi, 2rem);
+  border-radius: var(--tact-radius-surface);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.product p {
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-secondary);
+}
+
+.product strong {
+  font-size: var(--tact-type-section);
+  font-weight: var(--tact-weight-medium);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.reading {
+  --paper: color-mix(in srgb, var(--tact-color-warning-background) 40%, var(--soft));
+  text-align: center;
+}
+
+.reading strong {
+  font-size: var(--tact-type-metric);
+  letter-spacing: -0.045em;
+}
+
+.payments {
+  --paper: color-mix(in srgb, var(--tact-color-information-background) 65%, var(--soft));
+}
+
+.payments strong {
+  margin-top: var(--tact-space-1);
+  font-size: clamp(1.625rem, 9cqi, 2.125rem);
+}
+
+.payments figure {
+  --tact-color-canvas: var(--paper);
+  color: var(--tact-color-information);
+  height: 5.5rem;
+  margin: var(--tact-space-6) var(--tact-space-2) var(--tact-space-6);
+  background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 33.333%);
+}
+
+.payments figure output {
+  top: 100%;
+  translate: -50% -60%;
+  color: var(--ink);
+}
+
+.project {
+  --paper: color-mix(in srgb, var(--tact-color-success-background) 65%, var(--soft));
+  --tact-avatar-ring: var(--paper);
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tact-space-2);
+  margin-bottom: var(--tact-space-5);
+}
+
+.team :global(.tact-avatar) {
+  background: color-mix(in srgb, var(--tact-color-success) 15%, var(--tact-color-canvas));
+}
+
+.team :global(.tact-avatar):nth-child(2n) {
+  background: color-mix(in srgb, var(--tact-color-information) 15%, var(--tact-color-canvas));
+}
+
+.project :global(.tact-progress) {
+  --tact-color-text-primary: var(--tact-color-success);
+  --tact-color-border-subtle: color-mix(in srgb, var(--tact-color-success) 15%, var(--paper));
+  margin-block: var(--tact-space-2) var(--tact-space-5);
+}
+
+.project label {
+  display: flex;
+  align-items: center;
+  gap: var(--tact-space-3);
+  font-size: var(--tact-type-body);
+  min-height: var(--tact-size-md);
+  cursor: pointer;
+}
+
+.project label:has([aria-checked="true"]) > span:last-child {
+  color: var(--tact-color-text-secondary);
+  text-decoration: line-through;
+}
+
+.caption,
+.brand,
+.caption a {
+  display: flex;
+  align-items: center;
+}
+
+.caption {
+  flex-wrap: wrap;
+  gap: 0 var(--tact-space-4);
+}
+
+.brand {
+  gap: var(--tact-space-2);
+  margin-inline-end: auto;
+  font-size: 1.125rem;
+  letter-spacing: -0.03em;
+  font-weight: var(--tact-weight-semibold);
+}
+
+.brand svg {
+  width: var(--tact-space-6);
+  height: var(--tact-space-6);
+}
+
+.caption a {
+  gap: var(--tact-space-1);
+  min-height: var(--tact-size-md);
+  font-size: var(--tact-type-label);
+  color: var(--tact-color-text-secondary);
+}
+
+.caption a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--tact-space-4);
+  width: 100%;
+  margin-top: var(--tact-space-3);
+  padding-top: var(--tact-space-4);
+  border-top: var(--tact-border-width) solid var(--rule);
+}
+
+.guides p {
+  flex-basis: 100%;
+  font-weight: var(--tact-weight-medium);
+  color: var(--ink);
+}
+
+@container (width < 21rem) {
+  .brand {
+    flex-basis: 100%;
+  }
+}
+
+@container guide (max-width: 60rem) {
+  .examples {
+    grid-template-columns: 1fr;
+    gap: var(--tact-space-6);
+  }
+}
+
+@container guide (40rem <= width <= 60rem) {
+  .product {
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto;
+    gap: var(--tact-space-8);
+  }
+  .caption {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .brand {
+    margin-bottom: var(--tact-space-2);
+  }
+}

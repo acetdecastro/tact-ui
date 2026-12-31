@@ -2,7 +2,7 @@
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -10,6 +10,8 @@ import {
   CornerDownLeftIcon,
   Dialog,
   IconButton,
+  Kbd,
+  KbdGroup,
   MonitorIcon,
   MoonIcon,
   SearchIcon,
@@ -35,6 +37,7 @@ interface SearchProps {
 
 function Search({ searchData, field, query, setQuery, close }: SearchProps) {
   const router = useRouter();
+  const instructions = useId();
   const search = useMemo(
     () => createSearch<Result>([...destinations(searchData), ...actions]),
     [searchData],
@@ -81,6 +84,7 @@ function Search({ searchData, field, query, setQuery, close }: SearchProps) {
           className="tact-input"
           ref={field}
           aria-label="Search documentation"
+          aria-describedby={instructions}
           placeholder="Find a guide, prop, token or icon"
           onKeyDown={(event) => {
             if (event.key === "Escape" && !event.nativeEvent.isComposing) close();
@@ -107,15 +111,30 @@ function Search({ searchData, field, query, setQuery, close }: SearchProps) {
           )}
         </Autocomplete.List>
       </div>
+      <span id={instructions} className="sr-only">
+        Use the up and down arrows to move, Enter to select and Escape to close.
+      </span>
       <div className="guide-shortcuts" aria-hidden="true">
         <span>
-          <ArrowUpIcon size={16} />
-          <ArrowDownIcon size={16} /> Move
+          <KbdGroup>
+            <Kbd>
+              <ArrowUpIcon size={16} />
+            </Kbd>
+            <Kbd>
+              <ArrowDownIcon size={16} />
+            </Kbd>
+          </KbdGroup>
+          Move
         </span>
         <span>
-          <CornerDownLeftIcon size={16} /> Select
+          <Kbd>
+            <CornerDownLeftIcon size={16} />
+          </Kbd>
+          Select
         </span>
-        <span>Esc Close</span>
+        <span>
+          <Kbd>Esc</Kbd> Close
+        </span>
       </div>
     </Autocomplete.Root>
   );

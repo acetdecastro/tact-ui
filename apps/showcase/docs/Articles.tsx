@@ -6,7 +6,7 @@ import { bridgeCSS, nativeCSS, profileCode, variableClasses } from "./tailwind";
 import { Customizer } from "./Customizer";
 import { IconDirectory, TokenDirectory } from "./Directory";
 import { FirstComponent } from "./First";
-import { Install } from "./Intro";
+import { Install } from "./Install";
 import { Icons, Motion, ScrollbarSample } from "./Playgrounds";
 import { Code } from "./Code";
 import { installCode, layoutCode } from "./snippets";
@@ -510,7 +510,9 @@ export function Article({ name }: { name: string }) {
   const [lead, body] = pages[name];
   return (
     <article className="guide-article">
-      <h1>{name}</h1>
+      <h1 id="main" tabIndex={-1}>
+        {name}
+      </h1>
       <p className="guide-lead">{lead}</p>
       {body}
     </article>
