@@ -114,6 +114,22 @@ test("tabs activate the next panel on focus and respect reduced motion", async (
   await expect(page.locator(".tact-tab-indicator")).toHaveCSS("transition-duration", /^0s(, 0s)*$/);
 });
 
+test("Clear date removes a prefilled date and leaves no selection on reopen", async ({ page }) => {
+  await openPreview(page, "date-field");
+  const field = page.getByLabel("Due date");
+  const trigger = page.locator(".guide-preview").getByRole("button", { name: "Choose date" });
+  const picker = page.getByRole("dialog", { name: "Choose date" });
+  await expect(field).toHaveValue("2027-05-20");
+  await trigger.press("Enter");
+  await picker.getByRole("button", { name: "Clear date" }).press("Enter");
+  await expect(field).toHaveValue("");
+  await expect(page.locator(".guide-preview output")).toHaveText("No deadline");
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await expect(picker).toBeVisible();
+  await expect(picker.locator('td[aria-selected="true"]')).toHaveCount(0);
+});
+
 for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
   test(`DateField keeps a calendar day through keyboard selection in ${timezoneId}`, async ({
     browser,

@@ -48,8 +48,10 @@ export function DateField({
   function choose(day: string) {
     const control = input();
     if (!control || control.disabled || control.readOnly) return;
-    // Use the native date setter so typed and picked dates follow the same form event path.
-    control.valueAsNumber = day ? Date.parse(day) : Number.NaN;
+    // In WebKit, valueAsNumber = NaN restores the value attribute. Set the ISO
+    // string (or "") through the native setter so React observes the input event.
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setValue?.call(control, day);
     control.dispatchEvent(new Event("input", { bubbles: true }));
     setOpen(false);
   }
