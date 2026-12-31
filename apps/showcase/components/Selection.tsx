@@ -1,5 +1,6 @@
 "use client";
-import { Button, Checkbox, Select, Label, Popover, Stack } from "@tact-ui/react";
+import { ResponsivePanel, type PanelControl } from "./ResponsivePanel";
+import { Button, Checkbox, Select, Label, Stack } from "@tact-ui/react";
 import { useCallback, useMemo, useEffect, useRef, useState } from "react";
 import "./selection.css";
 
@@ -78,7 +79,7 @@ export function useSelection(ids: (string | number)[], noun: string) {
       </Button>
     </>
   );
-  return { mode, selected, clear, checkbox, controls };
+  return { mode, selected, clear, checkbox, controls, trigger, start: () => setMode(true) };
 }
 
 export function useColumnWidths(table: string, defaults: Record<string, number>, hidden: string[]) {
@@ -254,18 +255,21 @@ export function useColumnWidths(table: string, defaults: Record<string, number>,
 }
 
 export function ColumnPicker({
+  panel,
   widths,
   columns,
   hidden,
   onChange,
 }: {
+  panel?: PanelControl;
   widths: React.ReactNode;
   columns: string[];
   hidden: string[];
   onChange: (next: string[]) => void;
 }) {
   return (
-    <Popover
+    <ResponsivePanel
+      {...panel}
       title="Visible columns"
       align="end"
       trigger={
@@ -291,6 +295,6 @@ export function ColumnPicker({
         </Button>
         {widths}
       </Stack>
-    </Popover>
+    </ResponsivePanel>
   );
 }

@@ -19,7 +19,7 @@
   }
 }
 .selection-tools .tact-label,
-.tact-popover .column-choice {
+:is(.tact-popover, .record-sheet) .column-choice {
   display: flex;
   align-items: center;
   gap: var(--tact-space-3);
@@ -54,5 +54,37 @@
 @media (max-width: 48rem) {
   .column-sizes {
     display: none;
+  }
+}
+
+/* A single row of tools on phones. Sheets share Dialog's focus management,
+   exit timing and close button even when reached via an overflow menu. */
+@media (max-width: 44rem) {
+  .record-tools:not([data-selecting]) > .tact-button:not(.record-menu) {
+    display: none;
+  }
+  .tact-dialog.record-sheet {
+    inset: auto 0 0;
+    translate: none;
+    width: min(100%, 32rem);
+    margin-inline: auto;
+    max-height: calc(100dvh - max(var(--tact-space-4), env(safe-area-inset-top)));
+    border-radius: var(--tact-radius-overlay) var(--tact-radius-overlay) 0 0;
+    padding: var(--tact-space-5);
+    padding-bottom: max(var(--tact-space-5), env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    transform-origin: center bottom;
+    transition-property: transform;
+  }
+  .tact-dialog.record-sheet:is([data-starting-style], [data-ending-style]) {
+    scale: none;
+  }
+  .tact-dialog.record-sheet[data-ending-style] {
+    transition-property: transform, opacity;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tact-dialog.record-sheet:is([data-starting-style], [data-ending-style]) {
+      transform: translateY(var(--tact-space-6));
+    }
   }
 }

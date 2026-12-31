@@ -1,6 +1,7 @@
 "use client";
+import { ResponsivePanel, type PanelControl } from "./ResponsivePanel";
 import { useDemo, sandboxStore } from "./demo";
-import { Button, TextInput, IconButton, TrashIcon, Popover, Stack } from "@tact-ui/react";
+import { Button, TextInput, IconButton, TrashIcon, Stack } from "@tact-ui/react";
 import { useState } from "react";
 import { createDemoStore, useDemoState } from "./demo-storage";
 
@@ -12,37 +13,34 @@ type View = {
   filters: Record<string, string>;
   customers: string[];
 };
-function views(key: string) {
-  return createDemoStore<View[]>("sessionStorage", key, [], (raw) =>
-    Array.isArray(raw)
-      ? raw.filter(
-          (v) =>
-            typeof v?.name === "string" &&
-            typeof v.search === "string" &&
-            typeof v.order === "string" &&
-            Array.isArray(v.hidden) &&
-            Array.isArray(v.customers) &&
-            [...v.hidden, ...v.customers].every((item) => typeof item === "string") &&
-            v.filters &&
-            typeof v.filters === "object" &&
-            Object.values(v.filters).every((item) => typeof item === "string"),
-        )
-      : [],
+function decodeViews(raw: unknown): View[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (v) =>
+      typeof v?.name === "string" &&
+      v.name.trim() &&
+      typeof v.search === "string" &&
+      typeof v.order === "string" &&
+      Array.isArray(v.hidden) &&
+      Array.isArray(v.customers) &&
+      [...v.hidden, ...v.customers].every((item) => typeof item === "string") &&
+      v.filters &&
+      typeof v.filters === "object" &&
+      !Array.isArray(v.filters) &&
+      Object.values(v.filters).every((item) => typeof item === "string"),
   );
 }
-export const relayViews = views("tact.relay.taskViews");
-const invoices = views("tact.ledger.invoiceViews");
-const taskSandbox = sandboxStore<View[]>("relay", "relay.views", [], (raw) =>
-  Array.isArray(raw) ? raw : [],
-);
-const invoiceSandbox = sandboxStore<View[]>("ledger", "ledger.views", [], (raw) =>
-  Array.isArray(raw) ? raw : [],
-);
+export const relayViews = createDemoStore("sessionStorage", "tact.relay.taskViews", [], decodeViews);
+const invoices = createDemoStore("sessionStorage", "tact.ledger.invoiceViews", [], decodeViews);
+const taskSandbox = sandboxStore("relay", "relay.views", [], decodeViews);
+const invoiceSandbox = sandboxStore("ledger", "ledger.views", [], decodeViews);
 export function SavedViews({
+  panel,
   scope,
   current,
   restore,
 }: {
+  panel?: PanelControl;
   scope: "tasks" | "invoices";
   current: Omit<View, "name">;
   restore: (view: View) => void;
@@ -56,14 +54,14 @@ export function SavedViews({
         ? relayViews
         : invoices,
   );
-  const [open, setOpen] = useState(false);
+  const [open, onOpenChange] = useState(false);
+  const control = panel ?? { open, onOpenChange };
   const [name, setName] = useState("");
   const title = name.trim();
   const exists = items.some((v) => v.name.toLowerCase() === title.toLowerCase());
   return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
+    <ResponsivePanel
+      {...control}
       title="Saved views"
       align="end"
       description={
@@ -86,7 +84,7 @@ export function SavedViews({
               variant="ghost"
               onClick={() => {
                 restore(v);
-                setOpen(false);
+                control.onOpenChange(false);
               }}
             >
               {v.name}
@@ -122,6 +120,6 @@ export function SavedViews({
           </Stack>
         </form>
       </Stack>
-    </Popover>
+    </ResponsivePanel>
   );
 }
