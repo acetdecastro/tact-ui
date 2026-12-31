@@ -1,0 +1,21 @@
+// Keep task vocabulary consistent between the showcase and the offline agent catalog.
+export const aliases: Record<string, string> = {
+  "Relay · Project management": "SaaS dashboard workspace tasks sign in register sidebar",
+  "Tailwind CSS": "tailwindcss v4 utilities className overrides layers theme bridge design tokens",
+  Theming: "theme appearance branding accent color customizer",
+  "Product themes": "TactProvider Folio Ledger Relay Rezly SwiftUI productThemes preset brand",
+  Iconography: "icons kubai",
+  Kbd: "keyboard shortcut key combination",
+  Avatar: "profile photo initials",
+  Progress: "progressbar segmented continuous steps completion",
+  Collapsible: "disclosure expand collapse",
+  Accordion: "faq disclosure grouped panels",
+  Popover: "anchored popup nonmodal",
+  TextInput: "text field input search clear",
+  SegmentedControl: "radio group",
+  "Layout patterns": "layout",
+  Drawer: "sheet side panel",
+  Dialog: "modal dialogue",
+  Motion: "animation transitions",
+  Installation: "install npm packages setup",
+};

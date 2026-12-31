@@ -6,6 +6,7 @@ import { productThemes } from "@tact-ui/tokens";
 import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import metadata from "../package.json" with { type: "json" };
 import type { SearchData } from "./search-index.ts";
+import { aliases } from "./search-aliases.ts";
 import { guides } from "./registry.ts";
 import { patterns } from "./patterns.ts";
 import { groups, links, slug, isPattern, patternFiles } from "./routes.ts";
@@ -61,27 +62,6 @@ export const catalog = {
   ],
   guidelines: readFileSync(join(root, "DESIGN.md"), "utf8"),
   pages: links,
-};
-
-const aliases: Record<string, string> = {
-  "Relay · Project management": "SaaS dashboard workspace tasks sign in register sidebar",
-  "Tailwind CSS": "tailwindcss v4 utilities className overrides layers theme bridge design tokens",
-  Theming: "theme appearance branding accent color customizer",
-  "Product themes": "TactProvider Folio Ledger Relay Rezly SwiftUI productThemes preset brand",
-  Iconography: "icons kubai",
-  Kbd: "keyboard shortcut key combination",
-  Avatar: "profile photo initials",
-  Progress: "progressbar segmented continuous steps completion",
-  Collapsible: "disclosure expand collapse",
-  Accordion: "faq disclosure grouped panels",
-  Popover: "anchored popup nonmodal",
-  TextInput: "text field input search clear",
-  SegmentedControl: "radio group",
-  "Layout patterns": "layout",
-  Drawer: "sheet side panel",
-  Dialog: "modal dialogue",
-  Motion: "animation transitions",
-  Installation: "install npm packages setup",
 };
 
 export const searchData: SearchData = {
