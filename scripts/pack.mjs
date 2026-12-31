@@ -160,5 +160,10 @@ if (import.meta.main) {
   const destination = join(repo, "artifacts");
   if (!process.argv.includes("--swift-only")) console.log("Created", pack(destination));
   console.log("Created", packSwift(destination));
-  if (!process.argv.includes("--swift-only")) console.log("Created", packStarters(destination));
+  if (!process.argv.includes("--swift-only")) {
+    console.log("Created", packStarters(destination));
+    // The Swift-only job runs before npm dependencies are available.
+    const { packCli } = await import("./cli/pack.mjs");
+    console.log("Created", packCli(destination));
+  }
 }
