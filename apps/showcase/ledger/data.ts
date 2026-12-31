@@ -22,13 +22,18 @@ export function parseAmount(value: string) {
   return amount > 0 ? amount : null;
 }
 
-export function displayDate(date: string, format: "day" | "full" | "month" | "short" = "full") {
-  return new Date(date).toLocaleDateString("en-US", {
-    timeZone: "UTC",
-    day: format === "day" || format === "full" ? "numeric" : undefined,
-    month: format === "month" ? "long" : "short",
-    year: format === "day" || format === "short" ? undefined : "numeric",
-  });
+const dateFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
+const dateFormats = {
+  day: dateFormat({ month: "short", day: "numeric" }),
+  full: dateFormat({ month: "short", day: "numeric", year: "numeric" }),
+  month: dateFormat({ month: "long", year: "numeric" }),
+  short: dateFormat({ month: "short" }),
+};
+
+export function displayDate(date: string, format: keyof typeof dateFormats = "full") {
+  const value = new Date(date);
+  return Number.isNaN(value.getTime()) ? value.toString() : dateFormats[format].format(value);
 }
 
 function lastSixMonths(month: string) {
@@ -88,37 +93,54 @@ export function total(rows: Invoice[]) {
   return rows.reduce((sum, invoice) => sum + invoice.amount, 0);
 }
 
+export function customerTotals(rows: Invoice[]) {
+  const amounts = new Map<string, number>();
+  for (const { customer, amount } of rows) {
+    amounts.set(customer, (amounts.get(customer) ?? 0) + amount);
+  }
+  return Array.from(amounts).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+export type MonthlySummary = ReturnType<typeof summary>;
+
 export function summary(rows: Invoice[], month: string) {
-  const issued = rows.filter((i) => i.issued.startsWith(month));
-  const payments = rows
-    .filter((i) => i.paid?.startsWith(month))
-    .sort(
-      (a, b) =>
-        (b.paid ?? "").localeCompare(a.paid ?? "") || (b.paymentOrder ?? 0) - (a.paymentOrder ?? 0),
-    );
-  const unpaid = issued.filter((i) => !i.paid);
-  const overdue = unpaid.filter((i) => statusOf(i) === "Overdue");
-  return {
-    payments,
-    issued,
-    paid: total(payments),
-    outstanding: total(unpaid),
-    overdue: total(overdue),
-    counts: {
-      Paid: issued.length - unpaid.length,
-      Pending: unpaid.length - overdue.length,
-      Overdue: overdue.length,
-    },
-  };
+  const issued: Invoice[] = [];
+  const payments: Invoice[] = [];
+  const counts = { Paid: 0, Pending: 0, Overdue: 0 };
+  let paid = 0;
+  let outstanding = 0;
+  let overdue = 0;
+  for (const row of rows) {
+    // Receipts follow the payment date, while balances and status follow the issue date.
+    if (row.paid?.startsWith(month)) {
+      payments.push(row);
+      paid += row.amount;
+    }
+    if (!row.issued.startsWith(month)) continue;
+    issued.push(row);
+    const status = statusOf(row);
+    counts[status]++;
+    if (status !== "Paid") outstanding += row.amount;
+    if (status === "Overdue") overdue += row.amount;
+  }
+  payments.sort(
+    (a, b) =>
+      (b.paid ?? "").localeCompare(a.paid ?? "") || (b.paymentOrder ?? 0) - (a.paymentOrder ?? 0),
+  );
+  return { payments, issued, paid, outstanding, overdue, counts };
 }
 
 export function series(rows: Invoice[], month: string) {
-  return lastSixMonths(month)
+  const points = lastSixMonths(month)
     .reverse()
-    .map((value) => ({
-      month: value,
-      amount: summary(rows, value).paid,
-    }));
+    .map((month) => ({ month, amount: 0 }));
+  const byMonth = new Map(points.map((point) => [point.month, point]));
+  for (const { paid, amount } of rows) {
+    if (!paid) continue;
+    const point = byMonth.get(paid.slice(0, 7));
+    if (point) point.amount += amount;
+  }
+  return points;
 }
 
 export type SortField = "amount" | "issued" | "due";
@@ -142,16 +164,17 @@ export const defaults: Filters = {
 
 export function filterRows(rows: Invoice[], filters: Filters) {
   const query = filters.search.toLowerCase().trim();
+  const customers = filters.customers?.length ? new Set(filters.customers) : undefined;
   return rows
     .filter(
       (i) =>
         (!filters.status || statusOf(i) === filters.status) &&
-        (!filters.customers?.length || filters.customers.includes(i.customer)) &&
+        (!customers || customers.has(i.customer)) &&
         (!filters.start || (filters.status === "Paid" ? (i.paid ?? "") : i.issued) >= filters.start) &&
         (!filters.end || (filters.status === "Paid" ? (i.paid ?? "") : i.issued) <= filters.end) &&
         // Dashboard payment drilldowns follow the date the payment arrived.
         (filters.status === "Paid" ? i.paid : i.issued)?.startsWith(filters.month) &&
-        `${i.id} ${i.customer}`.toLowerCase().includes(query),
+        (!query || `${i.id} ${i.customer}`.toLowerCase().includes(query)),
     )
     .sort((a, b) => {
       const field = filters.field;

@@ -1,5 +1,5 @@
 import { useSearchShortcut } from "../components/useSearchShortcut";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActionBar,
   ArrowDownIcon,
@@ -99,7 +99,7 @@ export function InvoiceList({
     paidIn ? { ...defaults, status: "Paid", month: paidIn } : defaults,
   );
   const [requestedPage, setPage] = useState(1);
-  const filtered = filterRows(rows, filters);
+  const filtered = useMemo(() => filterRows(rows, filters), [rows, filters]);
   // Keep the requested page so Undo can return to a restored last row.
   const page = Math.min(requestedPage, Math.max(1, Math.ceil(filtered.length / perPage)));
   const visible = filtered.slice((page - 1) * perPage, page * perPage);

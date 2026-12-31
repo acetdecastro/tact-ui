@@ -7,11 +7,12 @@ import {
   LayeredInvoiceIcon,
 } from "@tact-ui/react";
 import { ExampleLink as Link } from "../components/ExampleLoading";
+import { useMemo } from "react";
 import { Customer } from "./components";
-import { type Invoice, displayDate, pesos, series, statuses, summary } from "./data";
+import { type Invoice, type MonthlySummary, displayDate, pesos, series, statuses } from "./data";
 
 function Payments({ rows, month }: { rows: Invoice[]; month: string }) {
-  const points = series(rows, month);
+  const points = useMemo(() => series(rows, month), [rows, month]);
   const peak = Math.max(...points.map((p) => p.amount));
   // Keep six evenly spaced, exact labels even after high-value payments.
   const [unit, suffix] =
@@ -66,7 +67,7 @@ function Payments({ rows, month }: { rows: Invoice[]; month: string }) {
   );
 }
 
-function Breakdown({ data }: { data: ReturnType<typeof summary> }) {
+function Breakdown({ data }: { data: MonthlySummary }) {
   const count = data.issued.length;
   const paid = (100 * data.counts.Paid) / count;
   const unpaid = 100 - (100 * data.counts.Overdue) / count;
@@ -107,14 +108,15 @@ function Breakdown({ data }: { data: ReturnType<typeof summary> }) {
 
 export function Dashboard({
   rows,
+  data,
   month,
   show,
 }: {
   rows: Invoice[];
+  data: MonthlySummary;
   month: string;
   show: (row: Invoice) => void;
 }) {
-  const data = summary(rows, month);
   return (
     <>
       <div className="ledger-charts">

@@ -1,4 +1,4 @@
-import { useDemo, sandboxStore } from "../components/demo";
+import { sandboxStore } from "../components/demo";
 import { createDemoStore, useDemoState } from "../components/demo-storage";
 import { type Invoice, invoices, today } from "./data";
 
@@ -59,8 +59,8 @@ export function ledgerRows({ created, settled }: Records, empty = false): Invoic
   );
 }
 
-export function useRecords() {
-  return useDemoState(useDemo("ledger").sandbox ? sandbox : recordsStore);
+export function useRecords(sandboxed: boolean) {
+  return useDemoState(sandboxed ? sandbox : recordsStore);
 }
 
 export function updateRecords(sandboxed: boolean, change: (records: Records) => Records) {

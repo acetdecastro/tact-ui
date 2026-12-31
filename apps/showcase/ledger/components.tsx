@@ -11,15 +11,15 @@ import {
   Status,
   TextInput,
 } from "@tact-ui/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   type Invoice,
+  type MonthlySummary,
   currentMonth,
   displayDate,
   parseAmount,
   pesos,
   statusOf,
-  summary,
   today,
 } from "./data";
 
@@ -90,8 +90,8 @@ export function InvoiceStatus({ invoice }: { invoice: Invoice }) {
   );
 }
 
-export function Metrics({ rows, month }: { rows: Invoice[]; month: string }) {
-  const { paid, outstanding, overdue } = summary(rows, month);
+export function Metrics({ data, month }: { data: MonthlySummary; month: string }) {
+  const { paid, outstanding, overdue } = data;
   const label = displayDate(month, "month");
   return (
     <section className="ledger-metrics" aria-label={`${label} totals`}>
@@ -109,7 +109,7 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
   const [open, setOpen] = useState(false);
   const attempt = useSave("ledger", () => setOpen(false));
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const suggestions = Array.from(new Set(rows.map((i) => i.customer)));
+  const suggestions = useMemo(() => Array.from(new Set(rows.map((i) => i.customer))), [rows]);
   return (
     <Dialog
       title="New invoice"
@@ -151,7 +151,7 @@ export function NewInvoice({ rows, save }: { rows: Invoice[]; save: (row: Invoic
             setErrors(next);
             return;
           }
-          const id = Math.max(1048, ...rows.map((i) => Number(i.id.slice(4)))) + 1;
+          const id = rows.reduce((max, row) => Math.max(max, Number(row.id.slice(4))), 1048) + 1;
           attempt.submit(() => {
             save({ id: `INV-${id}`, customer, amount, issued: today, due });
             setOpen(false);

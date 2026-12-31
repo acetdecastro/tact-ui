@@ -2,7 +2,9 @@ import { expect, test } from "vitest";
 import { ledgerRows, readRecords } from "../apps/showcase/ledger/records";
 import {
   currentMonth,
+  customerTotals,
   defaults,
+  displayDate,
   filterRows,
   invoiceCsv,
   invoices,
@@ -34,6 +36,51 @@ test("payment history rolls across December with explicit zeros before the fixtu
   ]);
   expect(series(invoices, "2026-08").map((p) => p.amount)).toEqual([0, 0, 0, 0, 0, 5600000]);
   expect(summary(invoices, "2026-12").outstanding).toBe(0);
+});
+
+test("reports read each input row once, even with a different customer on every invoice", () => {
+  const rows = Array.from({ length: 500 }, (_, i) => ({
+    ...invoices[0],
+    id: `INV-${2000 + i}`,
+    customer: `Customer ${i}`,
+  }));
+  let reads = 0;
+  const observed = new Proxy(rows, {
+    get(target, key, receiver) {
+      if (typeof key === "string" && /^\d+$/.test(key)) reads++;
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  expect(customerTotals(observed)).toHaveLength(rows.length);
+  expect(reads).toBe(rows.length);
+  reads = 0;
+  expect(series(observed, currentMonth).at(-1)?.amount).toBe(total(rows));
+  expect(reads).toBe(rows.length);
+  reads = 0;
+  expect(summary(observed, currentMonth).payments).toEqual(rows);
+  expect(reads).toBe(rows.length);
+});
+
+test("customers include unpaid invoices across months and retain case-sensitive name order", () => {
+  const rows = [
+    { ...invoices[1], customer: "studio", amount: 102 },
+    { ...invoices[0], customer: "Studio", amount: 101 },
+    { ...invoices[23], customer: "studio", amount: 203 },
+  ];
+  expect(customerTotals(rows)).toEqual([
+    ["Studio", 101],
+    ["studio", 305],
+  ]);
+  expect(customerTotals([])).toEqual([]);
+  expect(filterRows(rows, { ...defaults, customers: ["studio", "Absent"] })).toEqual([rows[0], rows[2]]);
+});
+
+test("Ledger date formats preserve UTC calendar dates and tolerate malformed saved dates", () => {
+  expect(displayDate(today)).toBe("Jan 30, 2027");
+  expect(displayDate(today, "day")).toBe("Jan 30");
+  expect(displayDate(currentMonth, "month")).toBe("January 2027");
+  expect(displayDate(currentMonth, "short")).toBe("Jan");
+  expect(displayDate("invalid")).toBe("Invalid Date");
 });
 
 test("an invoice due today is pending until the next calendar day", () => {
@@ -69,6 +116,10 @@ test("invoice filters compose, preserve the input order and export the filtered 
 test("paid drilldowns match receipts across months while status counts track invoices issued", () => {
   const rows = [{ ...invoices[1], issued: "2026-12-31", paid: today, amount: 101 }];
   const january = summary(rows, currentMonth);
+  expect(series(rows, currentMonth).slice(-2)).toEqual([
+    { month: "2026-12", amount: 0 },
+    { month: "2027-01", amount: 101 },
+  ]);
   expect(january.issued).toHaveLength(0);
   expect(january.paid).toBe(101);
   expect(january.counts.Paid).toBe(0);

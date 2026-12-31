@@ -21,28 +21,59 @@ import {
   UsersIcon,
 } from "@tact-ui/react";
 import { DataPreview, ExampleLink as Link } from "../components/ExampleLoading";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FailureSimulator } from "../components/FailureSimulator";
 import { Appearance } from "../components/Appearance";
 import { Customer, InvoiceDetails, Metrics, NewInvoice } from "./components";
 import { Dashboard } from "./Dashboard";
 import {
   currentMonth,
+  customerTotals,
   displayDate,
   type Invoice,
   monthOptions,
   months,
   pesos,
   series,
+  summary,
   today,
-  total,
 } from "./data";
 import { InvoiceList } from "./InvoiceList";
 import { ledgerRows, useRecords, updateRecords } from "./records";
 
 type View = "Overview" | "Invoices";
+
+function CustomerReport({ rows }: { rows: Invoice[] }) {
+  return (
+    <dl className="ledger-detail">
+      {customerTotals(rows).map(([name, amount]) => (
+        <div key={name}>
+          <dt>
+            <Customer name={name} />
+          </dt>
+          <dd>{pesos(amount)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function PaymentReport({ rows }: { rows: Invoice[] }) {
+  return (
+    <dl className="ledger-detail">
+      {series(rows, currentMonth)
+        .reverse()
+        .map((point) => (
+          <div key={point.month}>
+            <dt>{displayDate(point.month, "month")}</dt>
+            <dd>{pesos(point.amount)}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
 function Header({ rows, view }: { rows: Invoice[]; view: View }) {
-  const customers = Array.from(new Set(rows.map((i) => i.customer))).sort();
   return (
     <header className="ledger-head">
       <div>
@@ -80,16 +111,7 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
               </Button>
             }
           >
-            <dl className="ledger-detail">
-              {customers.map((name) => (
-                <div key={name}>
-                  <dt>
-                    <Customer name={name} />
-                  </dt>
-                  <dd>{pesos(total(rows.filter((i) => i.customer === name)))}</dd>
-                </div>
-              ))}
-            </dl>
+            <CustomerReport rows={rows} />
           </Dialog>
           <Popover
             title="Reports"
@@ -101,16 +123,7 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
               </Button>
             }
           >
-            <dl className="ledger-detail">
-              {series(rows, currentMonth)
-                .reverse()
-                .map((point) => (
-                  <div key={point.month}>
-                    <dt>{displayDate(point.month, "month")}</dt>
-                    <dd>{pesos(point.amount)}</dd>
-                  </div>
-                ))}
-            </dl>
+            <PaymentReport rows={rows} />
           </Popover>
         </nav>
         <div className="ledger-settings">
@@ -139,19 +152,27 @@ function Header({ rows, view }: { rows: Invoice[]; view: View }) {
 
 export function Ledger(props: { view: View; paidIn?: string }) {
   const { sandbox } = useDemo("ledger");
-  return <LedgerContent key={String(sandbox)} {...props} />;
+  return <LedgerContent key={String(sandbox)} sandboxed={sandbox} {...props} />;
 }
-function LedgerContent({ view, paidIn }: { view: View; paidIn?: string }) {
-  const [records, saveRecords, temporary] = useRecords();
-  const rows = ledgerRows(records, useDemo("ledger").sandbox);
+function LedgerContent({
+  view,
+  paidIn,
+  sandboxed,
+}: {
+  view: View;
+  paidIn?: string;
+  sandboxed: boolean;
+}) {
+  const [records, saveRecords, temporary] = useRecords(sandboxed);
+  const rows = useMemo(() => ledgerRows(records, sandboxed), [records, sandboxed]);
   const payments = usePayments();
-  const sandboxed = useDemo("ledger").sandbox;
   const paidMonth = paidIn && months.includes(paidIn) ? paidIn : undefined;
   const [month, setMonth] = useState(paidMonth ?? currentMonth);
+  const monthly = useMemo(() => summary(rows, month), [rows, month]);
   const [createdNotice, setCreatedNotice] = useState<Invoice | null>(null);
   const undo = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const paid = rows.find((row) => row.id === records.undoId);
+  const paid = records.undoId ? rows.find((row) => row.id === records.undoId) : undefined;
   const paidId = paid?.id;
   const previousPaid = useRef(paidId);
   useEffect(() => {
@@ -244,9 +265,9 @@ function LedgerContent({ view, paidIn }: { view: View; paidIn?: string }) {
           />
         )}
         <DataPreview view={overview ? "dashboard" : "invoices"} skip={!!createdNotice} />
-        <Metrics rows={rows} month={month} />
+        <Metrics data={monthly} month={month} />
         {overview ? (
-          <Dashboard rows={rows} month={month} show={showDetail} />
+          <Dashboard rows={rows} data={monthly} month={month} show={showDetail} />
         ) : (
           <InvoiceList
             key={rows.length}

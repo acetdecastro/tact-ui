@@ -1,5 +1,5 @@
 import { Button, DateRangePicker, Dialog, InputGroup, MultiSelect } from "@tact-ui/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { today, type Filters, type Invoice } from "./data";
 
 export function MoreFilters({
@@ -14,9 +14,13 @@ export function MoreFilters({
   const [open, setOpen] = useState(false);
   const [range, setRange] = useState({ start: "", end: "" });
   const [customers, setCustomers] = useState<string[]>([]);
-  const options = Array.from(new Set(rows.map((row) => row.customer)))
-    .sort()
-    .map((label) => ({ label, value: label }));
+  const options = useMemo(
+    () =>
+      Array.from(new Set(rows.map((row) => row.customer)))
+        .sort()
+        .map((label) => ({ label, value: label })),
+    [rows],
+  );
   const count = (filters.customers?.length ?? 0) + Number(Boolean(filters.start || filters.end));
   return (
     <Dialog
