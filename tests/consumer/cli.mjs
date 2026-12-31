@@ -120,6 +120,8 @@ try {
   );
   assert.equal(offline("show", "modal").name, "Dialog");
   assert.equal(offline("show", "TactButton").name, "ActionsSample");
+  assert.equal(offline("show", "ProductSample").example,
+    read(join(repo, "apps/ios/Catalog/Samples/ProductSample.swift")));
   assert(offline("search", "booking date").suggestions.includes("date"));
   assert.equal(offline("search", "login").results[0].kind, "pattern");
   assert.equal(cli(...init).changes[1].action, "keep");

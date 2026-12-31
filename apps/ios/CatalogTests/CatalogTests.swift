@@ -35,6 +35,58 @@ final class CatalogTests: XCTestCase {
     }
 
     @MainActor
+    func testProductPreviewsKeepSeparateState() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 8))
+        search.tap()
+        search.typeText("Folio")
+        app.buttons["catalog.product"].tap()
+        let bookmark = app.sliders["product.bookmark"]
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 4))
+        capture("Folio")
+        let initial = bookmark.value as? String
+        let start = bookmark.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        let end = bookmark.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        start.press(forDuration: 0.1, thenDragTo: end)
+        let adjusted = bookmark.value as? String
+        XCTAssertNotEqual(adjusted, initial)
+
+        app.buttons["Ledger"].tap()
+        app.buttons["Filters"].tap()
+        let unpaid = app.switches["Unpaid only"].firstMatch
+        // A Form exposes the entire row as a switch. Tap the control on its trailing side.
+        unpaid.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertEqual(unpaid.value as? String, "1")
+        app.buttons["Apply"].tap()
+        XCTAssertTrue(app.buttons["Filters (1)"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["Forma Studio"].exists)
+        XCTAssertTrue(app.staticTexts["Isla Coffee"].exists)
+        capture("Ledger")
+
+        app.buttons["Relay"].tap()
+        XCTAssertTrue(app.buttons["Complete task"].waitForExistence(timeout: 3))
+        capture("Relay")
+        app.buttons["Complete task"].tap()
+        XCTAssertTrue(app.buttons["Reopen task"].waitForExistence(timeout: 3))
+        app.buttons["Folio"].tap()
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 3))
+        XCTAssertEqual(bookmark.value as? String, adjusted)
+        app.buttons["Reset preview"].tap()
+        XCTAssertEqual(bookmark.value as? String, initial)
+    }
+
+    @MainActor
+    private func capture(_ product: String) {
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        image.name = product
+        image.lifetime = .keepAlways
+        add(image)
+    }
+
+    @MainActor
     func testSearchRecovery() {
         continueAfterFailure = false
         let app = XCUIApplication()

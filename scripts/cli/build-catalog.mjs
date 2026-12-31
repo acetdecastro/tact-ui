@@ -17,6 +17,7 @@ function swiftExamples() {
     Information: "TactAvatar TactCard TactMetric TactListRow TactStatus",
     Data: "TactSparkline TactTrend charts filters",
     Overlays: "sheet contextMenu confirmationDialog",
+    Product: "Folio Ledger Relay bookmark invoice task",
     Onboarding: "authentication sign in",
     Workspace: "permissions roles team",
     Billing: "subscription pricing",

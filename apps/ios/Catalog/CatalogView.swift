@@ -75,7 +75,7 @@ struct CatalogView: View {
 
 private enum Sample: String, CaseIterable {
     case actions, forms, feedback, information, data, overlays
-    case onboarding, workspace, billing, attachments
+    case product, onboarding, workspace, billing, attachments
 
     enum Category { case components, patterns }
 
@@ -98,6 +98,8 @@ private enum Sample: String, CaseIterable {
             (.components, "Data", "Charts, search and filters", "TactSparkline TactTrend Swift Charts")
         case .overlays:
             (.components, "Overlays", "Sheets, menus and confirmation", "contextMenu confirmationDialog")
+        case .product:
+            (.patterns, "Product previews", "Folio, Ledger and Relay", "themes bookmark invoice task")
         case .onboarding:
             (.patterns, "Sign in and onboarding", "Preview the first session", "authentication SecureField")
         case .workspace:
@@ -117,6 +119,7 @@ private enum Sample: String, CaseIterable {
         case .information: InformationSample()
         case .data: DataSample()
         case .overlays: OverlaysSample()
+        case .product: ProductSample()
         case .onboarding: OnboardingSample()
         case .workspace: WorkspaceSample()
         case .billing: BillingSample()
