@@ -17,5 +17,5 @@ export const aliases: Record<string, string> = {
   Drawer: "sheet side panel",
   Dialog: "modal dialogue",
   Motion: "animation transitions",
-  Installation: "install npm packages setup",
+  Installation: "install npm npx GitHub CLI packages setup agent skill SwiftUI iOS",
 };

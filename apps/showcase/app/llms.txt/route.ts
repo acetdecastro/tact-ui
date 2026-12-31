@@ -1,4 +1,5 @@
 import { catalog } from "../../docs/catalog";
+import { installCommands } from "../../docs/snippets";
 
 export const dynamic = "force-static";
 
@@ -6,10 +7,13 @@ export function GET() {
   const lines = [
     `# tact-ui ${catalog.version}`,
     "",
-    "> A React 19 design system for independent products. Import components from @tact-ui/react and load @tact-ui/react/styles.css once.",
+    "> A design system for React 19 and SwiftUI. On the web, import components from @tact-ui/react and load @tact-ui/react/styles.css once.",
     "",
     "- [Complete reference](/tact-ui.json) includes props, copyable source, icons, token values and design guidance.",
-    "- [Installation](/docs/installation)",
+    "- [Installation](/docs/installation) uses Node 24, npm 11 and Git from your project root.",
+    `- React and agent skill — \`${installCommands.react}\``,
+    `- SwiftUI and agent skill — \`${installCommands.swift}\``,
+    `- Agent skill only — \`${installCommands.skill}\``,
     "- [Theming](/docs/theming) covers scoped appearance, density and brand overrides.",
     "- [Accessibility](/docs/accessibility)",
     "",

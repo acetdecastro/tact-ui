@@ -1,5 +1,13 @@
 // Source strings shared by the live guides and standalone TypeScript checks.
 import type { ProductThemeName } from "@tact-ui/tokens";
+import metadata from "../package.json" with { type: "json" };
+
+const cli = `npx --yes github:acetdecastro/tact-ui#cli-v${metadata.version}`;
+export const installCommands = {
+  react: `${cli} init --skill`,
+  swift: `${cli} init --platform swift --skill`,
+  skill: `${cli} skill install`,
+};
 
 export const productCode = (id: ProductThemeName, appearance: string) =>
   `import "@tact-ui/react/styles.css";

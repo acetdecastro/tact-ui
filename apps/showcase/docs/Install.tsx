@@ -2,70 +2,74 @@ import { Fragment } from "react";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@tact-ui/react";
 import { version } from "../package.json";
 import { Code } from "./Code";
+import { installCommands } from "./snippets";
 
 const installation = [
   {
-    name: "Build the local packages",
+    name: "React and agent skill",
     content: (
       <>
-        <p>Run these commands in the tact-ui workspace.</p>
-        <Code language="bash" label="Copy build commands">
-          {"npm ci\nnpm run pack:local"}
+        <p>
+          Run in your React 19 app alongside <code>package.json</code>.
+        </p>
+        <Code language="bash" label="Copy React install command">
+          {installCommands.react}
         </Code>
-      </>
-    ),
-  },
-  {
-    name: "Install in your React app",
-    content: (
-      <>
-        <p>
-          From your React app, point npx at the CLI archive in <code>artifacts/</code>. Keep the{" "}
-          <code>file:</code> prefix. Add <code>--skill</code> to install the project skill and offline
-          examples for your coding agent.
-        </p>
-        <Code language="bash" label="Copy npx command">
-          {`npx --yes "file:/path/to/tact-ui-cli-${version}.tgz" init`}
-        </Code>
-        <p>
-          If you have the web ZIP instead, extract <code>tact-ui-{version}.zip</code> and use the
-          installer inside it.
-        </p>
-        <Code
-          language="bash"
-          label="Copy installer command"
-        >{`node "/path/to/tact-ui-${version}/install.mjs"`}</Code>
-        <p>
-          Keep <code>vendor/tact-ui/{version}/</code> with the app and its npm lockfile.
-        </p>
-      </>
-    ),
-  },
-  {
-    name: "Import the styles",
-    content: (
-      <>
-        <p>
-          Import the styles once in your entry file or Next.js root layout. Include{" "}
-          <code>fonts.css</code> for the same locally served Sunghyun Sans used here. Tailwind is
-          optional.
-        </p>
+        <p>Import the styles once in your entry file or Next.js root layout. The font is optional.</p>
         <Code label="Copy style imports">{`import "@tact-ui/react/fonts.css";
 import "@tact-ui/react/styles.css";`}</Code>
+        <p>
+          Commit <code>vendor/tact-ui/{version}/</code> with your manifest and lockfile.
+        </p>
+      </>
+    ),
+  },
+  {
+    name: "SwiftUI and agent skill",
+    content: (
+      <>
+        <p>Run in your iOS project directory. Use Swift 6 and target iOS 16 or later.</p>
+        <Code language="bash" label="Copy SwiftUI install command">
+          {installCommands.swift}
+        </Code>
+        <p>
+          In Xcode, add <code>Vendor/TactUI-{version}</code> as a local package. Link <code>TactUI</code>{" "}
+          for controls and <code>TactTokens</code> for direct token access.
+        </p>
+      </>
+    ),
+  },
+  {
+    name: "Agent skill only",
+    content: (
+      <>
+        <p>Already using tact-ui? Add the skill to either project without changing its dependencies.</p>
+        <Code language="bash" label="Copy skill install command">
+          {installCommands.skill}
+        </Code>
+        <p>
+          The skill and offline examples live in <code>.agents/skills/tact-ui/</code>. Start a new
+          session and ask <code>$tact-ui</code> to build a form.
+        </p>
       </>
     ),
   },
 ];
 
-export function Install({ steps = false }: { steps?: boolean }) {
-  if (!steps) return installation.map(({ name, content }) => <Fragment key={name}>{content}</Fragment>);
+export function Install({ compact = false }: { compact?: boolean }) {
+  if (!compact) {
+    return installation.map(({ name, content }) => (
+      <Fragment key={name}>
+        <h2>{name}</h2>
+        {content}
+      </Fragment>
+    ));
+  }
   return (
     <Accordion multiple hiddenUntilFound defaultValue={[installation[0].name]}>
-      {installation.map(({ name, content }, index) => (
+      {installation.map(({ name, content }) => (
         <AccordionItem key={name} value={name}>
-          <AccordionTrigger>
-            {index + 1}. {name}
-          </AccordionTrigger>
+          <AccordionTrigger>{name}</AccordionTrigger>
           <AccordionPanel>{content}</AccordionPanel>
         </AccordionItem>
       ))}

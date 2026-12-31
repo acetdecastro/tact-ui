@@ -25,7 +25,7 @@ In [Projects](http://localhost:3000/examples/relay?view=projects), switch betwee
 
 See Relay’s nested Reports navigation in [light](screenshots/relay-reports-1440-light.png) and [dark](screenshots/relay-reports-1440-dark.png). Open [Project health](http://localhost:3000/examples/relay?view=reports&report=health), fold the group, then collapse the sidebar. Use the chart icon to switch to Team workload and expand the sidebar to check the current link.
 
-The Folio and Ledger links in the first column open the original PNGs. The documentation introduction has separate [desktop](screenshots/introduction-1440-light.png) and [phone](screenshots/introduction-320-dark.png) previews.
+The Folio and Ledger links in the first column open the original PNGs. The documentation introduction has separate [desktop](screenshots/introduction-1440-light.png) and [phone](screenshots/introduction-320-dark.png) previews. The installation panel now groups GitHub commands by React, SwiftUI and skill-only installs. The expanded React panel includes the stylesheet imports, which makes both introduction captures taller.
 
 The [light](screenshots/scrollbar-light.png) and [dark](screenshots/scrollbar-dark.png) component gallery captures show the sidebar beside an open Select. With Chromium’s scrollbars enabled, the tests check that page and nested thumbs stay visible at rest and after scrolling. They compare the painted thumb at rest, on hover and during a drag, then verify keyboard scrolling, focus return and independent wheel scrolling. Separate checks cover reduced motion, forced colors and touch.
 

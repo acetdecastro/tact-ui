@@ -83,15 +83,17 @@ function Colors() {
 
 const pages: Record<string, [string, React.ReactNode]> = {
   "Getting started": [
-    "Build a first screen with the local packages, then use the examples to explore larger patterns.",
+    "Install tact-ui in your app or run the showcase to explore components and patterns.",
     <>
+      <p>
+        For an existing React or SwiftUI project, follow the{" "}
+        <Link href="/docs/installation">GitHub installation guide</Link>. The installer can also add the
+        agent skill and offline examples.
+      </p>
       <h2>Run this workspace</h2>
       <p>Use Node 24 and npm 11. Run these commands in the project root.</p>
       <Code language="bash">{"npm ci\nnpm run dev"}</Code>
-      <p>
-        Open the local site at port 3000. For a separate app, follow{" "}
-        <Link href="/docs/installation">Installation</Link> first.
-      </p>
+      <p>Open the local site at port 3000.</p>
       <h2 id="stateful-action" tabIndex={-1} className="scroll-mt-24">
         Try a stateful action
       </h2>
@@ -111,8 +113,13 @@ const pages: Record<string, [string, React.ReactNode]> = {
     </>,
   ],
   Installation: [
-    "Install the release bundle in a React 19 project with Node 24 and npm 11. The packages are unpublished.",
+    "Run one command from your project root with Node 24, npm 11 and Git. The installer comes directly from GitHub.",
     <>
+      <p>
+        Choose your platform below. Omit <code>--skill</code> for the library alone or add{" "}
+        <code>--dry-run</code> to preview changes. Keep the GitHub path and tag. The npm name{" "}
+        <code>tact-ui</code> belongs to another project.
+      </p>
       <Install />
       <h2>Reference files</h2>
       <p>
@@ -120,7 +127,7 @@ const pages: Record<string, [string, React.ReactNode]> = {
         <a href="/tact-ui.json">JSON reference</a> includes props, runnable examples, tokens, icons and
         design rules.
       </p>
-      <h2>First screen</h2>
+      <h2>First React screen</h2>
       <Code>{installCode}</Code>
       <h2>Next.js App Router</h2>
       <p>
@@ -133,11 +140,9 @@ const pages: Record<string, [string, React.ReactNode]> = {
         <code>html &#123; font-family: var(--tact-font-sans); &#125;</code> in your app CSS. To keep your
         own typeface, skip <code>fonts.css</code> and override <code>--tact-font-sans</code>.
       </p>
-      <h2>Swift Package Manager</h2>
+      <h2>First SwiftUI action</h2>
       <p>
-        In Xcode, add this checkout as a local package. Choose <code>TactTokens</code> for the generated
-        values or <code>TactUI</code> for the SwiftUI button and card. The native examples live in{" "}
-        <code>apps/swift-examples</code>.
+        After linking <code>TactUI</code>, apply its button style to a native SwiftUI button.
       </p>
       <Code language="swift">{`import SwiftUI
 import TactUI
@@ -155,6 +160,14 @@ struct ReadingAction: View {
         Keep your existing Tailwind v4 setup. Import the component stylesheet once. See{" "}
         <Link href="/docs/tailwind-css">Tailwind CSS</Link> for import order, local overrides and
         optional token utilities.
+      </p>
+      <h2>Local archives</h2>
+      <p>
+        For ZIP installation, offline use or upgrades, see the{" "}
+        <a href="https://github.com/acetdecastro/tact-ui/blob/main/docs/distribution.md">
+          distribution guide
+        </a>
+        .
       </p>
     </>,
   ],

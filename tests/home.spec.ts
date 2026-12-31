@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { allComponents, examples, slug } from "../apps/showcase/docs/routes";
+import pkg from "../package.json" with { type: "json" };
 
 test("the introduction connects the library, five examples and their component guides", async ({
   page,
@@ -68,20 +69,31 @@ test("the book, payment chart and task work independently without changing the f
   await expect(relay.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "5 of 6");
 });
 
-test("local setup and the first component are copyable at phone width", async ({ page, context }) => {
+test("GitHub installs and the first component are copyable at phone width", async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/");
-  const build = page.getByRole("button", { name: /Build the local packages/ });
-  await expect(build).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("button", { name: /Install in your React app/ }).press("Enter");
-  await page.getByRole("button", { name: /Import the styles/ }).press("Space");
-  await expect(build).toHaveAttribute("aria-expanded", "true");
+  const react = page.getByRole("button", { name: "React and agent skill", exact: true });
+  await expect(react).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: "SwiftUI and agent skill" }).press("Enter");
+  await page.getByRole("button", { name: "Agent skill only" }).press("Space");
+  await expect(react).toHaveAttribute("aria-expanded", "true");
   await page.getByText("View source", { exact: true }).click();
+  const cli = `npx --yes github:acetdecastro/tact-ui#cli-v${pkg.version}`;
+  const index = await (await page.request.get("/llms.txt")).text();
+  for (const [label, command] of [
+    ["Copy React install command", `${cli} init --skill`],
+    ["Copy SwiftUI install command", `${cli} init --platform swift --skill`],
+    ["Copy skill install command", `${cli} skill install`],
+  ]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+    expect(index).toContain(`\`${command}\``);
+  }
   for (const [label, text] of [
-    ["Copy build commands", "npm ci\nnpm run pack:local"],
-    ["Copy npx command", 'npx --yes "file:/path/to/tact-ui-cli-'],
-    ["Copy installer command", "/install.mjs"],
     ["Copy style imports", "@tact-ui/react/styles.css"],
     ["Copy code", "export function SaveBook()"],
   ]) {

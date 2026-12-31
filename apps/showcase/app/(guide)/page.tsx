@@ -36,9 +36,11 @@ export default function Home() {
       </section>
       <div className="guide-quick">
         <section>
-          <h2>Local installation</h2>
-          <p>Use Node 24 and npm 11 with a React 19 app.</p>
-          <Install steps />
+          <h2>Install from GitHub</h2>
+          <p>
+            Use Node 24, npm 11 and Git. Omit <code>--skill</code> for the library alone.
+          </p>
+          <Install compact />
           <GuideLink className="guide-install-link" href="/docs/installation">
             Full installation guide <ArrowRightIcon size={16} />
           </GuideLink>

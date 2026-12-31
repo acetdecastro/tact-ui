@@ -7,6 +7,7 @@ import { allComponents, links, patternFiles } from "../apps/showcase/docs/routes
 import { destinations } from "../apps/showcase/docs/search-index.ts";
 import {
   installCode,
+  installCommands,
   productCode,
   layoutCode,
   copyCode,
@@ -18,6 +19,14 @@ import { cardCode, cards, profileCode } from "../apps/showcase/docs/tailwind.ts"
 import { exampleCode } from "../apps/showcase/docs/source.ts";
 
 const root = resolve(import.meta.dirname, "..");
+for (const guide of ["README.md", "docs/cli.md", "docs/distribution.md", "docs/swiftui.md"]) {
+  const lines = readFileSync(join(root, guide), "utf8").split(/\r?\n/);
+  for (const [platform, command] of Object.entries(installCommands)) {
+    if (platform === "react" && guide === "docs/swiftui.md") continue;
+    assert(lines.includes(command), `Missing GitHub install command in ${guide}: ${command}`);
+  }
+}
+
 const dir = mkdtempSync(join(root, ".check-guides-"));
 try {
   const app = join(root, "apps/showcase");
