@@ -28,6 +28,24 @@ final class CatalogTests: XCTestCase {
         copy.tap()
         XCTAssertTrue(app.staticTexts["Swift source copied"].waitForExistence(timeout: 3))
         app.buttons["Done"].tap()
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["catalog.actions"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.staticTexts["catalog.hint"].exists)
+    }
+
+    @MainActor
+    func testSearchRecovery() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 8))
+        search.tap()
+        search.typeText("zzz")
+        XCTAssertTrue(app.staticTexts["No examples found"].waitForExistence(timeout: 3))
+        app.buttons["Clear search"].tap()
+        XCTAssertTrue(app.buttons["catalog.actions"].waitForExistence(timeout: 3))
     }
 
     @MainActor

@@ -3,6 +3,8 @@ import TactTokens
 import TactUI
 
 struct CatalogView: View {
+    @AppStorage("tact.catalog.openedSource") private var openedSource = false
+    @Environment(\.colorScheme) private var scheme
     @State private var product = TactTokens.ProductTheme.standard
     @State private var appearance: ColorScheme?
     @State private var query = ""
@@ -17,24 +19,32 @@ struct CatalogView: View {
                             TactButton("Clear search", variant: .secondary) { query = "" }
                         }
                     } else {
+                        if !openedSource && query.isEmpty {
+                            Text("Tap Swift in an example to copy code.")
+                                .font(.subheadline)
+                                .foregroundStyle(TactTokens.colorTextSecondary.color(for: scheme))
+                                .listRowBackground(Color.clear)
+                                .accessibilityIdentifier("catalog.hint")
+                        }
                         section("Components", results.filter { $0.info.category == .components })
                         section("Product patterns", results.filter { $0.info.category == .patterns })
                     }
                 }
-                .searchable(text: $query, prompt: "Search examples")
+                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                            prompt: "Search examples")
                 .navigationTitle("Tact UI")
                 .navigationDestination(for: Sample.self) { sample in
                     sample.example
                         .navigationTitle(sample.info.title)
                         .navigationBarTitleDisplayMode(.inline)
-                        .swiftSource(sample.filename)
+                        .swiftSource(sample.filename, opened: $openedSource)
                 }
             }
             .tabItem { Label("Catalog", image: "CatalogTab") }
             NavigationStack {
                 SettingsSample(product: $product, appearance: $appearance)
                     .navigationTitle("Settings")
-                    .swiftSource("SettingsSample")
+                    .swiftSource("SettingsSample", opened: $openedSource)
             }
             .tabItem { Label("Settings", image: "SettingsTab") }
         }

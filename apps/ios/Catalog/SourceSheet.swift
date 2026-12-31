@@ -3,13 +3,14 @@ import TactUI
 import UIKit
 
 extension View {
-    func swiftSource(_ filename: String) -> some View {
-        modifier(SourceSheet(filename: filename))
+    func swiftSource(_ filename: String, opened: Binding<Bool>) -> some View {
+        modifier(SourceSheet(filename: filename, opened: opened))
     }
 }
 
 private struct SourceSheet: ViewModifier {
     let filename: String
+    @Binding var opened: Bool
     @State private var showingSource = false
     @State private var toast: TactToast?
 
@@ -44,11 +45,13 @@ private struct SourceSheet: ViewModifier {
                     .textSelection(.enabled)
                     .padding()
             }
+            .onAppear { opened = true }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Copy") {
                         UIPasteboard.general.string = code
                         toast = TactToast("Swift source copied", tone: .success)
+                        UINotificationFeedbackGenerator().notificationOccurred(.success)
                     }
                     .accessibilityIdentifier("catalog.copy")
                 }

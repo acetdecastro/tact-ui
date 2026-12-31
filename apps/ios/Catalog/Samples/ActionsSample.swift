@@ -1,9 +1,12 @@
 import SwiftUI
 import TactTokens
 import TactUI
+import UIKit
 
 struct ActionsSample: View {
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.tactProductTheme) private var product
     @State private var seats = 1
     @State private var saved = 0
     @State private var saving = false
@@ -13,6 +16,9 @@ struct ActionsSample: View {
         ScrollView {
             VStack(alignment: .leading, spacing: TactTokens.space6) {
                 TactMetric("Seats in this booking", value: seats.formatted())
+                    .contentTransition(reduceMotion ? .identity : .numericText())
+                    .animation(reduceMotion ? nil : TactTokens.easeStandard.animation(duration: product.durationSelection),
+                               value: seats)
                 let layout = textSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading))
                     : AnyLayout(HStackLayout())
@@ -45,6 +51,7 @@ struct ActionsSample: View {
             saved = seats
             saving = false
             toast = TactToast("Booking saved", tone: .success)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
         .tactToast($toast)
     }
