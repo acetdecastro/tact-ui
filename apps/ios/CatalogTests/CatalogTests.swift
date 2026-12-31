@@ -103,6 +103,8 @@ final class CatalogTests: XCTestCase {
     @MainActor
     func testProfileErrorsAndRecovery() throws {
         let app = open("forms")
+        let name = app.textFields["forms.name"]
+        XCTAssertTrue(name.wait(for: \.isHittable, toEqual: true, timeout: 5))
         // Audit the app controls before iOS adds its own prediction buttons to the keyboard.
         if #available(iOS 17, *) {
             try app.performAccessibilityAudit(for: [.sufficientElementDescription, .textClipped])
@@ -110,7 +112,6 @@ final class CatalogTests: XCTestCase {
         app.buttons["forms.submit"].tap()
         let error = app.staticTexts["Enter your display name."]
         XCTAssertTrue(error.waitForExistence(timeout: 3))
-        let name = app.textFields["forms.name"]
         XCTAssertEqual(name.label, "Display name")
         XCTAssertEqual(error.label, "Enter your display name.")
         if #available(iOS 17, *) {
