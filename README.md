@@ -1,6 +1,44 @@
 # tact-ui 2.4
 
-A local design system for React and SwiftUI products. Shared tokens drive both platforms. The web showcase includes interactive guides and five product examples. The iPhone catalog includes editable examples and their Swift source.
+A design system for React and SwiftUI products. Shared tokens drive both platforms. The web showcase includes interactive guides and five product examples. The iPhone catalog includes editable examples and their Swift source.
+
+## Install in a separate app
+
+Use Node.js 24, npm 11 and Git. From your app’s root, run **one** of the commands below. npx fetches the [versioned installer](https://github.com/acetdecastro/tact-ui/tree/cli-v2.4.0) directly from GitHub. Keep the full GitHub path and tag. The npm name `tact-ui` belongs to another project.
+
+### React and the agent skill
+
+Run alongside `package.json` in an app with React 19 and React DOM 19.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --skill
+```
+
+Import `@tact-ui/react/styles.css` once in your entry file or Next.js root layout. Commit `vendor/tact-ui/2.4.0/` with your manifest and lockfile. See [First React component](#first-react-component) for an example.
+
+### SwiftUI and the agent skill
+
+Use Swift 6 and target iOS 16 or later.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --platform swift --skill
+```
+
+In Xcode, add `Vendor/TactUI-2.4.0` as a local package. Link `TactUI` for controls and `TactTokens` if you use tokens directly. See the [SwiftUI guide](docs/swiftui.md#install) for Swift Package Manager and examples.
+
+### Agent skill only
+
+If you already have tact-ui, add the skill to either project independently.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 skill install
+```
+
+All three commands install the skill and offline catalog in `.agents/skills/tact-ui/`. Start a new agent session in the project and try “Use $tact-ui to build a profile editor with validation and save feedback.”
+
+For the library alone, omit `--skill` from either `init` command. The [CLI guide](docs/cli.md) covers dry runs, global skill installation and offline search. See [distribution](docs/distribution.md) for local archives and upgrades, the [migration guide](MIGRATION.md) for compatibility and the [release notes](CHANGELOG.md) for changes.
+
+## Explore the project
 
 - **Web** — Start with [the component directory](http://localhost:3000/components) or a [working sign-in pattern](http://localhost:3000/docs/sign-in-and-setup). Search for Patterns to find all eight workflows.
 - **iOS** — Open [TactCatalog.xcodeproj](apps/ios/TactCatalog.xcodeproj) in Xcode. See [the SwiftUI guide](docs/swiftui.md) for TactTokens, TactUI and copyable examples.
@@ -8,9 +46,9 @@ A local design system for React and SwiftUI products. Shared tokens drive both p
 - **Agents** — [Install the skill with npx](docs/cli.md) to search the offline catalog and copy React or SwiftUI examples into a product.
 - **Maintainers** — Read [the contribution and compatibility policy](CONTRIBUTING.md) and [release checks](docs/quality.md).
 
-## Start here
+## Run the showcase locally
 
-Use Node.js 24 and npm 11. The verified toolchain uses Node 24.21.0, npm 11.19.0 and macOS on Apple silicon. Run commands from this directory. No credentials or backend are needed.
+Use Node.js 24 and npm 11. The verified toolchain uses Node 24.21.0, npm 11.19.0 and macOS on Apple silicon. Run these commands from the root of a tact-ui checkout. No credentials or backend are needed.
 
 ```sh
 npm ci
@@ -59,25 +97,7 @@ For tooling, [llms.txt](http://localhost:3000/llms.txt) lists the guides. [tact-
 
 See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contributor instructions](AGENTS.md).
 
-## Install in a separate app
-
-Run `npm run pack:local` here, then use the CLI archive from your React 19 app. Replace the path and keep the `file:` prefix. The unscoped npm name `tact-ui` belongs to another project.
-
-```sh
-CLI="file:/path/to/artifacts/tact-ui-cli-2.4.0.tgz"
-npx --yes "$CLI" init --skill
-npx --yes "$CLI" show Button
-```
-
-Omit `--skill` to install just the library. Use `skill install` on its own for an existing app or `init --platform swift --skill` for the native package and skill. See [the CLI guide](docs/cli.md) for local paths, offline search, JSON output and dry runs.
-
-The [React and SwiftUI archives](docs/distribution.md) and the two-platform starter ZIP remain available. To use the web ZIP, extract `artifacts/tact-ui-2.4.0.zip` and run the included installer from your React app.
-
-```sh
-node "/path/to/tact-ui-2.4.0/install.mjs"
-```
-
-Keep the two archives under `vendor/tact-ui/2.4.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
+## First React component
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -264,14 +284,14 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 | `npm run build` | Validate tokens and build packages and the production Next app |
 | `npm start` | Serve the production build |
 | `npm run test:browser` | After building, run Playwright, axe, snapshot comparisons and page size budgets |
-| `npm run test:consumer` | Test plain React, Tailwind and a standalone waitlist against installed packages |
+| `npm run test:consumer` | Test the npx installer, agent skill, plain React, Tailwind and a standalone waitlist |
 | `npm run screenshots:update` | Refresh the 70 browser baselines after [review](docs/quality.md#web) |
 | `npm run test:ios` | Test Swift packages and both iOS apps in an isolated simulator |
-| `npm run pack:local` | Write web, SwiftUI and Rezly ZIPs with SHA-256 checksums in the ignored artifacts directory |
+| `npm run pack:local` | Write the CLI tarball, web, SwiftUI and Rezly ZIPs and their checksums to `artifacts/` |
 
-[CI](.github/workflows/verify.yml) runs the browser comparisons on macOS, builds the release archives and runs the Swift and simulator suites. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
+[CI](.github/workflows/verify.yml) runs the browser comparisons on macOS, builds the release archives and runs the Swift and simulator suites. The workflow has read-only repository permissions. Local builds leave the published GitHub installer unchanged.
 
-### Local 2.4.0
+### Version 2.4.0
 
 The [MIT license](LICENSE) covers tact-ui. See [third-party notices](packages/react/NOTICE.md) for bundled assets. The installed package includes an offline API and design reference at `@tact-ui/react/catalog.json`. Optional entry points are `@tact-ui/react/calendar`, `@tact-ui/react/charts` and `@tact-ui/react/data-table`.
 

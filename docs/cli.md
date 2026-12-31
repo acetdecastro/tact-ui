@@ -1,25 +1,18 @@
 # Install tact-ui with npx
 
-Use Node 24 and npm 11. In the tact-ui checkout, run `npm ci` and `npm run pack:local`. Keep `artifacts/tact-ui-cli-2.4.0.tgz` and its matching checksum. From the artifacts directory, verify the file and save its absolute path before switching projects.
+Use Node.js 24, npm 11 and Git. Run one of the install commands from your app’s root. npx downloads the [`cli-v2.4.0` installer](https://github.com/acetdecastro/tact-ui/tree/cli-v2.4.0) directly from GitHub. You can skip cloning and building the repository. Keep the `cli-` prefix in the tag. The unscoped npm name `tact-ui` belongs to a different project.
 
-```sh
-shasum -a 256 -c tact-ui-cli-2.4.0.tgz.sha256
-CLI="file:$PWD/tact-ui-cli-2.4.0.tgz"
-npx --yes "$CLI" --help
-```
-
-Keep the `file:` prefix. The unscoped npm name `tact-ui` belongs to a different project. This archive includes the web and Swift packages, examples and an agent skill. It has no runtime npm dependencies.
+Both `init` commands include the project skill and offline catalog when you pass `--skill`. Omit that flag for the library alone. Append `--dry-run --json` to preview changes.
 
 ## React
 
-Run these commands in a React 19 and React DOM 19 app alongside its package manifest and lockfile. Use the same shell so `$CLI` still points to the archive.
+Run alongside the package manifest and lockfile in an app with React 19 and React DOM 19.
 
 ```sh
-npx --yes "$CLI" init --skill --dry-run --json
-npx --yes "$CLI" init --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --skill
 ```
 
-Omit `--skill` to install the library alone. The web installer verifies both embedded archives and runs your package manager. It detects npm, pnpm, Yarn and Bun lockfiles and defaults to npm. The clean consumer tests use npm. Public dependencies such as Base UI require registry access or a populated cache. Keep `vendor/tact-ui/2.4.0/` in source control with your updated manifest and lockfile. Allow the two vendored files if your project ignores `*.tgz`.
+The web installer verifies both embedded archives and runs your package manager. It detects npm, pnpm, Yarn and Bun lockfiles and defaults to npm. The clean consumer tests use npm. Public dependencies such as Base UI require registry access or a populated cache. Keep `vendor/tact-ui/2.4.0/` in source control with your updated manifest and lockfile. Allow the two vendored files if your project ignores `*.tgz`.
 
 The CLI leaves app source intact. Import the styles once in your entry module or Next.js root layout. Omit the first import if the product supplies its own font.
 
@@ -33,27 +26,37 @@ import "@tact-ui/react/styles.css";
 From the iOS app directory, install the Swift 6 package for iOS 16 or newer.
 
 ```sh
-npx --yes --offline "$CLI" init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --platform swift --skill
+```
+
+Add `Vendor/TactUI-2.4.0` as a local package in Xcode. Link the `TactUI` product and add `TactTokens` if you use tokens directly. The CLI leaves Xcode project settings intact. Commit the package with its license and notice. On macOS, check the installed package with Swift Package Manager.
+
+```sh
 swift test --package-path Vendor/TactUI-2.4.0
 ```
 
-Add `Vendor/TactUI-2.4.0` as a local package in Xcode. Link the `TactUI` product and add `TactTokens` if you use tokens directly. The CLI leaves Xcode project settings intact. Keep the license and notice alongside the sources.
-
 ## Agent skill
 
-For a project that already uses tact-ui, install the skill on its own.
+If your React or SwiftUI project already uses tact-ui, install the skill on its own. This leaves app dependencies unchanged.
 
 ```sh
-npx --yes --offline "$CLI" skill install
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 skill install
 ```
 
-The project skill lives in `.agents/skills/tact-ui/`. To install it for the current Codex user instead, pass `--global`. This writes to `$CODEX_HOME/skills/tact-ui/`, defaulting to `~/.codex/skills/tact-ui/`. Start a new agent session in the project and try this request.
+The project skill lives in `.agents/skills/tact-ui/`. To make it available across projects for the current Codex user, use the global option. It writes to `$CODEX_HOME/skills/tact-ui/`, defaulting to `~/.codex/skills/tact-ui/`.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 skill install --global
+```
+
+Start a new agent session in the project and try this request.
 
 > Use $tact-ui to add a required display name to the profile editor. Keep the draft on failure, focus the missing field and announce a successful save.
 
-The installed skill contains its own catalog and helper. Agents can look up examples without npx, network access, a running showcase or the tact-ui checkout.
+The installed skill contains its own catalog and helper. These examples use the project skill and work offline. For a global install, use the global skill directory in place of `.agents/skills/tact-ui`.
 
 ```sh
+node .agents/skills/tact-ui/scripts/catalog.mjs show DateField
 node .agents/skills/tact-ui/scripts/catalog.mjs search "swift forms" --json
 node .agents/skills/tact-ui/scripts/catalog.mjs show FormsSample
 ```
@@ -61,11 +64,11 @@ node .agents/skills/tact-ui/scripts/catalog.mjs show FormsSample
 ## Explore before installing
 
 ```sh
-npx --yes --offline "$CLI" search "date" --json
-npx --yes --offline "$CLI" show DateField
-npx --yes --offline "$CLI" show "Sign in and setup"
-npx --yes --offline "$CLI" show color.focus
-npx --yes --offline "$CLI" show TactButton
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 search "date" --json
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 show DateField
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 show "Sign in and setup"
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 show color.focus
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 show TactButton
 ```
 
 Search by component, export, alias, prop, pattern, token or platform. Use a result’s exact name with `show` to get its details and available source. The catalog reflects the bundled release. Check the installed library version before using examples from a newer archive.
@@ -74,3 +77,15 @@ Search by component, export, alias, prop, pattern, token or platform. Use a resu
 - CLI failures exit with a nonzero status. With `--json`, stderr contains an `error` object with `code` and `message`. Examples include `NOT_FOUND`, `AMBIGUOUS`, `INVALID_PROJECT` and `CONFLICT`.
 - For project setup, `--cwd "/path/to/app"` selects an existing directory. `--dry-run` checks local destinations and lists planned changes without writing to the project or invoking its package manager. npx may populate its own cache.
 - Repeating an install keeps matching skill and Swift sources. If local edits or different archives occupy the destination, inspect them and move the old copy aside before retrying. For an upgrade, use a new versioned archive and keep the previous one for rollback.
+
+## Use a local CLI archive
+
+To prepare a local installer, run `npm ci` and `npm run pack:local` in a tact-ui checkout. Keep `artifacts/tact-ui-cli-2.4.0.tgz` and its matching checksum together. From the artifacts directory, verify the file and save its absolute path.
+
+```sh
+shasum -a 256 -c tact-ui-cli-2.4.0.tgz.sha256
+CLI="file:$PWD/tact-ui-cli-2.4.0.tgz"
+npx --yes --offline "$CLI" --help
+```
+
+In the same shell, change to your app directory. Replace `github:acetdecastro/tact-ui#cli-v2.4.0` in any command above with `"$CLI"`. Keep the `file:` prefix. The CLI has no runtime npm dependencies. For an offline React install, your package manager also needs the public dependencies in its cache.

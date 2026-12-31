@@ -1,5 +1,48 @@
 # SwiftUI components and iPhone catalog
 
+## Install
+
+Use Swift 6 and target iOS 16 or later. With Node.js 24, npm 11 and Git available, run this command at the root of your iOS project. npx fetches the versioned installer directly from GitHub.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --platform swift --skill
+```
+
+Omit `--skill` for the library alone. In Xcode, add `Vendor/TactUI-2.4.0` as a local package. Link `TactUI` for controls and `TactTokens` if you use tokens directly. Commit the package with its license and notice. The installer leaves Xcode project settings intact.
+
+If the app already uses tact-ui, install just the agent skill.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 skill install
+```
+
+Both commands install the skill in `.agents/skills/tact-ui/`. Start a new session and try “Use $tact-ui to build a SwiftUI profile form with validation.” See the [CLI guide](cli.md) for global installation and offline search.
+
+### Swift Package Manager
+
+From the project root on macOS, verify the installed package. Keep the generated `Vendor/TactUI-2.4.0/.build/` directory out of source control.
+
+```sh
+swift test --package-path Vendor/TactUI-2.4.0
+```
+
+For an app with `Package.swift` at the project root, add the path dependency and the products your target uses.
+
+```swift
+// Package dependencies
+.package(name: "TactUI", path: "Vendor/TactUI-2.4.0")
+
+// Target dependencies
+.product(name: "TactUI", package: "TactUI"),
+.product(name: "TactTokens", package: "TactUI")
+```
+
+You can also [install from a ZIP](distribution.md#install-swiftui) or add a local tact-ui checkout containing [Package.swift](../Package.swift) in Xcode. Import each module you use. If you previously copied [TactTokens.swift](../packages/tokens/generated/TactTokens.swift) into your app, remove the copy when adopting the package to avoid duplicate definitions.
+
+The token module exposes every semantic role and scale in the [resolved manifest](../packages/tokens/generated/manifest.json). The source palette stays private to the generator. Apps can use the scalar values without SwiftUI. Apple builds with SwiftUI also get color resolution and animations.
+
+## Explore the iPhone catalog
+
 Open [TactCatalog.xcodeproj](../apps/ios/TactCatalog.xcodeproj) in Xcode, select **TactCatalog** and run on an iPhone simulator. Search the Catalog tab by task or API name. In Settings, choose the appearance and product preset independently. To try a component in your own app, open its example and choose **Swift** then **Copy**. The app bundles the same [Swift files](../apps/ios/Catalog/Samples/) it compiles. Paste the file into an iOS 16 or newer target linked to TactUI and TactTokens. Put the view inside your NavigationStack to enable its toolbar and search field.
 
 ## Native examples
@@ -16,24 +59,7 @@ Open [TactCatalog.xcodeproj](../apps/ios/TactCatalog.xcodeproj) in Xcode, select
 
 The product examples keep their state in the host app. [Sign in](../apps/ios/Catalog/Samples/OnboardingSample.swift) uses a sample code, [Workspaces](../apps/ios/Catalog/Samples/WorkspaceSample.swift) scopes role changes to the selected team and [Subscription](../apps/ios/Catalog/Samples/BillingSample.swift) previews a plan change without charging anyone. [Attachments](../apps/ios/Catalog/Samples/AttachmentsSample.swift) reads the selected file name only. Connect your own identity provider, permissions, billing and upload services before using these flows in a product.
 
-## Install
-
-With Swift 6, add the checkout containing [Package.swift](../Package.swift) as a local package in Xcode. Select the TactTokens product for shared values and TactUI for SwiftUI controls. The web installer is separate. For another Swift package, use a local dependency and add the products to your target.
-
-```swift
-// Package dependencies
-.package(path: "../tact-ui")
-
-// Target dependencies
-.product(name: "TactTokens", package: "tact-ui"),
-.product(name: "TactUI", package: "tact-ui")
-```
-
-Import each module you use. The token target builds directly from [TactTokens.swift](../packages/tokens/generated/TactTokens.swift). Existing apps that copy this file can continue using it. Remove the copy when adopting the package to avoid duplicate definitions.
-
 Open [Examples.swift](../apps/swift-examples/Examples.swift) in Xcode for the light and dark previews. Log reading time in Folio, toggle a payment in Ledger, or edit a deadline and complete a task in Relay. These views keep their own sample data. The previews include an accessibility text size.
-
-The file exposes every semantic role and scale in the [resolved manifest](../packages/tokens/generated/manifest.json). The source palette stays private to the generator. Apps can use the scalar values without SwiftUI. Apple builds with SwiftUI also get color resolution and animations.
 
 ## Actions and feedback
 

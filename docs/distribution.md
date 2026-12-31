@@ -2,7 +2,41 @@
 
 ## Install
 
-Start with a project that uses React 19 and React DOM 19. Use Node.js 24 and npm 11 on macOS or Linux. Extract the entire `tact-ui-2.4.0.zip` archive, then run one command from your app’s directory, alongside its `package.json`. Replace the path with the extracted folder.
+Use Node.js 24, npm 11 and Git. In your app’s root, choose one command. npx fetches the installer directly from GitHub. Keep the full path and `cli-v2.4.0` tag because the npm name `tact-ui` belongs to another project. Omit `--skill` from either `init` command for just the library.
+
+### React and the agent skill
+
+Run alongside `package.json` in an app with React 19 and React DOM 19.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --skill
+```
+
+Commit the two tarballs under `vendor/tact-ui/2.4.0/` with your manifest and lockfile. [Load the styles once](#render-a-control) in your app entry point.
+
+### SwiftUI and the agent skill
+
+Use Swift 6 and target iOS 16 or later.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --platform swift --skill
+```
+
+Add `Vendor/TactUI-2.4.0` as a local package in Xcode. Link `TactUI` and, for direct token access, `TactTokens`. Commit the package with its license and notice. The [SwiftUI guide](https://github.com/acetdecastro/tact-ui/blob/main/docs/swiftui.md#install) also covers Swift Package Manager.
+
+### Agent skill only
+
+For an existing tact-ui app on either platform, run this command to leave dependencies unchanged.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 skill install
+```
+
+All three commands add `.agents/skills/tact-ui/`. Start a new session in the project and ask `$tact-ui` for a React or SwiftUI example. The [CLI guide](https://github.com/acetdecastro/tact-ui/blob/main/docs/cli.md) covers global installation, dry runs and the offline catalog.
+
+## Install React from a ZIP
+
+If you have `tact-ui-2.4.0.zip`, you can run the web installer directly on macOS or Linux. Extract the entire archive. From your React 19 app directory, replace the path below with the extracted folder.
 
 ```sh
 node "/path/to/tact-ui-2.4.0/install.mjs"
@@ -63,7 +97,7 @@ npm install ./vendor/tact-ui/2.4.0/tact-ui-tokens-2.4.0.tgz ./vendor/tact-ui/2.4
 
 ## Build a local release
 
-In the tact-ui repository, install the locked dependencies with `npm ci` and run `npm run pack:local`. The packager uses the system `zip` and `unzip` commands. It writes three ZIPs, their SHA-256 files and the two individual web tarballs to `artifacts/`. The React ZIP contains this guide, the installer, release metadata and both tarballs. The Swift package and Rezly starters have their own archives.
+In the tact-ui repository, install the locked dependencies with `npm ci` and run `npm run pack:local`. The packager uses the system `zip` and `unzip` commands. It writes the CLI tarball, three ZIPs, their SHA-256 files and the two individual web tarballs to `artifacts/`. The React ZIP contains this guide, the installer, release metadata and both tarballs. The Swift package and Rezly starters have their own archives.
 
 Extract `Rezly-2.4.0.zip` outside the repository. Run `npm install` and `npm run dev` in its web directory or open `ios/Rezly.xcodeproj` in Xcode. Keep the sibling Swift package directory in place. The included README describes the shared waitlist workflow and local storage.
 
@@ -71,7 +105,7 @@ Run `npm run test:consumer` with `zip`, `unzip` and Playwright Chromium availabl
 
 ## Install SwiftUI
 
-The companion archive is `TactUI-2.4.0.zip`. Its Swift package contains the generated tokens, TactUI sources, tests, license and Kubai notice. It has no npm, Next.js or remote package dependency. The versioned folder can live alongside earlier versions.
+To install from a ZIP instead of [using npx](#swiftui-and-the-agent-skill), use `TactUI-2.4.0.zip`. Its Swift package contains the generated tokens, TactUI sources, tests, license and Kubai notice. It has no npm, Next.js or remote package dependency. The versioned folder can live alongside earlier versions.
 
 ```sh
 cd artifacts
