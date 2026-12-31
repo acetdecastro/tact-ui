@@ -164,6 +164,45 @@ test("history supports removing all sessions, recovering a deletion and starting
 
 test.describe("on a small touch screen", () => {
   test.use({ viewport: { width: 320, height: 720 }, hasTouch: true });
+  test("a bookmark hint gives way to the tapped value without changing the reading log", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(marketing);
+    const preview = page.getByRole("slider", { name: "Reading progress preview" });
+    await expect(preview).toHaveAccessibleDescription(/Drag the bookmark or use the arrow keys/);
+    await expect(page.getByText("Drag the bookmark", { exact: true })).toBeVisible();
+    await preview.tap({ position: { x: 68, y: 24 } });
+    await expect(preview).not.toHaveValue("24");
+    await expect(page.getByText("Drag the bookmark", { exact: true })).toBeHidden();
+    await expect(
+      page.getByText(`${await preview.inputValue()} of 30 min`, { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Try Folio" }).tap();
+    await expect(progress(page)).toHaveAttribute("aria-valuenow", "24");
+  });
+
+  test("the history sheet sorts and filters sessions and returns focus", async ({ page }) => {
+    await page.goto(reader);
+    await button(page, "History").tap();
+    const filters = button(page, "Filters");
+    await filters.tap();
+    const sheet = page.getByRole("dialog", { name: "History filters" });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("combobox", { name: "Sort sessions" }).tap();
+    await page.getByRole("option", { name: "Longest first" }).tap();
+    await sheet.getByRole("combobox", { name: "Duration" }).tap();
+    await page.getByRole("option", { name: "Under 15 min" }).tap();
+    await button(page, "Show 2 sessions").press("Enter");
+    await expect(filters).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+    await button(page, "Clear all").tap();
+    await expect(page.locator(".reader-list li h3").first()).toHaveText("The Design of Everyday Things");
+    await filters.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(filters).toBeFocused();
+  });
+
   test("long titles and authors fit in Today and History", async ({ page }) => {
     await page.goto(reader);
     await button(page, "Log reading").tap();

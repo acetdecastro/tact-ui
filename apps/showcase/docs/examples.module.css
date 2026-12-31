@@ -47,7 +47,7 @@
 }
 
 .payments {
-  --paper: color-mix(in srgb, var(--tact-color-information-background) 65%, var(--soft));
+  --paper: color-mix(in srgb, var(--ledger-accent) 6%, var(--soft));
 }
 
 .payments strong {
@@ -57,7 +57,7 @@
 
 .payments figure {
   --tact-color-canvas: var(--paper);
-  color: var(--tact-color-information);
+  color: var(--ledger-accent);
   height: 5.5rem;
   margin: var(--tact-space-6) var(--tact-space-2) var(--tact-space-6);
   background: repeating-linear-gradient(to top, var(--rule) 0 1px, transparent 1px 33.333%);
@@ -70,7 +70,7 @@
 }
 
 .project {
-  --paper: color-mix(in srgb, var(--tact-color-success-background) 65%, var(--soft));
+  --paper: color-mix(in srgb, var(--relay-accent) 6%, var(--soft));
   --tact-avatar-ring: var(--paper);
 }
 
@@ -84,7 +84,7 @@
 }
 
 .team :global(.tact-avatar) {
-  background: color-mix(in srgb, var(--tact-color-success) 15%, var(--tact-color-canvas));
+  background: color-mix(in srgb, var(--relay-accent) 15%, var(--tact-color-canvas));
 }
 
 .team :global(.tact-avatar):nth-child(2n) {
@@ -92,9 +92,13 @@
 }
 
 .project :global(.tact-progress) {
-  --tact-color-text-primary: var(--tact-color-success);
-  --tact-color-border-subtle: color-mix(in srgb, var(--tact-color-success) 15%, var(--paper));
+  --tact-color-text-primary: var(--relay-accent);
+  --tact-color-border-subtle: color-mix(in srgb, var(--relay-accent) 15%, var(--paper));
   margin-block: var(--tact-space-2) var(--tact-space-5);
+}
+
+.project:has([aria-checked="true"]) :global(.tact-progress) {
+  --tact-color-text-primary: var(--tact-color-success);
 }
 
 .project label {

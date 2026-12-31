@@ -17,7 +17,7 @@ export function Today({
   const total = sessions.reduce((sum, entry) => (entry.day === date ? sum + entry.minutes : sum), 0);
   return (
     <section className="reader-hero" aria-label="Reading goal">
-      <time dateTime={date}>
+      <time dateTime={date} data-tact-product="folio-v1">
         {new Date(date).toLocaleDateString("en-US", {
           month: "long",
           weekday: "long",

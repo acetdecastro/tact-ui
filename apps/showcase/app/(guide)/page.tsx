@@ -17,7 +17,7 @@ export default function Home() {
             <br />
             Tangible interactions.
           </h1>
-          <p>A React design system built on Base UI.</p>
+          <p>A design system for React and SwiftUI.</p>
           <div className="guide-start">
             <Button render={<Link role="link" href="/docs/getting-started" />} nativeButton={false}>
               Get started <ArrowRightIcon />

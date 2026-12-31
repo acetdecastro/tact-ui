@@ -3,13 +3,14 @@ import type { useSave } from "../components/useSave";
 import { useSearchShortcut } from "../components/useSearchShortcut";
 import {
   DateRangePicker,
-  Popover,
+  DialogClose,
   Stack,
   InlineEdit,
   Sparkline,
   ActionBar,
   ArrowUpRightIcon,
   Button,
+  ChevronRightIcon,
   Drawer,
   Timeline,
   FilterBar,
@@ -25,6 +26,7 @@ import {
 } from "@tact-ui/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { ResponsivePanel, useNarrowLayout } from "../components/ResponsivePanel";
 import { HistoryImport } from "./HistoryImport";
 import { useSelection } from "../components/Selection";
 import { dayLabel, type Session } from "./reading";
@@ -51,6 +53,7 @@ export function History({
   historySave: ReturnType<typeof useSave>;
   onUndo: (before: Session[]) => void;
 }) {
+  const narrow = useNarrowLayout();
   const [book, setBook] = useState<Session | null>(null);
   const [showBook, setShowBook] = useState(false);
   const bookTrigger = useRef<HTMLButtonElement>(null);
@@ -105,6 +108,18 @@ export function History({
         .reverse();
   if (!today && order === "longest") visible.sort((a, b) => b.minutes - a.minutes);
   const selection = useSelection(today ? [] : visible.map((entry) => entry.id), "sessions");
+  const count = `${visible.length} ${visible.length === 1 ? "session" : "sessions"}`;
+  const sort = (
+    <Select
+      aria-label="Sort sessions"
+      value={order}
+      onValueChange={setOrder}
+      options={[
+        { value: "recent", label: "Most recent" },
+        { value: "longest", label: "Longest first" },
+      ]}
+    />
+  );
   function update(next: Session[], message: string, tone: ReadingChange["tone"]) {
     historySave.submit(() => commit(next, message, tone));
   }
@@ -156,46 +171,36 @@ export function History({
         />
       )}
       {!today && sessions.length > 0 && (
-        <div className="history-tools">
-          <TextInput
-            type="search"
-            ref={searchInput}
-            aria-keyshortcuts="Control+/ Meta+/"
-            title="Search (Command / or Ctrl /)"
-            aria-label="Search sessions"
-            placeholder="Title or author"
-            leading={<SearchIcon />}
-            clearable
-            clearLabel="Clear search"
-            value={search}
-            onValueChange={setSearch}
-          />
-          <Select
-            aria-label="Sort sessions"
-            value={order}
-            onValueChange={setOrder}
-            options={[
-              { value: "recent", label: "Most recent" },
-              { value: "longest", label: "Longest first" },
-            ]}
-          />
-        </div>
-      )}
-      {!today && sessions.length > 0 && (
         <>
-          <div className="flex items-center justify-between gap-2">
+          <div className="history-tools">
+            <TextInput
+              type="search"
+              ref={searchInput}
+              aria-keyshortcuts="Control+/ Meta+/"
+              title="Search (Command / or Ctrl /)"
+              aria-label="Search sessions"
+              placeholder="Title or author"
+              leading={<SearchIcon />}
+              clearable
+              clearLabel="Clear search"
+              value={search}
+              onValueChange={setSearch}
+            />
+            {!narrow && sort}
             <span aria-live="polite" className="tact-hint">
-              {visible.length} {visible.length === 1 ? "session" : "sessions"}
+              {count}
             </span>
-            <Popover
+            <ResponsivePanel
               title="History filters"
               trigger={
-                <Button variant="secondary" size="sm">
+                <Button variant="secondary" size={narrow ? "md" : "sm"}>
                   Filters
                 </Button>
               }
+              footer={<DialogClose variant="primary">Show {count}</DialogClose>}
             >
               <Stack>
+                {narrow && sort}
                 <Select
                   aria-label="Author filter"
                   value={author}
@@ -227,7 +232,7 @@ export function History({
                   today={date}
                 />
               </Stack>
-            </Popover>
+            </ResponsivePanel>
           </div>
           {!!chips.length && (
             <FilterBar onClear={clear}>
@@ -347,6 +352,7 @@ export function History({
                     }}
                   >
                     {entry.title}
+                    <ChevronRightIcon size={16} />
                   </button>
                 )}
               </h3>

@@ -59,8 +59,10 @@
   letter-spacing: -0.02em;
 }
 .reader-hero time {
+  font-family: var(--tact-font-sans);
+  color: var(--folio-accent);
   font-size: clamp(1.125rem, 1.63vw, 1.625rem);
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 .reader-hero h1 {
   font-size: clamp(4.75rem, 7.1vw, 7.1rem);
@@ -319,23 +321,26 @@
   margin: clamp(4rem, min(6.4vw, 10vh), 7rem) auto 0;
 }
 .folio-preview output {
-  display: block;
+  display: flex;
+  gap: var(--tact-space-2);
+  align-items: center;
   position: absolute;
   bottom: calc(100% + 0.8rem);
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
-  background: var(--tact-color-action-primary-background);
-  color: var(--tact-color-action-primary-foreground);
-  padding: 0.35rem 0.8rem;
-  border-radius: var(--tact-radius-item);
+  color: var(--folio-accent);
   font-size: var(--tact-type-label);
-  opacity: 0;
-  transition: opacity var(--tact-duration-selection);
+  font-weight: var(--tact-weight-medium);
+  pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
-.folio-preview:is(:hover, :focus-within) output {
-  opacity: 1;
+.folio-preview output[data-adjusted="false"] .bookmark-value,
+.folio-preview:is(:hover, :focus-within) .bookmark-hint {
+  display: none;
+}
+.folio-preview:is(:hover, :focus-within) output .bookmark-value {
+  display: inline;
 }
 @media (max-width: 52rem) {
   .marketing main {
@@ -371,12 +376,17 @@
 .history-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--tact-space-3);
   margin-block: var(--tact-space-4);
 }
-@media (max-width: 32rem) {
-  .history-tools {
-    grid-template-columns: minmax(0, 1fr);
+.history-tools > .tact-button {
+  justify-self: end;
+}
+@media (max-width: 44rem) {
+  .history-tools > .tact-hint {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 .history-selection {
@@ -438,8 +448,23 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.session-title:hover {
+.session-title svg {
+  display: inline;
+  vertical-align: middle;
+  margin-inline-start: var(--tact-space-1);
+  color: var(--folio-accent);
+}
+.session-title:is(:hover, :focus-visible) {
   text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .session-title svg {
+    transition: translate var(--tact-duration-press) var(--tact-ease-standard);
+  }
+  .session-title:is(:hover, :focus-visible) svg {
+    translate: var(--tact-space-1) 0;
+  }
 }
 .session-title:focus-visible {
   outline: 2px solid var(--tact-color-focus);
