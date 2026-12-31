@@ -1,0 +1,7 @@
+{
+  "version": "2.4.0",
+  "archives": {
+    "tact-ui-tokens-2.4.0.tgz": "sha512-aqUOX4WnYIMzbLKeIHxkW+7yV5pjaveuG89kryZvCThTRIYF63GbcMxGcGU8x58tmD0gJIZLs00iNeAU05etIw==",
+    "tact-ui-react-2.4.0.tgz": "sha512-nR+5UDkFRdiIzY2kBSf6ZdsdurxoVOY9g/MfqWS8MhlobWbuMUky4lTPK907biMZusfqDI6iL7ru9Ud1pjgxXw=="
+  }
+}
