@@ -1,7 +1,7 @@
 "use client";
 import { lockCode, downloadCode, copyCode, toneCode } from "./snippets";
 import { useState } from "react";
-import Link from "next/link";
+import { GuideLink } from "./GuideLink";
 import {
   Button,
   CheckIcon,
@@ -34,9 +34,9 @@ export function ScrollbarSample() {
   return (
     <nav aria-label="Foundation guides" className="guide-results guide-scroll-sample tact-scrollbar">
       {sections.Foundations.map((name) => (
-        <Link key={name} href={`/docs/${slug(name)}`}>
+        <GuideLink key={name} href={`/docs/${slug(name)}`}>
           {name}
-        </Link>
+        </GuideLink>
       ))}
     </nav>
   );

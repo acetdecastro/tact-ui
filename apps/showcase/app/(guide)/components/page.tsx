@@ -1,5 +1,5 @@
 import { Gallery } from "../../../docs/Gallery";
-import Link from "next/link";
+import { GuideLink } from "../../../docs/GuideLink";
 import { ArrowRightIcon } from "@tact-ui/react";
 import { groups, slug } from "../../../docs/routes";
 export const metadata = { title: "Components" };
@@ -16,10 +16,10 @@ export default function Page() {
           <section key={group}>
             <h2>{group}</h2>
             {items.map((name) => (
-              <Link key={name} href={`/components/${slug(name)}`}>
+              <GuideLink key={name} href={`/components/${slug(name)}`}>
                 {name}
                 <ArrowRightIcon size={16} />
-              </Link>
+              </GuideLink>
             ))}
           </section>
         ))}

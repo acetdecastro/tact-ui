@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GuideLink } from "./GuideLink";
 import { ArrowUpRightIcon } from "@tact-ui/react";
 import { Code } from "./Code";
 import { version } from "../package.json";
@@ -9,7 +9,7 @@ export function Examples() {
   return (
     <div className="guide-examples">
       {examples.map(([route, brand, type]) => (
-        <Link key={route} href={`/examples/${route}`}>
+        <GuideLink key={route} href={`/examples/${route}`}>
           {brand === "Relay" ? (
             <RelayMark />
           ) : (
@@ -26,7 +26,7 @@ export function Examples() {
             <span>{type}</span>
           </div>
           <ArrowUpRightIcon />
-        </Link>
+        </GuideLink>
       ))}
     </div>
   );

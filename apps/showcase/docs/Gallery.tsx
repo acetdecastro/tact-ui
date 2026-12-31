@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { GuideLink } from "./GuideLink";
 import { useState } from "react";
 import { ArrowRightIcon, Select } from "@tact-ui/react";
 import { allComponents, slug } from "./routes";
@@ -22,12 +22,12 @@ export function Gallery() {
           />
         }
       />
-      <Link
+      <GuideLink
         className="flex items-center justify-end gap-2 text-tact-label min-h-11"
         href={`/components/${slug(current)}`}
       >
         View guide <ArrowRightIcon size={16} />
-      </Link>
+      </GuideLink>
     </div>
   );
 }

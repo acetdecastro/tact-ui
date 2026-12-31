@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { GuideLink } from "./GuideLink";
 import { useRef, useEffect, useId, useState } from "react";
 import {
   Button,
@@ -62,13 +62,10 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
       window.removeEventListener("tact-search", onSearch);
     };
   }, [open]);
-  // Keep a component visit scoped to its preview, including on wide screens.
-  const prefetch = path.startsWith("/components/") ? false : null;
   const nav = (
     <nav aria-label="Documentation">
       {pages.map(([href, name]) => (
-        <Link
-          prefetch={prefetch}
+        <GuideLink
           key={href}
           className="guide-nav-link"
           href={href}
@@ -80,14 +77,14 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
           }
         >
           {name}
-        </Link>
+        </GuideLink>
       ))}
     </nav>
   );
   return (
     <header className="guide-head">
       <div>
-        <Link prefetch={prefetch} href="/" className="tact-brand">
+        <GuideLink href="/" className="tact-brand">
           <svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor">
             {/* Cut through both tiles as the front tile moves. */}
             <clipPath id={tileCutout}>
@@ -103,7 +100,7 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
             </g>
           </svg>
           tact-ui
-        </Link>
+        </GuideLink>
         {nav}
         <div className="guide-actions">
           <Dialog
@@ -202,15 +199,14 @@ export function GuideLinks({ close }: { close?: () => void }) {
         <div key={group}>
           <p>{group}</p>
           {names.map((name) => (
-            <Link
-              prefetch={library ? false : null}
+            <GuideLink
               key={name}
               href={prefix + slug(name)}
               onClick={close}
               aria-current={path === prefix + slug(name) ? "page" : undefined}
             >
               {name}
-            </Link>
+            </GuideLink>
           ))}
         </div>
       ))}

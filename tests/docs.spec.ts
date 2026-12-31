@@ -78,6 +78,22 @@ test("Kubai stroke and size controls, default stillness, an opt-in animation and
   expect((await file).suggestedFilename()).toBe("Locks.tsx");
 });
 
+test("the component directory prefetches only the focused or hovered guide", async ({ page }) => {
+  test.skip(!!process.env.TACT_DEV, "Next.js prefetching runs in production builds");
+  const guides = new Set<string>();
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/components/")) guides.add(pathname);
+  });
+  await page.goto("/components", { waitUntil: "networkidle" });
+  expect(guides.size).toBe(0);
+  const gallery = page.locator(".guide-gallery");
+  await gallery.getByRole("link", { name: "Sidebar", exact: true }).focus();
+  await expect.poll(() => [...guides]).toEqual(["/components/sidebar"]);
+  await gallery.getByRole("link", { name: "CommandPalette", exact: true }).hover();
+  await expect.poll(() => [...guides]).toEqual(["/components/sidebar", "/components/command-palette"]);
+});
+
 test("gallery switches the live example and opens its source", async ({ page }) => {
   await page.goto("/components");
   await page.getByRole("combobox", { name: "Preview component" }).click();
