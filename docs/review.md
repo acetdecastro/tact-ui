@@ -1,6 +1,6 @@
 # Visual review and verification
 
-These are full-page Chromium screenshots of the local production app. Open any width to see the unscaled capture. The Playwright suite regenerates the files in [screenshots](screenshots/) after `npm run build` and `npm run test:browser`. Check differences visually before accepting changes.
+These are full-page Chromium screenshots of the local production app. Open any width to see the unscaled capture. After `npm run build`, run `npm run test:browser` to compare against the files in [screenshots](screenshots/). Follow [the review procedure](quality.md#web) before using `npm run screenshots:update`.
 
 ## Showcase captures
 
@@ -46,6 +46,15 @@ In the [Folio reader](http://localhost:3000/examples/reader), saving a corrected
 - **Data reconciliation** keeps the mockup’s ₱126,000 paid, ₱84,500 outstanding and ₱12,000 overdue. The outstanding figure includes the overdue amount. With 24 records and a payment in each of the prior five months, January contains 19 invoices. Twelve are paid, six are pending and one is overdue. The donut, legend and payment line use the same integer-centavo records. Dates are consistent with January 30, 2027.
 - **Interaction** follows the restrained page turn around five seconds into the supplied recording. A single object moves in response to the task. The typography and layout stay in place. The [Rema site](https://getrema.app/) and the recording informed this review. No Rema assets, fonts or recording were added to the app. The original movie remains in Downloads.
 - **Stateful actions** keep the target in place. In Chromium, [Save book](http://localhost:3000/docs/getting-started#stateful-action) stayed at 140 × 44 CSS pixels after activation. With the pointer still over Saved, text contrast rose from 1.41 to 14.30 in light mode and from 1.23 to 13.17 in dark mode. In Chromium, Firefox and WebKit we checked the checkmark drawing, the plus returning and keyboard focus through the [logging example](http://localhost:3000/components/button).
+
+## Version 2.4 review
+
+- The four reference compositions retain the established differences above. The new introduction uses working product previews, and dialog and scrollbar captures reflect the updated documentation shell. The release passed all 70 approved comparisons.
+- The four product presets are opt-in. The [theme guide](http://localhost:3000/docs/product-themes) demonstrates inherited appearance in overlays. Check the switch thumb with forced colors and enlarge text at 320px. The label and surrounding actions should still fit.
+- The local production checks passed 17 token tests, 92 unit tests and 201 Chromium tests. The 87 standalone examples include all eight product patterns. Packed CSS was 11,490 bytes gzip. All five page budgets passed. Plain React and Tailwind consumers installed from local tarballs.
+- The waitlist compiled from the extracted starter outside the workspace. The web upgrade from 2.3.0 retained waiting and seated parties. WebKit and Firefox also passed the add, reload, seat and return workflow, with layout checks in both appearances at the five review widths.
+- The original Swift examples compiled unchanged against the previous source package and the 2.4 archive. The package passed 13 tests on macOS and the iOS simulator. The iPhone catalog and waitlist launched on a paired iPhone using existing signing. The waitlist toolbar uses a labeled plus action to keep the action compact at larger text sizes. Automated UI checks cover the accessible name, error feedback and persistence.
+- Hands-on VoiceOver review remains pending. The starter stores local test data. Real identity, network, billing and upload integrations belong to each consuming product. See [the manual checklist](quality.md#manual-sign-off) before production sign-off.
 
 ## Version 2.0 review
 
@@ -93,7 +102,7 @@ In the [Folio reader](http://localhost:3000/examples/reader), saving a corrected
 - **Feedback.** Compare successful and failed syncs in the Toast guide. Expand the stack by pressing F6. Confirm the text describes each outcome and the failed sync has no stale Details action.
 - **Motion.** Only the indicator moves between tabs. The outgoing panel immediately leaves layout. The tooltip checks wait for all closing tips to disappear, including the brief overlap between sequential triggers.
 
-## Checks run locally
+## Earlier verification history
 
 - The token drift check, icon boundary check, Biome, strict TypeScript checks and Next production build completed. Two generations produced identical bytes in all six token outputs.
 - Twelve token tests covered aliases, malformed inputs, missing themes, collisions, deterministic output, adapter parity and contrast. The unit tests cover components, payment calculations, brand colors and Relay’s workspace and session behavior.
@@ -106,6 +115,6 @@ In the [Folio reader](http://localhost:3000/examples/reader), saving a corrected
 - The independent fixture checked archive integrity, installed the ZIP in a clean temporary directory, removed the extracted release and ran a clean offline reinstall from the lockfile. It type-checked, built and exercised both hosts in Chromium. The plain CSS build had no Tailwind installation. A second build used Tailwind. Both kept unrelated controls unchanged, loaded Sunghyun Sans Medium, inherited scoped theme, font overrides and density through Dialog and Popover, and retained only the eight icons used by the example.
 - Apple Swift 6.1.2 type-checked [the generated adapter](../packages/tokens/generated/TactTokens.swift) and the [SwiftUI example](swiftui.md) in strict Swift 6 mode. The parity checks cover 81 non-palette tokens, including 28 pairs of semantic colors.
 
-## Scope
+## Scope of earlier checks
 
 The main browser suite uses Chromium on macOS with emulated touch and color preferences. Relay’s 15 interaction tests also passed in WebKit and Firefox. Additional checks in those browsers covered keyboard search, fragment destinations, scoped appearance, suggestion fields and focus return. An earlier pass also checked sidebar wheel scrolling, Home and End inside Select and scrolling a long dialog. Firefox used the standard themed color fallback. Its headless runner hid the thumb, so its exact appearance was not inspected. Before shipping a specific product, repeat the task flows on physical devices with VoiceOver and in the target browser matrix. The checks here do not establish formal WCAG conformance. There is no remote storage or payment service.

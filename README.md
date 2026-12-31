@@ -1,8 +1,11 @@
-# tact-ui 2.3
+# tact-ui 2.4
 
-A local design system for independent React products. One set of portable tokens, a framework-independent React package and a Next.js application with interactive guides and five product examples.
+A local design system for React and SwiftUI products. Shared tokens drive both platforms. The web showcase includes interactive guides and five product examples. The iPhone catalog includes editable examples and their Swift source.
 
-For Apple platforms, add this checkout as a local Swift package. See [the SwiftUI guide](docs/swiftui.md) for TactTokens, TactUI and the three native examples.
+- **Web** — Start with [the component directory](http://localhost:3000/components) or a [working sign-in pattern](http://localhost:3000/docs/sign-in-and-setup). Search for Patterns to find all eight workflows.
+- **iOS** — Open [TactCatalog.xcodeproj](apps/ios/TactCatalog.xcodeproj) in Xcode. See [the SwiftUI guide](docs/swiftui.md) for TactTokens, TactUI and copyable examples.
+- **New products** — Compare [versioned themes](http://localhost:3000/docs/product-themes) for Folio, Ledger, Relay and Rezly. Try the same waitlist task in [two standalone starter apps](apps/showcase/starters/README.md).
+- **Maintainers** — Read [the contribution and compatibility policy](CONTRIBUTING.md) and [release checks](docs/quality.md).
 
 ## Start here
 
@@ -57,13 +60,13 @@ See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contribu
 
 ## Install in a separate app
 
-Run `npm run pack:local` here and extract `artifacts/tact-ui-2.3.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
+Run `npm run pack:local` for the [React and SwiftUI release archives](docs/distribution.md) and the two-platform starter ZIP. For React, extract `artifacts/tact-ui-2.4.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
 
 ```sh
-node "/path/to/tact-ui-2.3.0/install.mjs"
+node "/path/to/tact-ui-2.4.0/install.mjs"
 ```
 
-Keep the two archives under `vendor/tact-ui/2.3.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
+Keep the two archives under `vendor/tact-ui/2.4.0/` with the consumer manifest and lockfile. Both packages also support installation together from their local tarballs. They are unpublished. See [installation and upgrades](docs/distribution.md), [migration guide](MIGRATION.md) and [release notes](CHANGELOG.md).
 
 In plain React import the stylesheets once in your entry module. Here is a working example that can also live in a Next.js client component. For the App Router, move both stylesheet imports into `app/layout.tsx`. Keep the client directive on files that own interactions.
 
@@ -234,7 +237,7 @@ After a registry change inspect every icon including hidden affordances, verify 
 
 ## Verification
 
-Install Chromium once with `npx playwright install chromium`. The full suite is `npm run verify`. It needs an available localhost port 3179 and npm access for the independent fixture. Swift verification is separate.
+Install Chromium once with `npx playwright install chromium`. The full suite is `npm run verify`. It needs an available localhost port 3179 and npm access for the independent fixture. Run the [native checks](docs/quality.md#apple-platforms) separately on macOS.
 
 | Command | Purpose |
 | --- | --- |
@@ -249,13 +252,15 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 | `npm test` | Token, contrast, parity, financial and React interaction checks |
 | `npm run build` | Validate tokens and build packages and the production Next app |
 | `npm start` | Serve the production build |
-| `npm run test:browser` | After building, start an isolated production server and run Playwright, axe and screenshots |
-| `npm run test:consumer` | Pack both packages and verify plain React and Tailwind production builds outside the monorepo |
-| `npm run pack:local` | Write both versioned tarballs and an installable ZIP to the ignored artifacts directory |
+| `npm run test:browser` | After building, run Playwright, axe, snapshot comparisons and page size budgets |
+| `npm run test:consumer` | Test plain React, Tailwind and a standalone waitlist against installed packages |
+| `npm run screenshots:update` | Refresh the 70 browser baselines after [review](docs/quality.md#web) |
+| `npm run test:ios` | Test Swift packages and both iOS apps in an isolated simulator |
+| `npm run pack:local` | Write web, SwiftUI and Rezly ZIPs with SHA-256 checksums in the ignored artifacts directory |
 
-[CI](.github/workflows/verify.yml) runs the web checks on Linux, builds the release bundle and checks Swift on macOS. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
+[CI](.github/workflows/verify.yml) runs the browser comparisons on macOS, builds the release archives and runs the Swift and simulator suites. The workflow has read-only repository permissions. Releases stay local until a maintainer chooses to distribute them.
 
-### Local 2.3.0
+### Local 2.4.0
 
 The [MIT license](LICENSE) covers tact-ui. See [third-party notices](packages/react/NOTICE.md) for bundled assets. The installed package includes an offline API and design reference at `@tact-ui/react/catalog.json`. Optional entry points are `@tact-ui/react/calendar`, `@tact-ui/react/charts` and `@tact-ui/react/data-table`.
 
