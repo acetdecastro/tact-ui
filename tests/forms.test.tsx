@@ -67,6 +67,28 @@ test("a multiline control preserves Field feedback, native text limits and its r
   expect(values()).toEqual({ note: "A\nBoo" });
 });
 
+test("a textarea keeps the caller’s description alongside changing Field feedback", () => {
+  const editor = (error?: string) => (
+    <Field label="Note" hint="Shared with your team." error={error}>
+      <Textarea aria-describedby="limit" aria-invalid={false} />
+      <span id="limit">Up to 160 characters.</span>
+    </Field>
+  );
+  const { rerender } = render(editor());
+  const note = screen.getByRole("textbox", {
+    name: "Note",
+    description: "Up to 160 characters. Shared with your team.",
+  });
+  rerender(editor("Add a note."));
+  expect(note.getAttribute("aria-invalid")).toBe("true");
+  const alert = screen.getByRole("alert");
+  expect(note.getAttribute("aria-describedby")?.split(" ")).toContain(alert.id);
+  rerender(editor());
+  expect(note.getAttribute("aria-invalid")).toBe("false");
+  expect(note.getAttribute("aria-describedby")?.split(" ")).not.toContain(alert.id);
+  expect(screen.getByRole("textbox", { description: /160 characters. Shared/ })).toBe(note);
+});
+
 test("NumberField steps in bounds and submits an unformatted value", async () => {
   const user = userEvent.setup();
   render(

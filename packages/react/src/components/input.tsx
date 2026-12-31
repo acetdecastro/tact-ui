@@ -71,6 +71,8 @@ export function Textarea({
   id,
   name,
   disabled,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
   onValueChange,
   rows = 4,
   ...props
@@ -82,6 +84,8 @@ export function Textarea({
       id={id}
       name={name}
       disabled={disabled}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange}
