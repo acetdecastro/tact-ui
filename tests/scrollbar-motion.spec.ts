@@ -187,77 +187,86 @@ test("rapid reversals interpolate from the painted frame and settle without a si
     /ease-in-out|cubic-bezier\(0.42, 0, 0.58, 1\)/,
   );
 
-  // Stretch the clock for low-frame-rate CI. WebKit synchronizes ordinary
-  // screenshots by invalidating styles, so collect live compositor frames.
-  await rail.evaluate((el) => el.style.setProperty("--tact-duration-scrollbar", "640ms"));
-  const frames: string[] = [];
+  // WebKit invalidates scrollbar styles during screenshots. Sample its live
+  // compositor instead, holding each midpoint until a frame actually arrives.
+  const duration = 1600;
+  await rail.evaluate(
+    (el, ms) => el.style.setProperty("--tact-duration-scrollbar", `${ms}ms`),
+    duration,
+  );
+  let frame: Buffer | undefined;
   if (browserName !== "firefox") {
     await page.screencast.start({
       size: { width: 1200, height: 805 },
       quality: 100,
       fps: 30,
       onFrame: ({ data }) => {
-        frames.push(`data:image/jpeg;base64,${data.toString("base64")}`);
+        frame = data;
       },
     });
   }
+  const painted = async (expected: number) => {
+    if (browserName === "firefox") return;
+    // Allow JPEG rounding, including when tracing downsamples the frame.
+    await expect
+      .poll(async () => {
+        if (!frame) return Number.NaN;
+        return page.evaluate(
+          async ({ url, x, y }) => {
+            const ctx = document.createElement("canvas").getContext("2d");
+            if (!ctx) throw new Error("Missing canvas");
+            const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+            ctx.drawImage(bitmap, -x, -y, 1200, 805);
+            bitmap.close();
+            return ctx.getImageData(0, 0, 1, 1).data[0];
+          },
+          { url: `data:image/jpeg;base64,${frame.toString("base64")}`, x, y },
+        );
+      })
+      .toBeCloseTo(expected, -1);
+  };
   const move = (left: number) => page.mouse.move(left, y);
   const outside = x + 52;
-  await move(x - 50);
-  await rail.evaluate(async (el) => {
-    const fade = el
-      .getAnimations()
-      .find((a) => (a as CSSTransition).transitionProperty === "--tact-thumb-y");
-    if (!fade) throw new Error("No thumb transition");
-    await fade.finished;
-  });
-  const fadeInEnd = frames.length;
-  await move(x);
-  await rail.evaluate(async (el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-  const hoverEnd = frames.length;
-  await move(outside);
-  await rail.evaluate(async (el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-  if (browserName !== "firefox") {
-    await page.screencast.stop();
-    const colors = await page.evaluate(
-      async ({ frames, x, y }) => {
-        const ctx = document.createElement("canvas").getContext("2d");
-        if (!ctx) throw new Error("Missing canvas");
-        const values = [];
-        for (const url of frames) {
-          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
-          // Trace recording can downsample the frame. Restore CSS pixel coordinates.
-          ctx.drawImage(bitmap, -x, -y, 1200, 805);
-          bitmap.close();
-          values.push(ctx.getImageData(0, 0, 1, 1).data[0]);
-        }
-        return values;
-      },
-      { frames, x, y },
-    );
-    expect(
-      colors.slice(0, fadeInEnd).some((c) => c > 205 && c < 248),
-      colors.join(),
-    ).toBe(true);
-    expect(
-      colors.slice(fadeInEnd, hoverEnd).some((c) => c > 183 && c < 195),
-      colors.join(),
-    ).toBe(true);
-    expect(
-      colors.slice(hoverEnd).some((c) => c > 205 && c < 248),
-      colors.join(),
-    ).toBe(true);
+  const pauseHalfway = () =>
+    rail.evaluate((el, ms) => {
+      const animations = el.getAnimations();
+      if (!animations.some((a) => (a as CSSTransition).transitionProperty === "--tact-thumb-y")) {
+        throw new Error("No thumb transition");
+      }
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = ms / 2;
+      }
+      return getComputedStyle(el).getPropertyValue("--tact-thumb-y");
+    }, duration);
+
+  try {
+    // Fade in, darken on hover, then fade out. Check actual pixels at 50% and 100%.
+    for (const [left, midpoint, end] of [
+      [x - 50, 226, 198],
+      [x, 189, 180],
+      [outside, 218, 255],
+    ]) {
+      await move(left);
+      // Firefox owns hover on overlay scrollbars and may start no CSS transition.
+      if (browserName !== "firefox" || left !== x) await pauseHalfway();
+      await painted(midpoint);
+      await rail.evaluate((el) =>
+        Promise.all(
+          el.getAnimations().map((a) => {
+            a.play();
+            return a.finished;
+          }),
+        ),
+      );
+      await painted(end);
+    }
+  } finally {
+    if (browserName !== "firefox") await page.screencast.stop();
   }
 
   await move(x - 50);
-  // Freeze a real transition halfway, then reverse it with a pointer exit.
-  const halfway = await rail.evaluate((el) => {
-    for (const animation of el.getAnimations()) {
-      animation.pause();
-      animation.currentTime = 320;
-    }
-    return getComputedStyle(el).getPropertyValue("--tact-thumb-y");
-  });
+  const halfway = await pauseHalfway();
   await move(outside);
   const reverse = await rail.evaluate((el) => {
     const fade = el
@@ -266,7 +275,7 @@ test("rapid reversals interpolate from the painted frame and settle without a si
     return fade?.effect?.getTiming().duration;
   });
   expect(halfway).toContain("0.12");
-  expect(Number(reverse)).toBeCloseTo(320, 0);
+  expect(Number(reverse)).toBeCloseTo(duration / 2, 0);
   await move(x - 20);
   await move(outside);
   await expect(rail).toHaveCSS("--tact-thumb-y", clear);
