@@ -7,7 +7,8 @@ import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import metadata from "../package.json" with { type: "json" };
 import type { SearchData } from "./search-index.ts";
 import { guides } from "./registry.ts";
-import { groups, links, slug } from "./routes.ts";
+import { patterns } from "./patterns.ts";
+import { groups, links, slug, isPattern, patternFiles } from "./routes.ts";
 
 const root = join(process.cwd(), "../..");
 const adapter = readFileSync(join(root, "packages/react/src/icons.tsx"), "utf8");
@@ -48,6 +49,9 @@ for (const [group, names] of Object.entries(groups)) {
 export const catalog = {
   version: metadata.version,
   components,
+  patterns: links.flatMap(({ name, href }) =>
+    isPattern(name) ? [{ name, href, file: patternFiles[name], ...patterns[name] }] : [],
+  ),
   tokens,
   productThemes,
   icons,
@@ -82,12 +86,17 @@ const aliases: Record<string, string> = {
 
 export const searchData: SearchData = {
   pages: [
-    ...links.map(({ name, href }) => ({
-      name,
-      href,
-      group: href.startsWith("/examples") ? "Example" : (guides[name]?.group ?? "Guide"),
-      aliases: [aliases[name], ...(related[name] ?? [])].filter(Boolean).join(" "),
-    })),
+    ...links.map(({ name, href }) => {
+      if (isPattern(name)) {
+        return { name, href, group: "Pattern", aliases: `patterns ${patterns[name].aliases}` };
+      }
+      return {
+        name,
+        href,
+        group: href.startsWith("/examples") ? "Example" : (guides[name]?.group ?? "Guide"),
+        aliases: [aliases[name], ...(related[name] ?? [])].filter(Boolean).join(" "),
+      };
+    }),
     {
       name: "Scrollbars",
       group: "Layout",

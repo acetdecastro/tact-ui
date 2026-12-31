@@ -1,8 +1,21 @@
 "use client";
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import type { patternFiles, PatternName } from "./routes";
+
+const patterns = {
+  SignIn: dynamic(() => import("./previews/SignIn")),
+  ProfileSettings: dynamic(() => import("./previews/ProfileSettings")),
+  WorkspaceAccess: dynamic(() => import("./previews/WorkspaceAccess")),
+  PlanChange: dynamic(() => import("./previews/PlanChange")),
+  ApplicationShell: dynamic(() => import("./previews/ApplicationShell")),
+  SearchRecords: dynamic(() => import("./previews/SearchRecords")),
+  Attachments: dynamic(() => import("./previews/Attachments")),
+  DraftRecovery: dynamic(() => import("./previews/DraftRecovery")),
+} satisfies Record<(typeof patternFiles)[PatternName], ComponentType>;
 
 export const components: Record<string, ComponentType> = {
+  ...patterns,
   Sidebar: dynamic(() => import("./previews/Sidebar").then((m) => m.SidebarExample)),
   NavigationGroup: dynamic(() =>
     import("./previews/NavigationGroup").then((m) => m.NavigationGroupExample),

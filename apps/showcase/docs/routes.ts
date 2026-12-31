@@ -1,3 +1,20 @@
+export const patternFiles = {
+  "Sign in and setup": "SignIn",
+  "Profile settings": "ProfileSettings",
+  "Workspace access": "WorkspaceAccess",
+  "Billing and plans": "PlanChange",
+  "Application shell": "ApplicationShell",
+  "Search and filters": "SearchRecords",
+  "File attachments": "Attachments",
+  "Offline recovery": "DraftRecovery",
+} as const;
+
+export type PatternName = keyof typeof patternFiles;
+
+export function isPattern(name: string): name is PatternName {
+  return Object.hasOwn(patternFiles, name);
+}
+
 export const sections = {
   "Start here": ["Getting started", "Installation", "Design philosophy"],
   Foundations: [
@@ -11,6 +28,7 @@ export const sections = {
     "Iconography",
   ],
   Guides: ["Layout patterns", "Theming", "Product themes", "Tailwind CSS", "Accessibility"],
+  Patterns: Object.keys(patternFiles),
 };
 export const groups = {
   Navigation: ["Sidebar", "NavigationGroup", "Breadcrumbs", "CommandPalette"],

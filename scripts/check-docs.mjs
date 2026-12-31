@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as reactPackage from "@tact-ui/react";
-import { allComponents, links } from "../apps/showcase/docs/routes.ts";
+import { allComponents, links, patternFiles } from "../apps/showcase/docs/routes.ts";
 import { destinations } from "../apps/showcase/docs/search-index.ts";
 import {
   installCode,
@@ -42,7 +42,8 @@ try {
       assert(Object.hasOwn(reactPackage, symbol), `Missing public export for ${name}: ${symbol}`);
     }
   }
-  const examples = await Promise.all(allComponents.map(async (name) => [name, await exampleCode(name)]));
+  const modules = [...allComponents, ...Object.values(patternFiles)];
+  const examples = await Promise.all(modules.map(async (name) => [name, await exampleCode(name)]));
   examples.push(
     ["SaveBook", readFileSync("docs/SaveBook.tsx", "utf8")],
     ["Install", installCode],

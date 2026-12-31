@@ -10,5 +10,11 @@ export async function GET() {
       example: await exampleCode(guide.name),
     })),
   );
-  return Response.json({ ...catalog, components });
+  const patterns = await Promise.all(
+    catalog.patterns.map(async (pattern) => ({
+      ...pattern,
+      example: await exampleCode(pattern.file),
+    })),
+  );
+  return Response.json({ ...catalog, components, patterns });
 }
