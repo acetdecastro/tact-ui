@@ -26,10 +26,14 @@ test("search opens a copyable sign-in flow and an incorrect code keeps the email
   await expect(page.getByRole("heading", { name: "Enter your code" })).toBeFocused();
   const code = page.getByLabel("Six-digit code");
   await code.fill("111111");
-  await code.press("Enter");
+  await page.getByRole("button", { name: "Verify code" }).press("Enter");
   await expect(page.locator(".guide-preview").getByText(/Check the code/)).toBeVisible();
+  await expect(code).toBeFocused();
+  await expect(code).toHaveAttribute("aria-invalid", "true");
+  await expect(code).toHaveAccessibleDescription(/Check the code/);
   await expect(page.getByText(/Preview code for kai@example.com/)).toBeVisible();
   await code.fill("381504");
+  await expect(code).not.toHaveAttribute("aria-invalid", "true");
   await code.press("Enter");
   await page.getByLabel("Display name").fill("Kai");
   await page.getByRole("button", { name: "Save profile" }).click();
@@ -62,6 +66,7 @@ test("profile edits save together and discard restores the saved preferences", a
   await name.fill("Draft");
   await profile.getByRole("switch").click();
   await profile.getByRole("button", { name: "Discard" }).click();
+  await expect(name).toBeFocused();
   await expect(name).toHaveValue("Kai Reyes");
   await expect(profile.getByRole("switch")).not.toBeChecked();
 });
@@ -167,8 +172,9 @@ test("draft survives a failed request and a real network interruption", async ({
   const editor = await preview(page, "Offline recovery");
   const note = editor.getByLabel("Project note");
   await note.fill("Review Friday");
-  await editor.getByRole("button", { name: "Save note" }).click();
+  await editor.getByRole("button", { name: "Save note" }).press("Enter");
   await expect(editor).toContainText("Couldn’t save.");
+  await expect(editor.getByRole("button", { name: "Retry save" })).toBeFocused();
   await context.setOffline(true);
   await expect(editor.getByRole("button", { name: "Retry save" })).toBeDisabled();
   await expect(editor).toContainText("You’re offline");

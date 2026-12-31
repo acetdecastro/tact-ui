@@ -66,6 +66,7 @@ export function DraftRecovery({
         <Button
           onClick={submit}
           loading={pending}
+          focusableWhenDisabled={pending || result === "saved"}
           disabled={offline || !draft.trim() || result === "saved"}
           alternate={{ when: result === "failed", content: "Retry save" }}
         >

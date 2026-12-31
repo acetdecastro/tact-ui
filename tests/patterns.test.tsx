@@ -1,12 +1,72 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { Attachments } from "../apps/showcase/docs/previews/Attachments";
 import { ProfileSettings } from "../apps/showcase/docs/previews/ProfileSettings";
 import { SearchRecords } from "../apps/showcase/docs/previews/SearchRecords";
+import { SignIn } from "../apps/showcase/docs/previews/SignIn";
 
 afterEach(cleanup);
+
+test("rejected sign-in inputs receive focus and request failures stay separate", async () => {
+  const user = userEvent.setup();
+  const verifyCode = vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true);
+  const saveName = vi.fn().mockRejectedValueOnce(new Error("Offline")).mockResolvedValue(undefined);
+  render(<SignIn service={{ sendCode: async () => {}, verifyCode, saveName }} />);
+  await user.type(screen.getByLabelText("Email address"), "kai@example.com{Enter}");
+  const code = await screen.findByLabelText("Six-digit code");
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading")));
+  await user.type(code, "111111");
+  await user.click(screen.getByRole("button", { name: "Verify code" }));
+  await waitFor(() => expect(document.activeElement).toBe(code));
+  expect(code.getAttribute("aria-invalid")).toBe("true");
+  expect(screen.getByRole("textbox", { description: /Check the code/ })).toBe(code);
+  await user.clear(code);
+  expect(screen.queryByRole("alert")).toBeNull();
+  await user.type(code, "123456{Enter}");
+  const name = await screen.findByLabelText("Display name");
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading")));
+  await user.type(name, "   ");
+  const save = screen.getByRole("button", { name: "Save profile" });
+  await user.click(save);
+  await waitFor(() => expect(document.activeElement).toBe(name));
+  expect(screen.getByRole("textbox", { description: /Enter your display name/ })).toBe(name);
+  expect(saveName).not.toHaveBeenCalled();
+  await user.type(name, "Kai");
+  await user.click(save);
+  await screen.findByText(/couldn’t complete/);
+  expect(name.getAttribute("aria-invalid")).not.toBe("true");
+  expect(document.activeElement).toBe(save);
+  await user.keyboard("{Enter}");
+  await screen.findByRole("heading", { name: "Welcome, Kai" });
+  expect(saveName).toHaveBeenLastCalledWith("Kai");
+});
+
+test("a slow profile save retains keyboard focus and suppresses repeat activation", async () => {
+  const user = userEvent.setup();
+  const initial = { name: "Mia", digest: false };
+  let fail!: (error: Error) => void;
+  const request = new Promise<typeof initial>((_, reject) => {
+    fail = reject;
+  });
+  const save = vi.fn(() => request);
+  render(<ProfileSettings initial={initial} save={save} />);
+  const name = screen.getByLabelText("Display name");
+  await user.type(name, " Reyes");
+  const submit = screen.getByRole("button", { name: "Save changes" });
+  await user.click(submit);
+  expect(document.activeElement).toBe(submit);
+  expect(submit.getAttribute("aria-busy")).toBe("true");
+  expect(submit.getAttribute("aria-disabled")).toBe("true");
+  await user.keyboard("{Enter} ");
+  expect(save).toHaveBeenCalledOnce();
+  fail(new Error("Offline"));
+  await screen.findByText(/Couldn’t save/);
+  expect(document.activeElement).toBe(submit);
+  await user.click(screen.getByRole("button", { name: "Discard" }));
+  expect(document.activeElement).toBe(name);
+});
 
 test("attachments submit FormData and preserve the same files for a failed upload retry", async () => {
   const user = userEvent.setup();

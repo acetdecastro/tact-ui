@@ -99,7 +99,7 @@ export function PlanChange({ initial, change }: { initial: Plan; change(plan: Pl
             <DialogClose variant="ghost" disabled={pending}>
               Cancel
             </DialogClose>
-            <Button loading={pending} onClick={confirm}>
+            <Button loading={pending} focusableWhenDisabled onClick={confirm}>
               Confirm change
             </Button>
           </>

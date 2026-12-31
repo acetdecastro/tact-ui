@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Avatar,
   Button,
@@ -24,6 +24,7 @@ export function ProfileSettings({
 }) {
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);
+  const name = useRef<HTMLInputElement>(null);
   const [result, setResult] = useState<"editing" | "saving" | "saved" | "failed">("editing");
   const pending = result === "saving";
   const dirty = draft.name !== saved.name || draft.digest !== saved.digest;
@@ -58,6 +59,7 @@ export function ProfileSettings({
         />
         <Field label="Display name" error={!draft.name.trim() && "Enter a display name."}>
           <TextInput
+            ref={name}
             value={draft.name}
             required
             maxLength={80}
@@ -82,10 +84,23 @@ export function ProfileSettings({
           Email me a weekly summary
         </Label>
         <Inline gap="sm">
-          <Button type="submit" loading={pending} disabled={!dirty || !draft.name.trim()}>
+          <Button
+            type="submit"
+            loading={pending}
+            focusableWhenDisabled={pending || result === "saved"}
+            disabled={!dirty || !draft.name.trim()}
+          >
             Save changes
           </Button>
-          <Button type="button" variant="ghost" disabled={!dirty || pending} onClick={() => edit(saved)}>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={!dirty || pending}
+            onClick={() => {
+              edit(saved);
+              name.current?.focus();
+            }}
+          >
             Discard
           </Button>
         </Inline>

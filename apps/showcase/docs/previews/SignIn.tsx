@@ -24,11 +24,25 @@ export function SignIn({ service, sampleCode }: { service: SignInService; sample
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [fieldError, setFieldError] = useState("");
   const [pending, setPending] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+
+  function rejectInput(message: string) {
+    setFieldError(message);
+    // Wait until the error describes the input. Leave focus alone if the user moved on.
+    requestAnimationFrame(() => {
+      const input = field.current;
+      if (document.activeElement === document.body || input?.form?.contains(document.activeElement)) {
+        input?.focus();
+      }
+    });
+  }
 
   function move(next: typeof step) {
     setError("");
+    setFieldError("");
     setCode("");
     setStep(next);
     requestAnimationFrame(() => heading.current?.focus());
@@ -38,6 +52,7 @@ export function SignIn({ service, sampleCode }: { service: SignInService; sample
     event.preventDefault();
     if (pending) return;
     setError("");
+    setFieldError("");
     setPending(true);
     try {
       if (step === "email") {
@@ -45,10 +60,10 @@ export function SignIn({ service, sampleCode }: { service: SignInService; sample
         move("code");
       } else if (step === "code") {
         if (await service.verifyCode(email, code)) move("profile");
-        else setError("Check the code or request a new one.");
+        else rejectInput("Check the code or request a new one.");
       } else if (step === "profile") {
         if (!name.trim()) {
-          setError("Enter your display name.");
+          rejectInput("Enter your display name.");
           return;
         }
         await service.saveName(name.trim());
@@ -88,8 +103,10 @@ export function SignIn({ service, sampleCode }: { service: SignInService; sample
           <Field
             label="Six-digit code"
             hint={sampleCode ? `Preview code for ${email} · ${sampleCode}` : `Sent to ${email}`}
+            error={fieldError}
           >
             <TextInput
+              ref={field}
               autoComplete="one-time-code"
               inputMode="numeric"
               pattern="[0-9]{6}"
@@ -97,19 +114,26 @@ export function SignIn({ service, sampleCode }: { service: SignInService; sample
               readOnly={pending}
               maxLength={6}
               value={code}
-              onValueChange={setCode}
+              onValueChange={(next) => {
+                setFieldError("");
+                setCode(next);
+              }}
             />
           </Field>
         )}
         {step === "profile" && (
-          <Field label="Display name" hint="Shown to your teammates">
+          <Field label="Display name" hint="Shown to your teammates" error={fieldError}>
             <TextInput
+              ref={field}
               required
               autoComplete="name"
               maxLength={60}
               readOnly={pending}
               value={name}
-              onValueChange={setName}
+              onValueChange={(next) => {
+                setFieldError("");
+                setName(next);
+              }}
             />
           </Field>
         )}
@@ -117,7 +141,7 @@ export function SignIn({ service, sampleCode }: { service: SignInService; sample
           <Text tone="secondary">Your workspace is ready.</Text>
         ) : (
           <Inline gap="sm">
-            <Button type="submit" loading={pending}>
+            <Button type="submit" loading={pending} focusableWhenDisabled>
               {step === "email" ? "Send code" : step === "code" ? "Verify code" : "Save profile"}
             </Button>
             {step === "code" && (
