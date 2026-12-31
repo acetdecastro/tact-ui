@@ -103,16 +103,17 @@ export function isDate(value: unknown): value is string {
   );
 }
 
+const dateOptions = { timeZone: "UTC", day: "numeric", month: "short" } as const;
+const shortDate = new Intl.DateTimeFormat("en-GB", dateOptions);
+const fullDate = new Intl.DateTimeFormat("en-GB", { ...dateOptions, year: "numeric" });
+
 export function formatDate(due: string | null) {
   if (!due) return "No date";
   if (due === TODAY) return "Today";
   if (due === tomorrow) return "Tomorrow";
-  return new Date(due).toLocaleDateString("en-GB", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: due.slice(0, 4) === TODAY.slice(0, 4) ? undefined : "numeric",
-  });
+  const format = due.slice(0, 4) === TODAY.slice(0, 4) ? shortDate : fullDate;
+  const date = new Date(due);
+  return Number.isNaN(date.getTime()) ? date.toString() : format.format(date);
 }
 
 export type Filters = { project: string; assignee: string; due: string; status: string };
@@ -133,7 +134,10 @@ function matchesDate(due: string | null, filter: string) {
   }
 }
 
-export function filterTasks(workspace: Workspace, filters: Partial<Filters> = emptyFilters) {
+export function filterTasks(
+  workspace: Pick<Workspace, "tasks">,
+  filters: Partial<Filters> = emptyFilters,
+) {
   const { project, assignee, due, status } = filters;
   return workspace.tasks.filter(
     (task) =>
@@ -144,32 +148,89 @@ export function filterTasks(workspace: Workspace, filters: Partial<Filters> = em
   );
 }
 
-export function openByDeadline(workspace: Workspace) {
-  // ISO dates sort chronologically. Keep tasks without dates at the end.
-  return filterTasks(workspace, { status: "open" }).sort((a, b) => {
-    if (a.due === b.due) return 0;
-    if (!a.due) return 1;
-    if (!b.due) return -1;
-    return a.due < b.due ? -1 : 1;
-  });
+// ISO dates sort chronologically. Keep tasks without dates at the end.
+function byDeadline(a: Task, b: Task) {
+  if (a.due === b.due) return 0;
+  if (!a.due) return 1;
+  if (!b.due) return -1;
+  return a.due < b.due ? -1 : 1;
 }
 
-export function progress(workspace: Workspace, projectId: string) {
-  const tasks = workspace.tasks.filter((task) => task.projectId === projectId);
-  const total = tasks.length;
-  const done = tasks.filter((task) => task.status === "done").length;
+export function openByDeadline(workspace: Pick<Workspace, "tasks">) {
+  return filterTasks(workspace, { status: "open" }).sort(byDeadline);
+}
+
+function counts(done: number, total: number) {
   const status: "empty" | "active" | "complete" =
     total === 0 ? "empty" : total === done ? "complete" : "active";
   return { done, total, status };
 }
 
+export function progress(workspace: Workspace, projectId: string) {
+  const tasks = workspace.tasks.filter((task) => task.projectId === projectId);
+  return counts(tasks.filter((task) => task.status === "done").length, tasks.length);
+}
+
+export type ProjectSummary = {
+  project: Project;
+  counts: ReturnType<typeof counts>;
+  next?: Task;
+  contributors: Member[];
+};
+
+// Build the project list, dashboard and health report from the same workspace snapshot.
+export function summarizeProjects(workspace: Workspace) {
+  const projects = new Map<string, ProjectSummary>();
+  for (const project of workspace.projects) {
+    projects.set(project.id, { project, counts: counts(0, 0), contributors: [] });
+  }
+  const assignments = new Map(workspace.members.map(({ id }) => [id, new Set<ProjectSummary>()]));
+  const due: Task[] = [];
+  let done = 0;
+  for (const task of workspace.tasks) {
+    const row = projects.get(task.projectId);
+    if (!row) continue;
+    row.counts.total++;
+    if (task.status === "done") {
+      row.counts.done++;
+      done++;
+    } else {
+      if (task.due === TODAY) due.push(task);
+      if (!row.next || byDeadline(task, row.next) < 0) row.next = task;
+    }
+    const { assigneeId } = task;
+    if (assigneeId !== null) assignments.get(assigneeId)?.add(row);
+  }
+  // Preserve the roster order even when tasks are reordered or reassigned.
+  for (const member of workspace.members) {
+    for (const row of assignments.get(member.id) ?? []) row.contributors.push(member);
+  }
+  let active = 0;
+  for (const row of projects.values()) {
+    row.counts = counts(row.counts.done, row.counts.total);
+    if (row.counts.status === "active") active++;
+  }
+  return { projects, due, totals: { due: due.length, active, done } };
+}
+
 export function stats(workspace: Workspace) {
-  return {
-    due: filterTasks(workspace, { status: "open", due: "today" }).length,
-    active: workspace.projects.filter((project) => progress(workspace, project.id).status === "active")
-      .length,
-    done: filterTasks(workspace, { status: "done" }).length,
-  };
+  return summarizeProjects(workspace).totals;
+}
+
+export function teamWorkload(workspace: Workspace) {
+  const people = new Map<string, Member & { open: number; next?: Task }>();
+  for (const { id, name } of workspace.members) people.set(id, { id, name, open: 0 });
+  people.set("unassigned", { id: "unassigned", name: "Unassigned", open: 0 });
+  let maximum = 1;
+  for (const task of workspace.tasks) {
+    if (task.status === "done") continue;
+    const row = people.get(task.assigneeId ?? "unassigned");
+    if (!row) continue;
+    row.open++;
+    maximum = Math.max(maximum, row.open);
+    if (!row.next || byDeadline(task, row.next) < 0) row.next = task;
+  }
+  return { people: Array.from(people.values()), maximum };
 }
 
 function upsert<T extends { id: string }>(rows: T[], row: T) {

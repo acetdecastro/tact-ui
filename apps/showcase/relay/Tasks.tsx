@@ -21,7 +21,7 @@ import {
   TableHeader,
   DataTableRow,
 } from "@tact-ui/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SavedViews } from "../components/SavedViews";
 import { useColumnWidths, ColumnPicker, useSelection } from "../components/Selection";
@@ -38,6 +38,7 @@ const dates = [
   { value: "upcoming", label: "Upcoming" },
   { value: "none", label: "No date" },
 ];
+const titleOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 export function TaskDate({ task }: { task: Task }) {
   if (!task.due) return "No date";
@@ -74,21 +75,33 @@ export function TaskList({
   const [search, setSearch] = useState("");
   const [order, setOrder] = useState(byDeadline ? "due-asc" : "default");
   const query = search.trim().toLowerCase();
-  const projects = new Map(workspace.projects.map((project) => [project.id, project.name]));
-  const visible = tasks.filter(
-    (task) =>
-      task.title.toLowerCase().includes(query) ||
-      (!inProject && projects.get(task.projectId)?.toLowerCase().includes(query)),
+  const projects = useMemo(
+    () => new Map(workspace.projects.map((project) => [project.id, project.name])),
+    [workspace.projects],
   );
+  const members = useMemo(
+    () => new Map(workspace.members.map((member) => [member.id, member.name])),
+    [workspace.members],
+  );
+  const pending = new Set(pendingIds);
   const ascending = order.endsWith("-asc");
-  if (order !== "default")
-    visible.sort((a, b) => {
-      const sign = ascending ? 1 : -1;
-      if (order.startsWith("title"))
-        return sign * a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true });
+  const visible = useMemo(() => {
+    const matches = query
+      ? tasks.filter(
+          (task) =>
+            task.title.toLowerCase().includes(query) ||
+            (!inProject && projects.get(task.projectId)?.toLowerCase().includes(query)),
+        )
+      : tasks;
+    // The deadlines report supplies tasks in ascending order already.
+    if (order === "default" || (byDeadline && order === "due-asc")) return matches;
+    const sign = ascending ? 1 : -1;
+    return [...matches].sort((a, b) => {
+      if (order.startsWith("title")) return sign * titleOrder.compare(a.title, b.title);
       if (!a.due || !b.due) return Number(!a.due) - Number(!b.due);
       return sign * a.due.localeCompare(b.due);
     });
+  }, [query, tasks, projects, inProject, order, ascending, byDeadline]);
 
   const selection = useSelection(
     visible.map((task) => task.id),
@@ -231,14 +244,15 @@ export function TaskList({
             {visible.map((task) => {
               const done = task.status === "done";
               const project = projects.get(task.projectId);
-              const owner = workspace.members.find((member) => member.id === task.assigneeId);
+              const owner = task.assigneeId && members.get(task.assigneeId);
+              const busy = pending.has(task.id);
               const toggleId = `relay-toggle-${task.id}`;
               return (
                 <DataTableRow
                   key={task.id}
                   selected={selection.selected.has(task.id)}
                   data-status={task.status}
-                  aria-busy={pendingIds.includes(task.id) || undefined}
+                  aria-busy={busy || undefined}
                 >
                   <TableCell>
                     <div className="relay-task">
@@ -267,9 +281,7 @@ export function TaskList({
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell hidden={hidden.includes("Assignee")}>
-                    {owner?.name ?? "Unassigned"}
-                  </TableCell>
+                  <TableCell hidden={hidden.includes("Assignee")}>{owner ?? "Unassigned"}</TableCell>
                   <TableCell>
                     <TaskDate task={task} />
                   </TableCell>
@@ -277,9 +289,7 @@ export function TaskList({
                     <Status
                       tone={done ? "success" : task.status === "in-progress" ? "information" : "neutral"}
                     >
-                      {pendingIds.includes(task.id)
-                        ? "Saving…"
-                        : taskStatuses.find((item) => item.value === task.status)?.label}
+                      {busy ? "Saving…" : taskStatuses.find((item) => item.value === task.status)?.label}
                     </Status>
                   </TableCell>
                 </DataTableRow>

@@ -21,14 +21,15 @@ import {
 } from "@tact-ui/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMemo } from "react";
 import { projectsHref } from "./links";
 import {
   formatDate,
   openByDeadline,
   filterTasks,
-  type Project,
+  type ProjectSummary,
   type ProjectView,
-  progress,
+  summarizeProjects,
 } from "./model";
 import { TaskProgress } from "./TaskProgress";
 import { TaskList } from "./Tasks";
@@ -45,7 +46,7 @@ const viewOptions = [
   { value: "cards", label: "Cards", icon: <LayoutGridIcon size={16} /> },
 ];
 
-function ProjectProgress({ done, total, status }: ReturnType<typeof progress>) {
+function ProjectProgress({ done, total, status }: ProjectSummary["counts"]) {
   return (
     <div className="relay-project-progress">
       <span>{states[status]}</span>
@@ -61,19 +62,15 @@ function ProjectProgress({ done, total, status }: ReturnType<typeof progress>) {
   );
 }
 
-function Contributors({ workspace, project }: Pick<WorkProps, "workspace"> & { project: Project }) {
-  const ids = new Set(
-    workspace.tasks.filter((task) => task.projectId === project.id).map((task) => task.assigneeId),
-  );
-  const members = workspace.members.filter((person) => ids.has(person.id));
-  return <AvatarGroup aria-label={`${project.name} contributors`} members={members} max={2} />;
+function Contributors({ project, contributors }: ProjectSummary) {
+  return <AvatarGroup aria-label={`${project.name} contributors`} members={contributors} max={2} />;
 }
 
-function Detail({ project, filter, ...work }: WorkProps & { project: Project; filter: string }) {
+function Detail({ summary, filter, ...work }: WorkProps & { summary: ProjectSummary; filter: string }) {
+  const { project, counts } = summary;
   const tasks = filterTasks(work.workspace, { project: project.id });
-  const deadlines = openByDeadline(work.workspace).filter(
-    (task) => task.projectId === project.id && task.due,
-  );
+  const deadlines = openByDeadline({ tasks }).filter((task) => task.due);
+  const members = new Map(summary.contributors.map((person) => [person.id, person.name]));
   return (
     <>
       <Breadcrumbs
@@ -118,7 +115,7 @@ function Detail({ project, filter, ...work }: WorkProps & { project: Project; fi
           <CardContent>
             <Stack gap="md">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Contributors workspace={work.workspace} project={project} />
+                <Contributors {...summary} />
                 {deadlines.length > 0 && (
                   <Drawer
                     title="Project deadlines"
@@ -134,9 +131,7 @@ function Detail({ project, filter, ...work }: WorkProps & { project: Project; fi
                       items={deadlines.map((task) => ({
                         id: task.id,
                         title: task.title,
-                        detail:
-                          work.workspace.members.find((person) => person.id === task.assigneeId)?.name ??
-                          "Unassigned",
+                        detail: (task.assigneeId && members.get(task.assigneeId)) ?? "Unassigned",
                         dateTime: task.due ?? undefined,
                         time: formatDate(task.due),
                       }))}
@@ -144,7 +139,7 @@ function Detail({ project, filter, ...work }: WorkProps & { project: Project; fi
                   </Drawer>
                 )}
               </div>
-              <ProjectProgress {...progress(work.workspace, project.id)} />
+              <ProjectProgress {...counts} />
             </Stack>
           </CardContent>
         ) : null}
@@ -180,14 +175,16 @@ type ProjectsProps = WorkProps & {
 export function Projects({ projectId, filter, view, onViewChange, ...work }: ProjectsProps) {
   const router = useRouter();
   const { workspace, editProject } = work;
-  const current = workspace.projects.find((item) => item.id === projectId);
-  if (current) return <Detail {...work} project={current} filter={filter} />;
+  const summaries = useMemo(() => summarizeProjects(workspace).projects, [workspace]);
+  const current = summaries.get(projectId);
+  if (current) return <Detail {...work} summary={current} filter={filter} />;
 
-  const projects = workspace.projects
-    .map((project) => ({ project, counts: progress(workspace, project.id) }))
-    .filter(({ counts }) => !filter || counts.status === filter);
+  const projects = Array.from(summaries.values()).filter(
+    ({ counts }) => !filter || counts.status === filter,
+  );
 
-  function renderProject(project: Project, counts: ReturnType<typeof progress>) {
+  function renderProject(summary: ProjectSummary) {
+    const { project, counts } = summary;
     const title = (
       <h2>
         <Link href={projectsHref(project.id, filter)} scroll={false}>
@@ -216,7 +213,7 @@ export function Projects({ projectId, filter, view, onViewChange, ...work }: Pro
           </CardHeader>
           <CardContent>
             <Stack gap="sm">
-              <Contributors workspace={workspace} project={project} />
+              <Contributors {...summary} />
               {status}
             </Stack>
           </CardContent>
@@ -273,8 +270,8 @@ export function Projects({ projectId, filter, view, onViewChange, ...work }: Pro
         </div>
         {projects.length ? (
           <ul className={view === "cards" ? "relay-project-grid" : "relay-project-list"}>
-            {projects.map(({ project, counts }) => (
-              <li key={project.id}>{renderProject(project, counts)}</li>
+            {projects.map((summary) => (
+              <li key={summary.project.id}>{renderProject(summary)}</li>
             ))}
           </ul>
         ) : (

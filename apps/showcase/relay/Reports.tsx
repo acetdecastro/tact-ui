@@ -15,7 +15,14 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { projectsHref, type Report, tasksHref } from "./links";
-import { type Filters, filterTasks, openByDeadline, progress, stats, type Task } from "./model";
+import {
+  type Filters,
+  filterTasks,
+  openByDeadline,
+  summarizeProjects,
+  type Task,
+  teamWorkload,
+} from "./model";
 import { TaskProgress } from "./TaskProgress";
 import { TaskDate, TaskList } from "./Tasks";
 import type { WorkProps } from "./ui";
@@ -80,7 +87,6 @@ function ReportRow({
 
 export function Reports({ report, ...work }: WorkProps & { report: Report }) {
   const { workspace } = work;
-  const open = openByDeadline(workspace);
 
   function taskMetric(label: string, filters: Partial<Filters>) {
     return (
@@ -91,24 +97,25 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
   }
 
   function health() {
+    const { projects, totals } = summarizeProjects(workspace);
     return (
       <>
         <div className="relay-metrics">
           <Link href={projectsHref("", "active")}>
-            <Metric label="Active projects" value={stats(workspace).active} />
+            <Metric label="Active projects" value={totals.active} />
           </Link>
           {taskMetric("Overdue tasks", { status: "open", due: "overdue" })}
           {taskMetric("Tasks done", { status: "done" })}
         </div>
         <Breakdown group="Project" measure="Tasks completed">
-          {workspace.projects.map((project) => {
-            const { done, total } = progress(workspace, project.id);
+          {Array.from(projects.values(), ({ project, counts, next }) => {
+            const { done, total } = counts;
             return (
               <ReportRow
                 key={project.id}
                 label={project.name}
                 href={projectsHref(project.id)}
-                next={open.find((task) => task.projectId === project.id)}
+                next={next}
               >
                 <TaskProgress done={done} total={total} />
                 <span>{total ? `${done} of ${total}` : "No tasks"}</span>
@@ -121,11 +128,7 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
   }
 
   function workload() {
-    const people = [...workspace.members, { id: "unassigned", name: "Unassigned" }].map((member) => ({
-      ...member,
-      tasks: open.filter((task) => (task.assigneeId ?? "unassigned") === member.id),
-    }));
-    const maximum = Math.max(1, ...people.map(({ tasks }) => tasks.length));
+    const { people, maximum } = teamWorkload(workspace);
     return (
       <>
         <div className="relay-metrics">
@@ -134,12 +137,12 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
           {taskMetric("Unassigned", { status: "open", assignee: "unassigned" })}
         </div>
         <Breakdown group="Assignee" measure="Open tasks">
-          {people.map(({ id, name, tasks }) => (
+          {people.map(({ id, name, open, next }) => (
             <ReportRow
               key={id}
               label={name}
               href={tasksHref({ assignee: id, status: "open" })}
-              next={tasks[0]}
+              next={next}
               avatar={
                 <Avatar
                   name={name}
@@ -149,13 +152,8 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
                 />
               }
             >
-              <Progress
-                className="relay-progress"
-                aria-hidden="true"
-                value={tasks.length}
-                max={maximum}
-              />
-              <span>{tasks.length} open</span>
+              <Progress className="relay-progress" aria-hidden="true" value={open} max={maximum} />
+              <span>{open} open</span>
             </ReportRow>
           ))}
         </Breakdown>
@@ -164,6 +162,7 @@ export function Reports({ report, ...work }: WorkProps & { report: Report }) {
   }
 
   function deadlines() {
+    const open = openByDeadline(workspace);
     return (
       <>
         <div className="relay-metrics">

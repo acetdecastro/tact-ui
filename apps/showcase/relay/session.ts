@@ -19,22 +19,24 @@ function validText(value: unknown, limit: number) {
   return typeof value === "string" && value.trim().length > 0 && value.length <= limit;
 }
 
-function validRows(rows: { id: string }[]) {
-  return (
-    Array.isArray(rows) &&
-    rows.every((row) => typeof row?.id === "string" && /^[a-zA-Z0-9_-]+$/.test(row.id)) &&
-    new Set(rows.map((row) => row.id)).size === rows.length
-  );
+function validIds(rows: { id: string }[]) {
+  if (!Array.isArray(rows)) return null;
+  const ids = new Set<string>();
+  for (const row of rows) {
+    if (typeof row?.id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(row.id) || ids.has(row.id)) return null;
+    ids.add(row.id);
+  }
+  return ids;
 }
 
 function validWorkspace(workspace: Workspace) {
   if (!workspace || !validText(workspace.name, 60)) return false;
   const { members, projects, tasks } = workspace;
+  const memberIds = validIds(members);
+  const projectIds = validIds(projects);
+  if (!memberIds?.size || !projectIds || !validIds(tasks)) return false;
   return (
-    validRows(members) &&
-    members.length > 0 &&
     members.every((member) => member.id !== "unassigned" && validText(member.name, 60)) &&
-    validRows(projects) &&
     projects.every(
       (project) =>
         validText(project.name, 72) &&
@@ -42,12 +44,11 @@ function validWorkspace(workspace: Workspace) {
         project.description.length <= 240,
     ) &&
     new Set(projects.map((project) => project.name.toLowerCase())).size === projects.length &&
-    validRows(tasks) &&
     tasks.every(
       (task) =>
         validText(task.title, 120) &&
-        projects.some((project) => project.id === task.projectId) &&
-        (task.assigneeId === null || members.some((member) => member.id === task.assigneeId)) &&
+        projectIds.has(task.projectId) &&
+        (task.assigneeId === null || memberIds.has(task.assigneeId)) &&
         (task.due === null || isDate(task.due)) &&
         (task.status === "todo" || task.status === "in-progress" || task.status === "done"),
     )

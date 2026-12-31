@@ -12,6 +12,8 @@ import {
   openByDeadline,
   progress,
   stats,
+  summarizeProjects,
+  teamWorkload,
   TODAY,
 } from "../apps/showcase/relay/model";
 import { useRelaySession } from "../apps/showcase/relay/session";
@@ -71,6 +73,70 @@ test("empty projects stay out of the active count until a task is added", () => 
   expect(progress(done, project.id).status).toBe("complete");
   const next = applyChange(done, { kind: "task", task: { ...task, id: "review" } });
   expect(progress(next, project.id)).toEqual({ done: 1, total: 2, status: "active" });
+});
+
+test("project summaries retain roster and queue order across reassignment and completion", () => {
+  const moved = applyChange(sample, {
+    kind: "task",
+    task: { ...copy, projectId: "brand", assigneeId: "jon" },
+  });
+  const { projects, due, totals } = summarizeProjects(moved);
+  expect(Array.from(projects.keys())).toEqual(moved.projects.map(({ id }) => id));
+  expect(due).toEqual(filterTasks(moved, { status: "open", due: "today" }));
+  expect(totals).toEqual({ due: 3, active: 3, done: 11 });
+  for (const [id, row] of projects) {
+    expect(row.counts).toEqual(progress(moved, id));
+    expect(row.next).toBe(openByDeadline(moved).find((task) => task.projectId === id));
+  }
+  expect(projects.get("brand")?.contributors.map(({ id }) => id)).toEqual(["me", "mia", "jon"]);
+  expect(projects.get("brand")?.next?.id).toBe("copy");
+  expect(projects.get("launch")?.next).toBeUndefined();
+});
+
+test("workload keeps idle members, undated work and stable deadline ties", () => {
+  const tasks = [
+    { ...copy, id: "undated", due: null },
+    copy,
+    { ...copy, id: "same-day" },
+    { ...copy, id: "unassigned", due: null, assigneeId: null },
+    { ...copy, id: "finished", status: "done" as const, due: "2027-05-01" },
+  ];
+  const { people, maximum } = teamWorkload({ ...sample, tasks });
+  expect(maximum).toBe(3);
+  expect(people.map(({ id, open, next }) => [id, open, next?.id])).toEqual([
+    ["me", 3, "copy"],
+    ["mia", 0, undefined],
+    ["jon", 0, undefined],
+    ["theo", 0, undefined],
+    ["unassigned", 1, "unassigned"],
+  ]);
+  expect(teamWorkload({ ...sample, tasks: [] }).maximum).toBe(1);
+});
+
+test("project and workload aggregation read each task relationship once as groups grow", () => {
+  const projects = Array.from({ length: 100 }, (_, i) => ({ ...sample.projects[0], id: String(i) }));
+  const members = projects.map(({ id }) => ({ id, name: id }));
+  let projectReads = 0;
+  let memberReads = 0;
+  const tasks = projects.map(({ id }) => ({
+    ...copy,
+    id,
+    get projectId() {
+      projectReads++;
+      return id;
+    },
+    get assigneeId() {
+      memberReads++;
+      return id;
+    },
+  }));
+  const workspace = { ...sample, projects, members, tasks };
+  expect(summarizeProjects(workspace).totals.active).toBe(projects.length);
+  expect(projectReads).toBe(tasks.length);
+  expect(memberReads).toBe(tasks.length);
+  memberReads = 0;
+  expect(teamWorkload(workspace).maximum).toBe(1);
+  expect(memberReads).toBe(tasks.length);
 });
 
 test("calendar labels use the sample day and reject impossible dates", () => {
@@ -158,6 +224,12 @@ test("unreadable sessions, broken references and invalid snapshots return to ent
     "{",
     JSON.stringify({ ...valid, projectView: "invalid" }),
     JSON.stringify({ ...valid, workspace: invalid }),
+    JSON.stringify({ ...valid, workspace: { ...sample, tasks: [{ ...copy, assigneeId: "missing" }] } }),
+    JSON.stringify({
+      ...valid,
+      workspace: { ...sample, members: [...sample.members, sample.members[0]] },
+    }),
+    JSON.stringify({ ...valid, workspace: { ...sample, projects: [null] } }),
     JSON.stringify({ ...valid, workspace: { ...sample, members: [] } }),
     JSON.stringify({ ...valid, workspace: { ...sample, tasks: [copy, copy] } }),
     JSON.stringify({ ...valid, undo: { before: invalid, message: "", target: "" } }),

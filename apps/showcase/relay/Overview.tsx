@@ -12,9 +12,9 @@ import {
   PlusIcon,
 } from "@tact-ui/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { projectsHref, tasksHref } from "./links";
-import { filterTasks, formatDate, progress, stats, TODAY, type Task } from "./model";
+import { formatDate, type ProjectSummary, summarizeProjects, TODAY, type Task } from "./model";
 import { TaskProgress } from "./TaskProgress";
 import type { WorkProps } from "./ui";
 
@@ -25,12 +25,14 @@ function Spotlight({
   saving,
   pendingIds,
   task,
+  summary,
   toggleTask,
   editTask,
-}: WorkProps & { task: Task }) {
-  const project = workspace.projects.find((project) => project.id === task.projectId);
-  if (!project) return null;
-  const { done, total } = progress(workspace, project.id);
+}: WorkProps & { task: Task; summary: ProjectSummary }) {
+  const {
+    project,
+    counts: { done, total },
+  } = summary;
   const assignee = workspace.members.find((person) => person.id === task.assigneeId);
   const complete = task.status === "done";
   const deadline =
@@ -96,16 +98,16 @@ function Spotlight({
 
 export function Overview(work: WorkProps) {
   const { workspace, editTask } = work;
-  const totals = stats(workspace);
-  const due = filterTasks(workspace, today);
+  const { totals, due, projects } = useMemo(() => summarizeProjects(workspace), [workspace]);
   // Keep the completed item in place so its final progress and toggle remain visible.
   const [selected, setSelected] = useState<string>();
   const focus =
-    workspace.tasks.find((task) => task.id === selected) ??
+    (selected ? workspace.tasks.find((task) => task.id === selected) : undefined) ??
     due[0] ??
     workspace.tasks.find((task) => task.status !== "done");
-  const remaining = focus && progress(workspace, focus.projectId);
-  const project = workspace.projects.find((item) => item.id === focus?.projectId);
+  const summary = focus && projects.get(focus.projectId);
+  const remaining = summary?.counts;
+  const project = summary?.project;
   return (
     <>
       <div className="relay-heading">
@@ -133,10 +135,11 @@ export function Overview(work: WorkProps) {
         </Link>
       </div>
       <div className="relay-today">
-        {focus ? (
+        {focus && summary ? (
           <Spotlight
             {...work}
             task={focus}
+            summary={summary}
             toggleTask={(task, target) => {
               setSelected(task.id);
               work.toggleTask(task, target);
@@ -167,9 +170,7 @@ export function Overview(work: WorkProps) {
                     }}
                   >
                     <span>{task.title}</span>
-                    <small>
-                      {workspace.projects.find((project) => project.id === task.projectId)?.name}
-                    </small>
+                    <small>{projects.get(task.projectId)?.project.name}</small>
                   </button>
                 </li>
               ))}
