@@ -23,7 +23,17 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`the ${colorScheme} dialog backdrop covers the page scrollbar without moving content`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme });
+    // Chromium inherits Reduce Transparency from macOS. Playwright's emulateMedia
+    // doesn't expose this preference, so set both features on the same CDP session.
+    const session = await page.context().newCDPSession(page);
+    const setTransparency = (value: "no-preference" | "reduce") =>
+      session.send("Emulation.setEmulatedMedia", {
+        features: [
+          { name: "prefers-color-scheme", value: colorScheme },
+          { name: "prefers-reduced-transparency", value },
+        ],
+      });
+    await setTransparency("no-preference");
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     const trigger = page.getByRole("button", { name: "Appearance" });
@@ -48,6 +58,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await sample(width - 2)).toEqual(dimmed);
     await expect(page).toHaveScreenshot(`dialog-${colorScheme}.png`);
 
+    await setTransparency("reduce");
+    await expect(backdrop).toHaveCSS("backdrop-filter", "none");
     await page.mouse.click(width - 1, 250);
     await expect(backdrop).toHaveCount(0);
     await expect(trigger).toBeFocused();
