@@ -162,6 +162,15 @@ The [stylesheet](packages/react/src/styles/scrollbar.css) uses the current theme
 
 The root `package-lock.json` pins npm workspace resolution. React package builds preserve per-module client directives. Presentation components remain server-compatible. Shared packages have no dependency on Next.js. The demo renders server HTML before interaction and initializes persisted appearance before paint.
 
+### Loading and data flow
+
+- Use [GuideLink](apps/showcase/docs/GuideLink.tsx) for directories. Hover or keyboard focus starts prefetching that destination. The main example renders on the server, and **Compare states** mounts its controls on first expansion. The [search index](apps/showcase/docs/search-index.ts) builds from grouped names when search opens, so typing needs no network request.
+- [Relay entry](apps/showcase/relay/Entry.tsx) resolves the tab session before loading the workspace and moves focus when the destination mounts. The workspace owns pending edits and undo. [Project and workload summaries](apps/showcase/relay/model.ts) use the same task snapshot as the lists. Preserve roster order, deadline ties and undated tasks when changing these calculations.
+- [Ledger](apps/showcase/ledger/data.ts) counts invoices by issue date and receipts by payment date. The metrics and dashboard share a monthly summary. The six-month chart only needs payment totals. Customer totals are computed when the report opens.
+- [DataTable](packages/react/src/components/data-table.tsx) resolves column order and resize eligibility once per layout. Rows still determine their own visible cells. Keep column arrays stable across renders when only the resize callback changes.
+
+To compare loading costs, run `npm run build` and `npm start`. Use a fresh browser context for each route, the same viewport and an idle pointer. Record requests and decoded JavaScript bytes before interacting, then check the requests triggered by focus, expanding a comparison or signing in. The production build enables automatic prefetching.
+
 ### Source and component development
 
 Edit [tokens.json](packages/tokens/tokens.json) and run `npm run tokens`. Keep all six deterministic outputs alongside the source. The [token guide](packages/tokens/README.md) covers the alias syntax, mapping, supported types and the generated-file policy.
@@ -223,7 +232,7 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 | `npm run lib` | Build the shared ESM, types and compiled CSS |
 | `npm run lint` | Lint sources with Biome |
 | `npm run typecheck` | Check the library, generated Next route types, app and tests |
-| `npm run docs:check` | Type-check every copyable component and the v1 entry points after building the library |
+| `npm run docs:check` | Check search labels and routes, report search data size and type-check copyable examples and public entry points |
 | `npm test` | Token, contrast, parity, financial and React interaction checks |
 | `npm run build` | Validate tokens and build packages and the production Next app |
 | `npm start` | Serve the production build |
