@@ -101,15 +101,21 @@ final class CatalogTests: XCTestCase {
     }
 
     @MainActor
-    func testProfileErrorsAndRecovery() {
+    func testProfileErrorsAndRecovery() throws {
         let app = open("forms")
         app.buttons["forms.submit"].tap()
-        XCTAssertTrue(app.staticTexts["Enter your display name."].waitForExistence(timeout: 3))
+        let error = app.staticTexts["Enter your display name."]
+        XCTAssertTrue(error.waitForExistence(timeout: 3))
         let name = app.textFields["forms.name"]
         XCTAssertEqual(name.label, "Display name")
-        name.tap()
+        if #available(iOS 17, *) {
+            try app.performAccessibilityAudit(for: [.sufficientElementDescription, .textClipped])
+        }
+        // Typing without a tap verifies that validation restored input focus.
         name.typeText("Morgan\n")
         XCTAssertTrue(app.staticTexts["Profile updated for Morgan"].waitForExistence(timeout: 4))
+        XCTAssertFalse(error.exists)
+        XCTAssertEqual(name.value as? String, "Morgan")
     }
 
     @MainActor

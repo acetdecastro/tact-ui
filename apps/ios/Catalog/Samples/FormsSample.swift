@@ -9,6 +9,7 @@ struct FormsSample: View {
     @State private var attempted = false
     @State private var toast: TactToast?
     @FocusState private var focused: Bool
+    @AccessibilityFocusState(for: .voiceOver) private var nameFocused: Bool
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var error: String? {
@@ -23,6 +24,7 @@ struct FormsSample: View {
                     TextField("Full name", text: $name)
                         .textContentType(.name)
                         .focused($focused)
+                        .accessibilityFocused($nameFocused)
                         .submitLabel(.done)
                         .onSubmit(save)
                         .accessibilityIdentifier("forms.name")
@@ -50,6 +52,7 @@ struct FormsSample: View {
         guard error == nil else {
             toast = nil
             focused = true
+            nameFocused = true
             return
         }
         name = trimmed

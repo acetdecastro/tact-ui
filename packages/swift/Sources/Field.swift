@@ -33,7 +33,13 @@ public struct TactField<Input: View>: View {
                         .allowsHitTesting(false)
                 }
                 .accessibilityLabel(Text(label))
-                .accessibilityHint(Text(error ?? hint ?? ""))
+                .accessibilityHint(Text(error == nil ? hint ?? "" : ""))
+                // Keep the control's value and name intact, even when spoken hints are off.
+                .accessibilityCustomContent(
+                    AccessibilityCustomContentKey("Error", id: "tact.field.error"),
+                    error.map { Text($0) },
+                    importance: .high
+                )
             if let message = error ?? hint {
                 let ink = error == nil ? TactTokens.colorTextSecondary : TactTokens.colorError
                 Text(message)
