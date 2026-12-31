@@ -101,9 +101,9 @@ npm install ./vendor/tact-ui/2.5.0/tact-ui-tokens-2.5.0.tgz ./vendor/tact-ui/2.5
 
 In the tact-ui repository, install the locked dependencies with `npm ci` and run `npm run pack:local`. The packager uses the system `zip` and `unzip` commands. It writes the CLI tarball, three ZIPs, their SHA-256 files and the two individual web tarballs to `artifacts/`. The React ZIP contains this guide, the installer, release metadata and both tarballs. The Swift package and Rezly starters have their own archives.
 
-Extract `Rezly-2.5.0.zip` outside the repository. Run `npm install` and `npm run dev` in its web directory or open `ios/Rezly.xcodeproj` in Xcode. Keep the sibling Swift package directory in place. The included README describes the shared waitlist workflow and local storage.
+Extract the local `Rezly-<version>.zip` outside the repository. Run `npm install` and `npm run dev` in its web directory or open `ios/Rezly.xcodeproj` in Xcode. Keep the sibling Swift package directory in place. The included README covers on-device storage and the [optional shared list](../apps/showcase/starters/README.md#share-a-list-with-the-iphone-simulator) for two hosts or a read-only viewer.
 
-Run `npm run test:consumer` with `zip`, `unzip` and Playwright Chromium available to check the extracted installer, a clean install from the consumer lockfile, TypeScript, bundle contents and rendering in plain React and Tailwind hosts.
+Run `npm run test:consumer` with `zip`, `unzip` and Playwright Chromium, Firefox and WebKit available to check the extracted installer, a clean install from the consumer lockfile, TypeScript, bundle contents and rendering in plain React and Tailwind hosts.
 
 ## Install SwiftUI
 

@@ -18,6 +18,12 @@ The [cold-load checks](../tests/performance.spec.ts) measure decoded HTML and al
 | Invoices | 1270 | 65 |
 | Relay entry | 1050 | 16 |
 
+## Shared waitlist
+
+`npm test` checks the loopback service’s role and expiry rules, conflicting mutations, validation and replay after a restart. `npm run test:consumer` unpacks the web installer and the Rezly starter outside the workspace. The [two-client checks](../tests/consumer/shared-waitlist.mjs) run the built starter on Chromium, Firefox and WebKit. They drop a reply after a successful save, expire a session, simulate an offline refresh and verify keyboard recovery. The browser contexts have no shared cookies or local storage.
+
+`npm run test:ios` creates a separate, temporary waitlist service on an available loopback port. The simulator checks sign-in, conflicting edits, draft retention, seating and viewer access. Running the project directly in Xcode without the service skips the shared test. The verification script requires it to pass. To try the cross-platform flow by hand, follow the [two-client walkthrough](../apps/showcase/starters/README.md#share-a-list-with-the-iphone-simulator).
+
 ## Apple platforms
 
 Use a Mac with Xcode, a downloaded iPhone simulator runtime for iOS 17 or newer, Node 24 and the checked-in generated tokens. The simulator command creates and removes its own device. It needs no developer account or signing team.

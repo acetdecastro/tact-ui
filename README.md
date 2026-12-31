@@ -2,6 +2,8 @@
 
 A design system for React and SwiftUI products. Shared tokens drive both platforms. The web showcase includes interactive guides and five product examples. The iPhone catalog includes editable examples and their Swift source.
 
+**In development for 2.6.0** — Try [conflicting edits](http://localhost:3000/docs/conflicting-edits) in the local showcase or [share a waitlist between React and the iPhone simulator](apps/showcase/starters/README.md#share-a-list-with-the-iphone-simulator). The GitHub commands below install the published 2.5.0 release.
+
 ## Install in a separate app
 
 Use Node.js 24, npm 11 and Git. From your app’s root, run **one** of the commands below. npx fetches the [versioned installer](https://github.com/acetdecastro/tact-ui/tree/cli-v2.5.0) directly from GitHub. Keep the full GitHub path and tag. The npm name `tact-ui` belongs to another project.
@@ -42,7 +44,7 @@ For the library alone, omit `--skill` from either `init` command. The [CLI guide
 
 ## Explore the project
 
-- **Web** — Start with [the component directory](http://localhost:3000/components) or a [working sign-in pattern](http://localhost:3000/docs/sign-in-and-setup). Search for Patterns to find all eight workflows.
+- **Web** — Start with [the component directory](http://localhost:3000/components) or a [working sign-in pattern](http://localhost:3000/docs/sign-in-and-setup). Search for Patterns to find all nine workflows.
 - **iOS** — Open [TactCatalog.xcodeproj](apps/ios/TactCatalog.xcodeproj) in Xcode. See [the SwiftUI guide](docs/swiftui.md) for TactTokens, TactUI and copyable examples.
 - **New products** — Compare [versioned themes](http://localhost:3000/docs/product-themes) for Folio, Ledger, Relay and Rezly. Try the same waitlist task in [two standalone starter apps](apps/showcase/starters/README.md).
 - **Agents** — [Install the skill with npx](docs/cli.md) to search the offline catalog and copy React or SwiftUI examples into a product.

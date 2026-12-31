@@ -1,5 +1,12 @@
 # tact-ui changes
 
+## 2.6.0 (unreleased)
+
+- Both Rezly starters can [share a waitlist](apps/showcase/starters/README.md#share-a-list-with-the-iphone-simulator) on a local service. Host and viewer sessions, stale updates, lost replies and retry now run against real requests. The default lists still live on each device.
+- The [conflicting edits pattern](apps/showcase/docs/previews/ResolveEdits.tsx) lets people compare drafts with a newer server version and choose what to save. The offline catalog includes the same example.
+- React forms retain error descriptions, sign-in focus and retry actions. SwiftUI fields expose validation errors as high-priority accessibility content. WebKit clears prefilled dates correctly.
+- [Verification](docs/quality.md) adds Firefox and WebKit interaction tests alongside Chromium, simulator accessibility audits and two-client waitlist tests. Install the pinned engines with `npx playwright install chromium firefox webkit`.
+
 ## 2.5.0
 
 - The [GitHub installer](docs/cli.md) at `cli-v2.5.0` bundles matched React, token and SwiftUI packages. Install the `$tact-ui` agent skill per project or for the current user. Its offline catalog includes copyable React and SwiftUI examples and supports JSON output.
