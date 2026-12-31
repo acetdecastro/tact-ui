@@ -1,10 +1,8 @@
-import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { openPreview } from "./preview";
 import { allComponents, articles, slug } from "../apps/showcase/docs/routes";
 
-const captures = resolve(import.meta.dirname, "../docs/screenshots");
 const routes = ["marketing", "reader", "invoices", "dashboard"];
 const widths = [320, 390, 768, 1024, 1440];
 async function accessible(page: Page) {
@@ -43,11 +41,7 @@ for (const route of routes) {
         await page.goto(`/examples/${route}`);
         await expect(page.locator(".data-preview")).toHaveCount(0);
         await settle(page);
-        await page.screenshot({
-          path: resolve(captures, `${route}-${width}-${colorScheme}.png`),
-          fullPage: true,
-          animations: "disabled",
-        });
+        await expect(page).toHaveScreenshot(`${route}-${width}-${colorScheme}.png`, { fullPage: true });
         if (width === 390 || width === 1440) await accessible(page);
       }
     }
@@ -65,10 +59,8 @@ for (const colorScheme of ["light", "dark"] as const) {
           (["entry", "project-cards", "detail"].includes(screen) && (width === 390 || width === 1440)) ||
           (screen === "reports" && width === 1440)
         ) {
-          await page.screenshot({
-            path: resolve(captures, `relay-${screen}-${width}-${colorScheme}.png`),
+          await expect(page).toHaveScreenshot(`relay-${screen}-${width}-${colorScheme}.png`, {
             fullPage: true,
-            animations: "disabled",
           });
         }
         if (width === 390 || width === 1440) await accessible(page);
@@ -135,8 +127,7 @@ test("foundation pages fit a phone and the introduction works in both themes", a
       await page.goto(path);
       await settle(page);
       if (path === "/")
-        await page.screenshot({
-          path: resolve(captures, `introduction-${width}-${colorScheme}.png`),
+        await expect(page).toHaveScreenshot(`introduction-${width}-${colorScheme}.png`, {
           fullPage: true,
         });
       if (width === 320 || ["/", "/docs/iconography"].includes(path)) await accessible(page);

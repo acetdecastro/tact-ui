@@ -5,6 +5,10 @@ export default defineConfig({
   testDir: "tests",
   testMatch: "*.spec.ts",
   workers: 3,
+  // Only the explicit update command may change reviewed captures, even on a fresh checkout.
+  updateSnapshots: "none",
+  snapshotPathTemplate: "{testDir}/../docs/screenshots/{arg}{ext}",
+  expect: { toHaveScreenshot: { threshold: 0.15, maxDiffPixelRatio: 0.0005 } },
   timeout: 60000,
   use: {
     baseURL,

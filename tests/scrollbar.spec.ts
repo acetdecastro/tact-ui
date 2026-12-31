@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
 
 // Chromium normally hides scrollbars in headless mode, including their drag targets.
@@ -47,9 +46,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const dimmed = await sample(contentWidth - 8);
     expect(dimmed).not.toEqual(canvas);
     expect(await sample(width - 2)).toEqual(dimmed);
-    await page.screenshot({
-      path: resolve(import.meta.dirname, `../docs/screenshots/dialog-${colorScheme}.png`),
-    });
+    await expect(page).toHaveScreenshot(`dialog-${colorScheme}.png`);
 
     await page.mouse.click(width - 1, 250);
     await expect(backdrop).toHaveCount(0);
@@ -106,9 +103,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     // Hover the track below the thumb, then move back to the list without leaving the popup.
     await page.mouse.move(x, trackY);
     expect(await grip()).toEqual(visible);
-    await page.screenshot({
-      path: resolve(import.meta.dirname, `../docs/screenshots/scrollbar-${colorScheme}.png`),
-    });
+    await expect(page).toHaveScreenshot(`scrollbar-${colorScheme}.png`);
     await menu.hover();
     expect(await grip()).toEqual(visible);
     await page.mouse.move(x, y);

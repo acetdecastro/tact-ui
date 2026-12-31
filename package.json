@@ -24,6 +24,7 @@
     "test": "npm run test -w @tact-ui/tokens && vitest run",
     "icons:swift": "npm run lib && node scripts/swift-icons.mjs",
     "icons:check": "node scripts/icons.mjs",
+    "screenshots:update": "playwright test visual.spec.ts scrollbar.spec.ts --update-snapshots=changed",
     "test:browser": "playwright test",
     "test:consumer": "npm run lib && node tests/consumer/verify.mjs",
     "verify": "npm run tokens:check && npm run icons:check && npm run lint && npm run typecheck && npm run docs:check && npm test && npm run build && npm run test:browser && npm run test:consumer",
