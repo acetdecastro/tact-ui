@@ -11,6 +11,7 @@ const patterns = {
   ApplicationShell: dynamic(() => import("./previews/ApplicationShell")),
   SearchRecords: dynamic(() => import("./previews/SearchRecords")),
   Attachments: dynamic(() => import("./previews/Attachments")),
+  ResolveEdits: dynamic(() => import("./previews/ResolveEdits")),
   DraftRecovery: dynamic(() => import("./previews/DraftRecovery")),
 } satisfies Record<(typeof patternFiles)[PatternName], ComponentType>;
 

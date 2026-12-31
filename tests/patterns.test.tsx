@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { Attachments } from "../apps/showcase/docs/previews/Attachments";
 import { ProfileSettings } from "../apps/showcase/docs/previews/ProfileSettings";
+import { ResolveEdits } from "../apps/showcase/docs/previews/ResolveEdits";
 import { SearchRecords } from "../apps/showcase/docs/previews/SearchRecords";
 import { SignIn } from "../apps/showcase/docs/previews/SignIn";
 
@@ -117,4 +118,27 @@ test("a new workspace distinguishes an empty collection from a failed search", (
   render(<SearchRecords invoices={[]} />);
   expect(screen.getByRole("heading").textContent).toBe("No invoices yet");
   expect(screen.queryByRole("button", { name: "Reset search" })).toBeNull();
+});
+
+test("a retry uses the reviewed version and preserves a readable draft if permission changes", async () => {
+  const user = userEvent.setup();
+  const save = vi
+    .fn()
+    .mockResolvedValueOnce({ status: "conflict", current: { text: "Updated", version: "two" } })
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce({ status: "forbidden" });
+  render(<ResolveEdits initial={{ text: "First", version: "one" }} save={save} />);
+  const field = screen.getByLabelText("Your handoff note") as HTMLTextAreaElement;
+  await user.type(field, " draft");
+  await user.click(screen.getByRole("button", { name: "Save note" }));
+  const replace = await screen.findByRole("button", { name: "Replace latest note" });
+  expect(save).toHaveBeenCalledTimes(1);
+  await user.click(replace);
+  await screen.findByText(/Could not confirm/);
+  await user.click(replace);
+  await screen.findByText(/Editing access ended/);
+  expect(save.mock.calls.map(([change]) => change.version)).toEqual(["one", "two", "two"]);
+  expect(field.value).toBe("First draft");
+  expect(field.readOnly).toBe(true);
+  expect(screen.queryByRole("button")).toBeNull();
 });

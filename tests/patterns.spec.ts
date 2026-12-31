@@ -189,3 +189,31 @@ test("draft survives a failed request and a real network interruption", async ({
   await expect(note).toHaveValue("Reviewed");
   await expect(editor.getByRole("button", { name: "Save note" })).toBeEnabled();
 });
+
+test("hosts can compare a stale draft with the latest handoff and choose either version", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const example = await preview(page, "Conflicting edits");
+  const note = example.getByLabel("Your handoff note");
+  const save = example.getByRole("button", { name: "Save note" });
+  for (const replace of [false, true]) {
+    if (replace) await page.reload();
+    await note.fill("Set up the terrace for four.");
+    await save.press("Enter");
+    await expect(example.getByText(/Latest handoff note/)).toBeFocused();
+    await expect(example.getByText(/Hold the terrace until six/)).toBeVisible();
+    await expect(note).toHaveValue("Set up the terrace for four.");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    if (replace) {
+      await example.getByRole("button", { name: "Replace latest note" }).press("Enter");
+      await expect(example.getByText("Handoff note saved.")).toBeVisible();
+      await expect(note).toHaveValue("Set up the terrace for four.");
+    } else {
+      await example.getByRole("button", { name: "Use latest note" }).press("Enter");
+      await expect(note).toHaveValue("Hold the terrace until six.");
+      await expect(note).toBeFocused();
+    }
+    await expect(save).toBeDisabled();
+  }
+});

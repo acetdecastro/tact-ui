@@ -7,6 +7,7 @@ export const patternFiles = {
   "Search and filters": "SearchRecords",
   "File attachments": "Attachments",
   "Offline recovery": "DraftRecovery",
+  "Conflicting edits": "ResolveEdits",
 } as const;
 
 export type PatternName = keyof typeof patternFiles;

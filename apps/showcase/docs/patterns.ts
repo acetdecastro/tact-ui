@@ -56,6 +56,13 @@ export const patterns: Record<PatternName, Pattern> = {
       "Send the FormData to your upload endpoint. Enforce file limits and content checks on the server. Resolve only when all files are accepted and retain the selection on failure.",
     aliases: "uploads file picker documents",
   },
+  "Conflicting edits": {
+    description:
+      "Edit the shift handoff and save it. Another host has already changed the note. Compare both versions, then keep the latest or revise your draft before replacing it.",
+    usage:
+      "Key the form by record ID. Check write access and compare the submitted version atomically on your server. Return the current note and version on conflict, or forbidden if edit access ended. Reject network failures so the draft stays available for retry.",
+    aliases: "concurrent editing conflict resolution stale writes version merge sync permissions handoff",
+  },
   "Offline recovery": {
     description:
       "Try saving a draft through a failed request. Go offline, keep editing and reconnect to retry without losing your changes.",
