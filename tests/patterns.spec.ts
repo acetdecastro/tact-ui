@@ -35,6 +35,7 @@ test("search opens a copyable sign-in flow and an incorrect code keeps the email
   await code.fill("381504");
   await expect(code).not.toHaveAttribute("aria-invalid", "true");
   await code.press("Enter");
+  await expect(page.getByRole("heading", { name: "Set up your profile" })).toBeFocused();
   await page.getByLabel("Display name").fill("Kai");
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Kai" })).toBeFocused();
