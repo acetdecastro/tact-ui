@@ -4,6 +4,8 @@ One task exercises the same theme and control choices in two independent apps. A
 
 ## Run the extracted starters
 
+Start in **Waiting** and add a test party from the empty list. Search appears once there are guests. Try an unmatched name, clear the search and seat the party. Check the confirmation, switch to **Seated** and return the party. The iPhone app also gives haptic feedback on supported devices. Larger accessibility text takes priority over the place card illustration.
+
 Run `npm run pack:local` in the tact-ui repository and extract `artifacts/Rezly-2.4.0.zip` **outside the workspace**. You can move the resulting folder intact. It includes both apps and their local dependencies.
 
 From the extracted `web` directory, use Node 24 and npm 11.

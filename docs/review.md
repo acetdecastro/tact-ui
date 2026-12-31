@@ -35,6 +35,11 @@ In the [Folio reader](http://localhost:3000/examples/reader), saving a corrected
 
 ## Decisions after comparison
 
+- **Folio** keeps the original page block and ribbon proportions. A stationary hint above the book gives way to the minute count on interaction. The reading date uses the Folio preset’s serif face. A small chevron distinguishes book links from author names in the session list.
+- **Ledger** keeps the original desktop column alignment and totals. Pine connects payments received to the paid segment of the chart. At 390px, the first invoice starts about 170px higher because the totals take fewer lines and secondary commands share one menu. Search and sort remain visible.
+- **Relay** uses indigo on the active assignee and progress bar. Completing the last task turns the bar green after the save. The featured card keeps the completed task available to reopen. Choose **Next task** to move on when more work is due today. The folder returns in the empty workspace beside **New task**.
+- **Introduction** uses the same product accents as the demos and identifies both React and SwiftUI. The muted previews behind Display settings reflect these changes in both appearances.
+
 - **Buttons** intentionally depart from the original primary capsules. Button and IconButton use 8, 12 and 16px corners by size. Folio’s large Log reading action uses 16px to balance its larger label and icon. The small invoice controls use 8px. Primary and destructive actions catch the light along the top, with a shaded lower edge on dark surfaces. Secondary controls keep a visible border. Ghost controls remain flat.
 - **Theme checks** cover both primary and secondary buttons in the [customizer](http://localhost:3000/docs/theming#customizer). Check Sharp, Crisp, Round and Soft at 320px and desktop widths. Default controls should measure 4, 6, 12 and 16px respectively. Open a dialog inside the preview and compare it with the saved display preference outside. Check that the selection survives navigation between Folio, Ledger and Relay. Circular and pill shapes stay fixed. Check the contrast of both ends of the gradient and the hover fill, plus the focus outline and press feedback with reduced motion and forced colors.
 

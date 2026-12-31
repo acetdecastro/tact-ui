@@ -16,6 +16,10 @@ Start by naming the one question the screen should answer. Put the answer first,
 
 Give depth a physical reason. A book sits on its shadow. A dialog sits above a scrim that softly blurs the page behind it. Use `blur.backdrop` (2px at the default size) with the existing fade. Skip the blur for reduced transparency and forced colors. A row needs neither shadow nor blur. Limit each view to one tactile focus. Use genuine product content, selection and status for color. Keep illustration, domain data and logos in the application.
 
+Use the [product presets](http://localhost:3000/docs/product-themes) sparingly in the showcase. Folio borrows its serif face for the reading date and its warm ink for the bookmark hint. Ledger uses pine for money received. Relay uses indigo for work in progress and switches to success green on completion. Rezly pairs its teal totals with a folded place card when the waitlist is empty. Keep the controls and body text consistent across examples. Always pair a color change with a count, label or other visible signal.
+
+On a phone, keep the primary action and search close to the records. Give filters a labeled sheet and put less frequent commands in a named menu. After dismissal, return focus to the opener or a stable control such as search if the opener disappeared. Make an unusual gesture discoverable before first use and support an equivalent keyboard or accessibility action.
+
 ## Foundations
 
 Edit [tokens.json](packages/tokens/tokens.json) and run `npm run tokens`. The [token guide](packages/tokens/README.md) describes the DTCG subset, aliases, units and output policy. The same inputs produce CSS variables, an optional Tailwind theme, typed ESM, resolved JSON and a SwiftUI adapter.

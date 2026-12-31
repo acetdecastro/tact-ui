@@ -37,5 +37,6 @@ Record device, OS, app build, text size, appearance, tester and observed results
 2. In Feedback, retry offline loading, verify the announcement and dismiss the confirmation. In Overlays, cancel editing and confirm focus returns. Test the sheet again using an external keyboard.
 3. In Rezly, add a party, seat it, relaunch, return it to Waiting and verify both totals. With VoiceOver, verify each row action includes the guest name. Repeat with larger accessibility text, dark appearance, Increase Contrast and Reduce Motion.
 4. On the web, repeat the main task with keyboard only and at 200% zoom. Check at least one screen reader and the product's supported browsers. Exercise long content, failed saves and an empty search.
+5. Open **Product previews** on iPhone. Adjust Folio’s bookmark with VoiceOver, cancel and then apply Ledger’s filter and finish a Relay task. Check the spoken value and the completion feedback. On supported hardware, check that a successful save feels distinct from a failed save in Rezly and that both outcomes are clear with haptics disabled.
 
 Automated audits and successful installs cover only part of this review. Report unresolved issues and the affected user task before accepting a release for production.

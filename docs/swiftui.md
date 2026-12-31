@@ -47,6 +47,8 @@ Open [TactCatalog.xcodeproj](../apps/ios/TactCatalog.xcodeproj) in Xcode, select
 
 ## Native examples
 
+Search for **Folio**, **Ledger** or **Relay** to open [Product previews](../apps/ios/Catalog/Samples/ProductSample.swift). Drag the bookmark or adjust it with VoiceOver, apply the unpaid invoice filter and complete a task. Each preview keeps its own changes while you switch products. At accessibility text sizes the product picker becomes a menu. Choose **Swift → Copy** for the complete example. The [CLI built from this checkout](cli.md#use-a-local-cli-archive) also includes it as `ProductSample` in the agent catalog.
+
 | Open | Try | Reuse |
 | --- | --- | --- |
 | [Actions](../apps/ios/Catalog/Samples/ActionsSample.swift) | Add a seat, clear the selection and save. Try saving twice while the first save runs. | TactButton, TactIconButton, TactButtonStyle, TactActionBar |

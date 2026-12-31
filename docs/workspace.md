@@ -15,6 +15,10 @@ The local 2.0 package combines the 1.6–1.9 milestones. The [migration guide](.
 
 ## Filters and saved views
 
+On phones, open **Invoice tools** or **Task tools** using the three-dot button. Choose **Saved views**, **Visible columns** or **Select** for the current list. Ledger also offers invoice export here. Closing a sheet returns focus to the tools button.
+
+In Ledger, choose **Filters** and confirm with **Apply filters**. In Relay, choose **Filters and sort** and confirm with **Apply**. Closing either sheet before applying discards the draft. Folio’s **History → Filters** updates the result count as you make changes. Choose **Show** to return to the matching sessions.
+
 A range can have just one bound. The start and end both count. A month selection clears the custom range. Customer selection matches any chosen customer and combines with all other filters. Export uses the resulting records. An explicit page selection narrows the export.
 
 Use **Views** to save, apply or remove a named view in Ledger invoices or Relay tasks. Each stores the search, sort, filters and optional columns. Views contain no snapshot of the matching rows. They use session storage in the current tab and fall back to memory when writes fail. Signing out clears Relay views. No account sync is involved.

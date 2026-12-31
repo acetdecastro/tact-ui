@@ -74,6 +74,8 @@ Press ⌘ K or Ctrl K to search guides, props, icons, tokens and appearance acti
 | Ledger | [Invoices](http://localhost:3000/examples/invoices) | Create, filter, mark as paid, undo and export |
 | Relay | [Project management](http://localhost:3000/examples/relay) | Sign in, finish the last Website launch task and undo it from Projects |
 
+On a phone, try **Filters** in Ledger or **Filters and sort** in Relay. The three-dot menu holds saved views, columns and selection. For the native examples, open **Catalog → Product previews** in [TactCatalog](apps/ios/TactCatalog.xcodeproj). Drag Folio’s bookmark, filter Ledger invoices and complete a Relay task. Switch back to Folio to see your reading time.
+
 ### Simulate failure
 
 Open **How it works** on Folio’s landing page or **Settings** in the reader and both Ledger views. In Relay, use **Appearance** before signing in or **Account menu → Display settings** after signing in.
