@@ -272,7 +272,7 @@ After a registry change inspect every icon including hidden affordances, verify 
 
 ## Verification
 
-Install Chromium once with `npx playwright install chromium`. The full suite is `npm run verify`. It needs an available localhost port 3179 and npm access for the independent fixture. Run the [native checks](docs/quality.md#apple-platforms) separately on macOS.
+Install the browser engines with `npx playwright install chromium firefox webkit`. Repeat after upgrading Playwright. The full suite is `npm run verify`. It needs an available localhost port 3179 and npm access for the independent fixture. Run the [native checks](docs/quality.md#apple-platforms) separately on macOS.
 
 | Command | Purpose |
 | --- | --- |
@@ -287,7 +287,7 @@ Install Chromium once with `npx playwright install chromium`. The full suite is 
 | `npm test` | Token, contrast, parity, financial and React interaction checks |
 | `npm run build` | Validate tokens and build packages and the production Next app |
 | `npm start` | Serve the production build |
-| `npm run test:browser` | After building, run Playwright, axe, snapshot comparisons and page size budgets |
+| `npm run test:browser` | After building, run the full Chromium suite and [selected flows](docs/quality.md#web) in Firefox and WebKit |
 | `npm run test:consumer` | Test the npx installer, agent skill, plain React, Tailwind and a standalone waitlist |
 | `npm run screenshots:update` | Refresh the 70 browser baselines after [review](docs/quality.md#web) |
 | `npm run test:ios` | Test Swift packages and both iOS apps in an isolated simulator |

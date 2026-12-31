@@ -4,9 +4,14 @@ test.describe("native guide navigation", () => {
   test.use({ javaScriptEnabled: false });
 
   for (const path of ["/docs/design-tokens", "/components", "/components/button"]) {
-    test(`Skip to content bypasses the index on ${path} before hydration`, async ({ page }) => {
+    test(`Skip to content bypasses the index on ${path} before hydration`, async ({
+      page,
+      browserName,
+    }) => {
       await page.goto(path);
-      await page.keyboard.press("Tab");
+      // WebKit on macOS uses Option+Tab to include links in keyboard navigation.
+      const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+      await page.keyboard.press(tab);
       await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -14,7 +19,7 @@ test.describe("native guide navigation", () => {
       const header = await page.locator(".guide-head").boundingBox();
       if (!heading || !header) throw new Error("Missing guide heading or header");
       expect(heading.y).toBeGreaterThanOrEqual(header.y + header.height);
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tab);
       await expect(page.locator("article :focus")).toHaveCount(1);
     });
   }

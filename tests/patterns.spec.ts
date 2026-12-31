@@ -12,8 +12,8 @@ async function preview(page: Page, name: PatternName) {
 test("search opens a copyable sign-in flow and an incorrect code keeps the email", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await page.getByRole("button", { name: /Search with Command/ }).click();
   const search = page.getByRole("combobox", { name: "Search documentation" });
@@ -36,10 +36,16 @@ test("search opens a copyable sign-in flow and an incorrect code keeps the email
   await expect(page.getByRole("heading", { name: "Welcome, Kai" })).toBeFocused();
   await page.getByText("View SignIn.tsx").click();
   await expect(page.locator(".guide-code code")).toBeVisible();
-  await page.getByRole("button", { name: "Copy code" }).click();
   const snippet = await page.locator(".guide-code code").textContent();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(snippet);
   expect(snippet).toContain("export function SignIn(");
+  const copy = page.getByRole("button", { name: "Copy code" });
+  await expect(copy).toBeEnabled();
+  // Only Chromium exposes the clipboard-read permission to Playwright.
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await copy.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(snippet);
+  }
 });
 
 test("profile edits save together and discard restores the saved preferences", async ({ page }) => {

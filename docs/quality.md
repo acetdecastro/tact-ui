@@ -2,7 +2,9 @@
 
 ## Web
 
-Run `npm run verify` after installing Chromium. This includes a production build, browser tests, axe scans, standalone snippet checks and external app builds. The web CI uses macOS to match the Chromium rendering environment of the reviewed PNGs.
+Install the pinned browser builds with `npx playwright install chromium firefox webkit`, then run `npm run verify`. This includes a production build, browser tests, axe scans, standalone snippet checks and external app builds. The web CI uses macOS to match the Chromium rendering environment of the reviewed PNGs.
+
+Chromium runs the full suite, including the screenshot and size checks below. Firefox and WebKit also run [the shared interaction tests](../playwright.config.ts) for keyboard navigation, forms, overlays, account access, offline recovery and batch actions. These include an axe scan of the accordion at phone width and reduced motion checks. To isolate an engine after `npm run build`, run `npm run test:browser -- --project=webkit` or substitute `firefox` or `chromium`. Check Safari on a real device and test with a screen reader during [manual review](#manual-sign-off).
 
 The [visual](../tests/visual.spec.ts) and [scrollbar](../tests/scrollbar.spec.ts) tests compare 70 captures under [screenshots](screenshots/) with the checked-in versions. They fail on a missing baseline, changed dimensions or more than 0.05% differing pixels at Playwright's 0.15 color threshold. Inspect expected, actual and difference images under `test-results/` on failure. For deliberate changes, compare with the four originals in [references](../references/), check light and dark and record the reason. Then run `npm run screenshots:update` after the production build. Inspect the Git diff and rerun the ordinary tests before accepting the change. Never replace the original PNGs.
 
