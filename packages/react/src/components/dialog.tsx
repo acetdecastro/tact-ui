@@ -1,4 +1,5 @@
 "use client";
+import { scrollbarRef } from "../lib/scrollbar.js";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "../icons.js";
 import { usePortalScope } from "../lib/scope.js";
@@ -114,6 +115,7 @@ export function Modal({
       <DialogPrimitive.Portal container={container}>
         <DialogPrimitive.Backdrop ref={backdropRef} className="tact-backdrop" forceRender={alert} />
         <DialogPrimitive.Popup
+          ref={scrollbarRef}
           // Base UI keeps the panel mounted for the fade. Ignore repeat input during that window.
           render={(props, state) => <div {...props} inert={!state.open} />}
           data-size={size}

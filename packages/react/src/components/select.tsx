@@ -1,4 +1,5 @@
 "use client";
+import { scrollbarRef } from "../lib/scrollbar.js";
 import { useId } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CheckIcon, ChevronDownIcon } from "../icons.js";
@@ -100,7 +101,7 @@ export function Select({
           sideOffset={6}
           className="tact-float"
         >
-          <SelectPrimitive.Popup className="tact-popup tact-scrollbar">
+          <SelectPrimitive.Popup ref={scrollbarRef} className="tact-popup tact-scrollbar">
             <SelectPrimitive.List>
               {options.map((item) =>
                 "options" in item ? (

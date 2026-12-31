@@ -1,15 +1,102 @@
-/* Keep the native scroll container, including its keyboard and drag behavior. */
-@media (pointer: fine) and (forced-colors: none) {
+/* Animate inherited colors on the scrollport. Native parts don't reliably
+   transition themselves. Separate axes keep a drag from darkening both. */
+@property --tact-thumb-x {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --tact-thumb-y {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+/* Typed lengths expose resolved pixels for native thumb hit testing. */
+@property --tact-track-inset {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --tact-thumb-min {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  /* Gutter size never follows the thumb's visibility. Reserve a viewport
+     track without clipping fixed dialog backdrops with scrollbar-gutter. */
+  :where(:root.tact-scrollbar) {
+    overflow-y: scroll;
+  }
+  :where(.tact-scrollbar:not(:root, .tact-table-container)) {
+    scrollbar-gutter: stable;
+  }
+  .tact-scrollbar {
+    --tact-track-inset: var(--tact-space-1);
+    --tact-thumb-min: var(--tact-size-sm);
+    --tact-thumb-x: transparent;
+    --tact-thumb-y: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tact-scrollbar {
+      transition-property: --tact-thumb-x, --tact-thumb-y;
+      transition-duration: var(--tact-duration-scrollbar);
+      transition-timing-function: var(--tact-ease-scrollbar);
+    }
+
+    /* Keep the panel's enter timing. Its shorter exit replaces this list. */
+    .tact-scrollbar:is(.tact-dialog, .tact-popover):not([data-ending-style], [data-swiping]) {
+      transition-property: var(--tact-panel-property, scale), --tact-thumb-x, --tact-thumb-y;
+      transition-duration:
+        var(--tact-duration-selection), var(--tact-duration-scrollbar), var(--tact-duration-scrollbar);
+      transition-timing-function:
+        var(--tact-ease-standard), var(--tact-ease-scrollbar), var(--tact-ease-scrollbar);
+    }
+  }
+
+  @media (scripting: none) {
+    .tact-scrollbar {
+      --tact-thumb-x: var(--tact-color-scrollbar-thumb);
+      --tact-thumb-y: var(--tact-color-scrollbar-thumb);
+    }
+  }
+
+  .tact-scrollbar:is(.tact-dialog, .tact-popover) {
+    --tact-track-inset: var(--tact-space-4);
+  }
+
+  /* Keep a static viewport indicator without JS. The ref manages activity
+     and corrects :hover after a native drag ends outside a component. */
+  :root.tact-scrollbar:not([data-tact-scroll]),
+  :root:not([data-tact-scroll]) .tact-scrollbar:not([data-tact-scroll]):hover:not(:has(.tact-scrollbar:hover)),
+  .tact-scrollbar:where([data-tact-scroll]:not([data-tact-scroll="idle"])) {
+    --tact-thumb-x: var(--tact-color-scrollbar-thumb);
+    --tact-thumb-y: var(--tact-color-scrollbar-thumb);
+  }
+  .tact-scrollbar[data-tact-scroll="hover-x"] {
+    --tact-thumb-x: var(--tact-color-scrollbar-hover);
+  }
+  .tact-scrollbar[data-tact-scroll="hover-y"] {
+    --tact-thumb-y: var(--tact-color-scrollbar-hover);
+  }
+  .tact-scrollbar[data-tact-scroll="pressed-x"] {
+    --tact-thumb-x: var(--tact-color-scrollbar-pressed);
+  }
+  .tact-scrollbar[data-tact-scroll="pressed-y"] {
+    --tact-thumb-y: var(--tact-color-scrollbar-pressed);
+  }
+
   @supports selector(::-webkit-scrollbar) {
     .tact-scrollbar {
-      /* Non-auto standard values would override the individual scrollbar parts. */
+      /* Non-auto standard values override the individual scrollbar parts. */
       scrollbar-color: auto;
       scrollbar-width: auto;
     }
-    /* Chromium repaints the viewport thumb through body when the root color changes. */
+    /* Chromium repaints the viewport thumb through body. */
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar {
-      width: var(--tact-space-3);
-      height: var(--tact-space-3);
+      width: var(--tact-scrollbar-grab);
+      height: var(--tact-scrollbar-grab);
       background: transparent;
     }
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-track,
@@ -17,32 +104,38 @@
       background: transparent;
     }
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-track {
-      margin: var(--tact-space-1);
-    }
-    :is(.tact-dialog, .tact-popover)::-webkit-scrollbar-track {
-      margin: var(--tact-space-4);
+      margin: var(--tact-track-inset);
     }
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb {
-      /* A 4px pill inside a 12px grab area. Only the paint changes on hover. */
-      border: var(--tact-space-1) solid transparent;
+      border: calc((var(--tact-scrollbar-grab) - var(--tact-scrollbar-thickness)) / 2) solid transparent;
       border-radius: var(--tact-radius-full);
-      background: var(--tact-color-scrollbar-thumb) padding-box;
-      min-height: var(--tact-size-sm);
-      min-width: var(--tact-size-sm);
+      background: var(--tact-thumb-y) padding-box;
+      min-height: var(--tact-thumb-min);
+      min-width: var(--tact-thumb-min);
     }
-    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb:hover {
-      border-width: calc(var(--tact-space-1) - var(--tact-border-width));
+    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb:horizontal {
+      background-color: var(--tact-thumb-x);
+    }
+    /* Test the root separately. WebKit can retain native :hover after a
+       drag and mis-evaluate an ancestor inside :not() on a scrollbar part. */
+    :root:not([data-tact-scroll]) .tact-scrollbar:not([data-tact-scroll])::-webkit-scrollbar-thumb:hover {
       background-color: var(--tact-color-scrollbar-hover);
     }
-    :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-thumb:active {
-      border-width: calc(var(--tact-space-1) / 2);
+    :root:not([data-tact-scroll]) .tact-scrollbar:not([data-tact-scroll])::-webkit-scrollbar-thumb:active {
       background-color: var(--tact-color-scrollbar-pressed);
     }
   }
   @supports not selector(::-webkit-scrollbar) {
     .tact-scrollbar {
       scrollbar-width: thin;
-      scrollbar-color: var(--tact-color-scrollbar-thumb) transparent;
+      scrollbar-color: var(--tact-thumb-y) transparent;
+    }
+    .tact-scrollbar:is([data-tact-scroll="hover-x"], [data-tact-scroll="pressed-x"]) {
+      scrollbar-color: var(--tact-thumb-x) transparent;
+    }
+    /* scrollbar-color inherits. Don't hide unrelated descendant scrollbars. */
+    :where(.tact-scrollbar > :not(.tact-scrollbar)) {
+      scrollbar-color: auto;
     }
   }
 }

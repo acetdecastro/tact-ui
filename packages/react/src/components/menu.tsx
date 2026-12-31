@@ -1,4 +1,5 @@
 "use client";
+import { scrollbarRef } from "../lib/scrollbar.js";
 import { ContextMenu as Context } from "@base-ui/react/context-menu";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
@@ -99,7 +100,7 @@ export function Menu({ trigger, items, align = "end", side = "bottom", sideOffse
           align={align}
           side={side}
         >
-          <MenuPrimitive.Popup className="tact-popup tact-scrollbar">
+          <MenuPrimitive.Popup ref={scrollbarRef} className="tact-popup tact-scrollbar">
             <MenuContents items={items} />
           </MenuPrimitive.Popup>
         </MenuPrimitive.Positioner>
@@ -149,7 +150,7 @@ export function ContextMenu({ trigger, items }: Pick<MenuProps, "trigger" | "ite
       <Context.Trigger render={trigger} />
       <Context.Portal container={container}>
         <Context.Positioner className="tact-float" collisionPadding={8}>
-          <Context.Popup className="tact-popup tact-scrollbar">
+          <Context.Popup ref={scrollbarRef} className="tact-popup tact-scrollbar">
             <MenuContents items={items} />
           </Context.Popup>
         </Context.Positioner>

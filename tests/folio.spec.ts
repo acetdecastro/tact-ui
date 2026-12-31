@@ -79,7 +79,7 @@ test("the corrected reading form fades with its backdrop without jumping on save
   await button(page, "Save session").click();
   await expect(dialog.getByRole("alert")).toBeVisible();
   await minutes.fill("11");
-  await expect(dialog).toHaveCSS("transition-duration", "0.18s");
+  await expect(dialog).toHaveCSS("transition-duration", /^0\.18s(, 0\.18s)*$/);
   await expect(page.locator(".tact-backdrop")).toHaveCSS("opacity", "1");
 
   // Read the exit animations as they start, before Base UI removes the portal.

@@ -19,7 +19,7 @@ test("popover keeps filters in scope and lets the next control respond on first 
   const toggle = panel.getByRole("switch", { name: "Show completed tasks" });
   const done = panel.getByRole("button", { name: "Done" });
   await expect(panel).toBeInViewport({ ratio: 1 });
-  await expect(panel).toHaveCSS("transition-duration", "0s");
+  await expect(panel).toHaveCSS("transition-duration", /^0s(, 0s)*$/);
   await expect(done).toHaveCSS("min-height", "36px");
   await expect(toggle).toBeFocused();
   await toggle.press("Space");
@@ -86,7 +86,7 @@ test("a compact drawer is flush with the window and reachable without a swipe", 
   const drawer = page.getByRole("dialog", { name: "Your library" });
   const done = drawer.getByRole("button", { name: "Done" });
   await expect(done).toHaveCSS("min-height", "36px");
-  await expect(drawer).toHaveCSS("transition-duration", "0s");
+  await expect(drawer).toHaveCSS("transition-duration", /^0s(, 0s)*$/);
   const bounds = await drawer.evaluate((panel) => {
     const { y, right, height } = panel.getBoundingClientRect();
     return { y, right, height, overflow: panel.scrollWidth - panel.clientWidth };

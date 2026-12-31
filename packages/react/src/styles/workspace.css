@@ -71,6 +71,7 @@
   overflow: auto;
   max-height: min(18rem, 42dvh);
   padding: var(--tact-space-1);
+  padding-inline-end: var(--tact-scrollbar-spacing);
 }
 .tact-command-list .tact-button {
   text-align: start;

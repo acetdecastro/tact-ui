@@ -24,16 +24,4 @@ export function Breadcrumbs({
   );
 }
 
-export function Sidebar({
-  collapsed = false,
-  className,
-  ...props
-}: ComponentProps<"aside"> & { collapsed?: boolean }) {
-  return (
-    <aside
-      data-collapsed={collapsed}
-      className={cn("tact-sidebar tact-scrollbar", className)}
-      {...props}
-    />
-  );
-}
+export { Sidebar } from "./sidebar.js";

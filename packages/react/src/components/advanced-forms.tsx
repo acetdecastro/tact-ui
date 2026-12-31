@@ -5,6 +5,7 @@ import { ChevronDownIcon, CheckIcon, XIcon } from "../icons.js";
 import { Button, IconButton } from "./button.js";
 import { DateField, type DateFieldProps } from "./date-field.js";
 import { TextInput } from "./input.js";
+import { scrollbarRef } from "../lib/scrollbar.js";
 import { Popover } from "./popover.js";
 import { Checkbox } from "./toggles.js";
 import { Label } from "./layout.js";
@@ -96,7 +97,7 @@ export function MultiSelect({ label, options, value, onValueChange, name, disabl
           </Button>
         }
       >
-        <div className="tact-options tact-scrollbar">
+        <div ref={scrollbarRef} className="tact-options tact-scrollbar">
           {options.map((option) => (
             <Label key={option.value} className="tact-label">
               <Checkbox

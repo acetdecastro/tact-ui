@@ -37,6 +37,7 @@
 }
 .tact-dialog.tact-drawer {
   --tact-drawer-exit: 100%;
+  --tact-panel-property: transform;
   position: relative;
   inset: auto;
   display: block;

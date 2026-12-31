@@ -1,4 +1,5 @@
 "use client";
+import { scrollbarRef } from "../lib/scrollbar.js";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
 import { usePortalScope } from "../lib/scope.js";
 import { cn } from "../lib/utils.js";
@@ -29,6 +30,7 @@ export function Drawer({
         <DrawerPrimitive.Backdrop ref={backdropRef} className="tact-backdrop tact-drawer-backdrop" />
         <DrawerPrimitive.Viewport className="tact-drawer-viewport">
           <DrawerPrimitive.Popup
+            ref={scrollbarRef}
             render={(props, state) => <div {...props} inert={!state.open} />}
             className={cn("tact-dialog tact-drawer tact-scrollbar", className)}
             data-size={size}

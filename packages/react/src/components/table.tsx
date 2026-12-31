@@ -1,4 +1,5 @@
 "use client";
+import { useScrollbarRef } from "../lib/use-scrollbar-ref.js";
 
 import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "../icons.js";
@@ -40,7 +41,7 @@ export function TableContainer({ className, ref, tabIndex, ...props }: TableCont
     <section
       {...props}
       tabIndex={tabIndex}
-      ref={viewport}
+      ref={useScrollbarRef(viewport)}
       className={cn("tact-table-container tact-scrollbar", className)}
     />
   );

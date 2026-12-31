@@ -1,4 +1,5 @@
 "use client";
+import { useScrollbarRef } from "../lib/use-scrollbar-ref.js";
 
 import { Popover as Primitive } from "@base-ui/react/popover";
 import { XIcon } from "../icons.js";
@@ -58,7 +59,7 @@ export function Popover({
           render={(props, state) => <div {...props} inert={!state.open} />}
         >
           <Primitive.Popup
-            ref={ref}
+            ref={useScrollbarRef(ref)}
             className={cn("tact-popup tact-popover tact-scrollbar", className)}
             initialFocus={initialFocus}
             finalFocus={finalFocus}

@@ -1,4 +1,5 @@
 "use client";
+import { scrollbarRef } from "../lib/scrollbar.js";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
 import { XIcon } from "../icons.js";
@@ -79,6 +80,7 @@ export function Textarea({
 }: TextareaProps) {
   return (
     <FieldPrimitive.Control
+      ref={scrollbarRef}
       data-slot="textarea"
       className={cn("tact-input tact-textarea tact-scrollbar", className)}
       id={id}

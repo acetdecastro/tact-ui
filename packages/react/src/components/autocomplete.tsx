@@ -1,4 +1,5 @@
 "use client";
+import { scrollbarRef } from "../lib/scrollbar.js";
 
 import { Autocomplete as Suggestion } from "@base-ui/react/autocomplete";
 import { Combobox as Picker } from "@base-ui/react/combobox";
@@ -93,6 +94,7 @@ function Suggestions({
       <Picker.Portal container={container}>
         <Picker.Positioner className="tact-float" align="start" sideOffset={6}>
           <Picker.Popup
+            ref={scrollbarRef}
             className={cn(
               "tact-popup tact-scrollbar tact-suggestions",
               !emptyMessage && "tact-free-entry",

@@ -209,10 +209,13 @@ async function checkPage(page, tailwind, tokens) {
   const before = await styles();
   const scrollbar = (element) =>
     element.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar").width);
-  const restingThumbColor = async (element) => {
-    // Keep the pointer outside the scroller when Chromium resolves the thumb's hover style.
+  const expectHiddenThumb = async (element) => {
     await page.mouse.move(1, 1);
-    return element.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor);
+    await expect
+      .poll(() =>
+        element.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor),
+      )
+      .toBe("rgba(0, 0, 0, 0)");
   };
   const originalScrollbar = await scrollbar(page.locator("html"));
   if (tailwind) assert.equal(before[0].padding, "8px");
@@ -238,12 +241,24 @@ async function checkPage(page, tailwind, tokens) {
     await expect(card).toHaveCSS("box-shadow", "none");
     await expect(card).toHaveCSS("padding", tailwind ? "16px" : theme === "light" ? "20px" : "12px");
     const stack = section.locator(".tact-scrollbar");
-    const thumb = rgb(tokens["color.scrollbar.thumb"][theme]);
+    // The manifest flattens colors over the canvas. CSS keeps the thumb translucent.
+    const thumb = await section.evaluate((node, foreground) => {
+      const probe = document.createElement("span");
+      probe.style.color = `color-mix(in srgb, ${foreground} 24%, transparent)`;
+      node.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }, tokens["color.text.primary"][theme]);
     await stack.evaluate((el) => el.style.setProperty("max-height", "4rem"));
-    assert.equal(await restingThumbColor(stack), thumb);
+    assert.equal(await scrollbar(stack), "9px");
+    await expectHiddenThumb(stack);
+    await stack.hover();
+    await expect(stack).toHaveCSS("--tact-thumb-y", thumb);
     await stack.evaluate((el) => el.scrollBy(0, 24));
     await expect(stack).toHaveJSProperty("scrollTop", 24);
-    assert.equal(await restingThumbColor(stack), thumb);
+    await expect(stack).toHaveCSS("--tact-thumb-y", thumb);
+    await expectHiddenThumb(stack);
     await stack.evaluate((el) => el.style.removeProperty("max-height"));
     const action = section.getByRole("button", { name: "New invoice" });
     const density = theme === "light" ? "comfortable" : "compact";
@@ -297,8 +312,8 @@ async function checkPage(page, tailwind, tokens) {
     await expect(save).toHaveCSS("background-color", primary);
     await expect(save).toHaveCSS("min-height", height);
     await expect(save).toHaveCSS("font-family", family);
-    assert.equal(await scrollbar(dialog), "12px");
-    assert.equal(await restingThumbColor(dialog), thumb);
+    assert.equal(await scrollbar(dialog), "9px");
+    await expectHiddenThumb(dialog);
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveText("Prices include tax.");
     await expect(dialog.locator(".tact-notice")).toHaveAttribute("data-tone", "information");

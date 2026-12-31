@@ -1,4 +1,5 @@
 "use client";
+import { useScrollbarRef } from "../lib/use-scrollbar-ref.js";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SearchIcon } from "../icons.js";
@@ -113,7 +114,7 @@ export function CommandPalette({
           }
         }}
       />
-      <div className="tact-command-list tact-scrollbar" ref={list}>
+      <div className="tact-command-list tact-scrollbar" ref={useScrollbarRef(list)}>
         {!results.length && <p role="status">No matching commands</p>}
         {results.map((item) => (
           <Button

@@ -687,6 +687,7 @@
   padding: var(--tact-space-1);
 }
 .tact-popup {
+  padding-inline-end: var(--tact-scrollbar-spacing);
   min-width: min(var(--anchor-width), var(--available-width));
   max-height: var(--available-height);
   overflow: auto;
