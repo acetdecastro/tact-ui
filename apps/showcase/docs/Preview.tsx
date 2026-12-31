@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { Suspense, useCallback, useState, type ReactNode } from "react";
 import {
   Button,
   type ButtonProps,
@@ -128,6 +128,29 @@ function markReady(node: HTMLDivElement | null) {
   if (node) node.dataset.ready = "true";
 }
 
+function CompareStates({ children }: { children: ReactNode }) {
+  // A closed details element still renders its children. Wait for the first
+  // expansion, then keep the comparison mounted so drafts survive a collapse.
+  const [visited, setVisited] = useState(false);
+  // The native summary can be opened before React attaches the toggle handler.
+  const checkOpen = useCallback((element: HTMLDetailsElement | null) => {
+    if (element?.open) setVisited(true);
+  }, []);
+  return (
+    <details
+      className="guide-states"
+      ref={checkOpen}
+      onToggle={(event) => checkOpen(event.currentTarget)}
+    >
+      <summary>Compare states</summary>
+      <noscript>Enable JavaScript to compare interactive states.</noscript>
+      {visited && (
+        <Suspense fallback={<span role="status">Loading comparison…</span>}>{children}</Suspense>
+      )}
+    </details>
+  );
+}
+
 export function Preview({ name, heading }: { name: string; heading?: ReactNode }) {
   const [theme, setTheme] = useState(themes[0]);
   const [compact, setCompact] = useState(false);
@@ -176,12 +199,11 @@ export function Preview({ name, heading }: { name: string; heading?: ReactNode }
         <Example key={name + key} />
       </div>
       {states && !heading && (
-        <details className="guide-states">
-          <summary>Compare states</summary>
+        <CompareStates>
           <div {...scope} key={name + key}>
             {states}
           </div>
-        </details>
+        </CompareStates>
       )}
     </>
   );

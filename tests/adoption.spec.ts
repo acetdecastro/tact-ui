@@ -148,19 +148,38 @@ test("component details support local appearance, size, disabled and pending sta
   await scan(page);
 });
 
-test("state previews show validation and recover on input", async ({ page }) => {
+test("state previews mount on demand and retain edits through collapse", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await openPreview(page, "text-input");
-  await page.locator("summary").click();
   const states = page.locator(".guide-states");
+  const toggle = states.locator("summary");
+  await expect(states.locator("input")).toHaveCount(0);
+  await toggle.press("Enter");
   const input = states.getByRole("textbox", { name: "Required" });
   await expect(states.getByLabel("Unavailable")).toBeDisabled();
   await expect(states.getByRole("alert")).toBeVisible();
   await input.fill("Folio");
   await expect(states.getByRole("alert")).toBeHidden();
+  await toggle.click();
+  await expect(input).toBeHidden();
+  await toggle.click();
+  await expect(input).toHaveValue("Folio");
   await input.clear();
   await expect(states.getByRole("alert")).toBeVisible();
   await scan(page);
+});
+
+test("a comparison opened before hydration becomes interactive once scripts arrive", async ({
+  page,
+}) => {
+  const comparison = page.locator(".guide-states");
+  await page.route("**/*.js", async (route) => {
+    await page.locator(".guide-states[open]").waitFor();
+    await route.continue();
+  });
+  await page.goto("/components/text-input", { waitUntil: "commit" });
+  await comparison.locator("summary").click();
+  await expect(comparison.getByRole("textbox", { name: "Required" })).toBeEditable();
 });
 
 test("custom CSS previews stay local across tabs, payment, undo and a portalled dialog", async ({
