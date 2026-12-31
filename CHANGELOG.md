@@ -1,8 +1,12 @@
 # tact-ui changes
 
-## Unreleased tooling
+## 2.5.0
 
-- Added a local [npx installer](docs/cli.md) for existing React and SwiftUI projects. It bundles the 2.4.0 packages, a project or user skill and offline API search with copyable examples and JSON output.
+- The [GitHub installer](docs/cli.md) at `cli-v2.5.0` bundles matched React, token and SwiftUI packages. Install the `$tact-ui` agent skill per project or for the current user. Its offline catalog includes copyable React and SwiftUI examples and supports JSON output.
+- The iPhone catalog adds searchable Folio, Ledger and Relay previews. Switch between products without losing progress, then copy the Swift source or look up `ProductSample` in the agent catalog.
+- On phones, Ledger brings invoices closer to search and shares list tools with Relay. Folio shows how to drag the bookmark and groups history filters in a sheet. Relay connects the daily queue to task progress and the next due task.
+- Both Rezly starters guide hosts through the first guest, seating and returning a party. The iOS starter adds haptic feedback, and both apps confirm saved changes.
+- See the [upgrade steps](MIGRATION.md#moving-from-24-to-25) to retain your 2.4 installation for rollback and refresh the agent skill.
 
 ## 2.4.0
 

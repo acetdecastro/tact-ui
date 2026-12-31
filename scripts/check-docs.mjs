@@ -19,10 +19,17 @@ import { cardCode, cards, profileCode } from "../apps/showcase/docs/tailwind.ts"
 import { exampleCode } from "../apps/showcase/docs/source.ts";
 
 const root = resolve(import.meta.dirname, "..");
-for (const guide of ["README.md", "docs/cli.md", "docs/distribution.md", "docs/swiftui.md"]) {
+for (const [guide, commands] of Object.entries({
+  "README.md": Object.values(installCommands),
+  "docs/cli.md": Object.values(installCommands),
+  "docs/distribution.md": Object.values(installCommands),
+  "docs/swiftui.md": [installCommands.swift, installCommands.skill],
+  "packages/react/README.md": [installCommands.react],
+  "scripts/swift-release/README.md": [installCommands.swift],
+  "skills/tact-ui/SKILL.md": Object.values(installCommands),
+})) {
   const lines = readFileSync(join(root, guide), "utf8").split(/\r?\n/);
-  for (const [platform, command] of Object.entries(installCommands)) {
-    if (platform === "react" && guide === "docs/swiftui.md") continue;
+  for (const command of commands) {
     assert(lines.includes(command), `Missing GitHub install command in ${guide}: ${command}`);
   }
 }

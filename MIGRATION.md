@@ -1,5 +1,31 @@
 # Upgrading tact-ui
 
+## Moving from 2.4 to 2.5
+
+Existing component imports, product presets and waitlist storage keys carry over. Use [the 2.5.0 npx installer](docs/cli.md) from your app’s root. Keep the previous vendor directory until you have rebuilt the app and checked your workflows.
+
+1. **Back up the skill.** If you installed an earlier skill, move `.agents/skills/tact-ui/` outside the skills directory and keep any edits. For a global install, move `$CODEX_HOME/skills/tact-ui/` or its default `~/.codex/skills/tact-ui/` instead. The installer checks all requested destinations before writing and stops if a managed file differs.
+2. **Update the library.** Run the command for your platform below. Omit `--skill` for the library alone. If you manage a global skill, omit that flag and follow the [global installation instructions](docs/cli.md#agent-skill) separately.
+3. **Verify the upgrade.** Rebuild your app and run its tests. Start a new agent session after installing the skill. If you customized the old skill, review your edits against the new files before reapplying them.
+
+### React
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.5.0 init --skill
+```
+
+Commit both tarballs under `vendor/tact-ui/2.5.0/` with the updated manifest and lockfile. To roll back, restore your previous manifest and lockfile and reinstall from the lockfile with the 2.4.0 tarballs still in place.
+
+### SwiftUI
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.5.0 init --platform swift --skill
+```
+
+Change the local Swift package reference in Xcode or `Package.swift` from `Vendor/TactUI-2.4.0` to `Vendor/TactUI-2.5.0`. Keep the existing product links. To roll back, restore the previous path and rebuild.
+
+On either platform, restore the backed-up skill when rolling back the library so the offline examples match the installed version.
+
 ## Moving from 2.3 to 2.4
 
 Install both 2.4.0 web packages using the [installer](docs/distribution.md). Existing imports, CSS defaults and storage keys remain available. Add a product preset only when adopting a new brand. Set an explicit appearance on that scope to override its system default. Teams can keep their current corner and density overrides. See [the live presets](http://localhost:3000/docs/product-themes).

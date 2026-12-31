@@ -4,33 +4,35 @@
 
 Use Swift 6 and target iOS 16 or later. With Node.js 24, npm 11 and Git available, run this command at the root of your iOS project. npx fetches the versioned installer directly from GitHub.
 
+If you are upgrading, [back up the existing agent skill](../MIGRATION.md#moving-from-24-to-25) and retain the previous package directory for rollback.
+
 ```sh
-npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.5.0 init --platform swift --skill
 ```
 
-Omit `--skill` for the library alone. In Xcode, add `Vendor/TactUI-2.4.0` as a local package. Link `TactUI` for controls and `TactTokens` if you use tokens directly. Commit the package with its license and notice. The installer leaves Xcode project settings intact.
+Omit `--skill` for the library alone. In Xcode, add `Vendor/TactUI-2.5.0` as a local package. Link `TactUI` for controls and `TactTokens` if you use tokens directly. Commit the package with its license and notice. The installer leaves Xcode project settings intact.
 
 If the app already uses tact-ui, install just the agent skill.
 
 ```sh
-npx --yes github:acetdecastro/tact-ui#cli-v2.4.0 skill install
+npx --yes github:acetdecastro/tact-ui#cli-v2.5.0 skill install
 ```
 
 Both commands install the skill in `.agents/skills/tact-ui/`. Start a new session and try “Use $tact-ui to build a SwiftUI profile form with validation.” See the [CLI guide](cli.md) for global installation and offline search.
 
 ### Swift Package Manager
 
-From the project root on macOS, verify the installed package. Keep the generated `Vendor/TactUI-2.4.0/.build/` directory out of source control.
+From the project root on macOS, verify the installed package. Keep the generated `Vendor/TactUI-2.5.0/.build/` directory out of source control.
 
 ```sh
-swift test --package-path Vendor/TactUI-2.4.0
+swift test --package-path Vendor/TactUI-2.5.0
 ```
 
 For an app with `Package.swift` at the project root, add the path dependency and the products your target uses.
 
 ```swift
 // Package dependencies
-.package(name: "TactUI", path: "Vendor/TactUI-2.4.0")
+.package(name: "TactUI", path: "Vendor/TactUI-2.5.0")
 
 // Target dependencies
 .product(name: "TactUI", package: "TactUI"),
@@ -47,7 +49,11 @@ Open [TactCatalog.xcodeproj](../apps/ios/TactCatalog.xcodeproj) in Xcode, select
 
 ## Native examples
 
-Search for **Folio**, **Ledger** or **Relay** to open [Product previews](../apps/ios/Catalog/Samples/ProductSample.swift). Drag the bookmark or adjust it with VoiceOver, apply the unpaid invoice filter and complete a task. Each preview keeps its own changes while you switch products. At accessibility text sizes the product picker becomes a menu. Choose **Swift → Copy** for the complete example. The [CLI built from this checkout](cli.md#use-a-local-cli-archive) also includes it as `ProductSample` in the agent catalog.
+Search for **Folio**, **Ledger** or **Relay** to open [Product previews](../apps/ios/Catalog/Samples/ProductSample.swift). Drag the bookmark or adjust it with VoiceOver, apply the unpaid invoice filter and complete a task. Each preview keeps its own changes while you switch products. At accessibility text sizes the product picker becomes a menu. Choose **Swift → Copy** for the complete example. To read the same source from the installed project skill, run the following command.
+
+```sh
+node .agents/skills/tact-ui/scripts/catalog.mjs show ProductSample
+```
 
 | Open | Try | Reuse |
 | --- | --- | --- |

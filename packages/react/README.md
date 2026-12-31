@@ -1,6 +1,14 @@
 # @tact-ui/react
 
-React 19 components for tact-ui. Install the matched token and React packages using the [release bundle](https://github.com/acetdecastro/tact-ui/blob/main/docs/distribution.md). The library ships ESM, types and compiled CSS. Tailwind is optional.
+React 19 components for tact-ui. The library ships ESM, types and compiled CSS. Tailwind is optional.
+
+In a React 19 app, use Node 24, npm 11 and Git to install the matched React and token packages with the agent skill.
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.5.0 init --skill
+```
+
+Omit `--skill` for the library alone. Commit `vendor/tact-ui/2.5.0/` with your manifest and lockfile. See the [installation guide](https://github.com/acetdecastro/tact-ui/blob/v2.5.0/docs/distribution.md) for upgrades and ZIP installation.
 
 ```tsx
 import "@tact-ui/react/fonts.css";
