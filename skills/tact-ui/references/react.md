@@ -14,6 +14,12 @@ The catalog also exposes `patterns`, `icons` and `tokens`. Use the package's `/c
 
 Keep search and the primary action visible. Group secondary commands in a named `Menu`. For advanced filters, style a `Dialog` as a bottom sheet in the app. Keep a draft until Apply and discard it on dismissal. If a menu item opens the sheet, set `finalFocus` to the persistent menu button or a visible fallback such as search. Test rotation with the sheet open. The showcase's `ResponsivePanel` and `RecordTools` are app code, outside the public React package.
 
+## Shared edits and recovery
+
+Look up `Conflicting edits` for a versioned save or `Offline recovery` for a dropped connection. In the former, key the editor by record ID so a refresh of the same record preserves the draft. Compare the submitted revision and enforce write access in the app’s service. On conflict, focus the latest text and require an explicit choice before replacing it. On lost edit access, leave the draft selectable if the user still has read access.
+
+For validation, pass the error to `Field` and focus the affected input once its description updates. For network failures, keep the retry action reachable. Check keyboard navigation in Chromium, Firefox and WebKit, including clearing a prefilled `DateField`.
+
 ## Edit a name
 
 Keep client state close to the form. Supply a visible label through `Field`. Its `error` marks the input invalid and announces the message. `TextInput.onValueChange` receives a string.

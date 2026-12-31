@@ -1,7 +1,8 @@
 # tact-ui changes
 
-## 2.6.0 (unreleased)
+## 2.6.0
 
+- The [GitHub installer](docs/cli.md) at `cli-v2.6.0` delivers matching 2.6.0 packages and an updated agent skill for React and SwiftUI. [Upgrade from 2.5](MIGRATION.md#moving-from-25-to-26) with your existing skill edits and rollback files preserved.
 - Both Rezly starters can [share a waitlist](apps/showcase/starters/README.md#share-a-list-with-the-iphone-simulator) on a local service. Host and viewer sessions, stale updates, lost replies and retry now run against real requests. The default lists still live on each device.
 - The [conflicting edits pattern](apps/showcase/docs/previews/ResolveEdits.tsx) lets people compare drafts with a newer server version and choose what to save. The offline catalog includes the same example.
 - React forms retain error descriptions, sign-in focus and retry actions. SwiftUI fields expose validation errors as high-priority accessibility content. WebKit clears prefilled dates correctly.

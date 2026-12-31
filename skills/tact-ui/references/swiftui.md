@@ -10,7 +10,7 @@ Look up `ProductSample` in the offline catalog. Folio gives a draggable bookmark
 
 ## Edit a name
 
-Give `TactField` one native control. The caller owns focus and validation. An error replaces the hint and updates its accessibility hint.
+Give `TactField` one native control. The caller owns focus and validation. An error replaces the hint and becomes high-priority accessibility content. Restore editing focus and VoiceOver focus on failed validation. Check the spoken result on a device.
 
 ```swift
 import SwiftUI
@@ -22,6 +22,7 @@ struct NameEditor: View {
     @State private var name = ""
     @State private var attempted = false
     @FocusState private var focused: Bool
+    @AccessibilityFocusState(for: .voiceOver) private var nameFocused: Bool
 
     private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -30,6 +31,7 @@ struct NameEditor: View {
             TactField("Display name", error: attempted && trimmed.isEmpty ? "Enter a display name." : nil) {
                 TextField("Full name", text: $name)
                     .focused($focused)
+                    .accessibilityFocused($nameFocused)
                     .onSubmit(submit)
             }
             TactButton("Save name", action: submit)
@@ -40,6 +42,7 @@ struct NameEditor: View {
         attempted = true
         guard !trimmed.isEmpty else {
             focused = true
+            nameFocused = true
             return
         }
         focused = false
