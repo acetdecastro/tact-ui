@@ -23,7 +23,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: tact-ui
-          path: artifacts/*.zip
+          path: |
+            artifacts/*.zip
+            artifacts/*.zip.sha256
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -35,11 +37,21 @@ jobs:
           retention-days: 7
   swift:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: swiftc -swift-version 6 -typecheck packages/tokens/generated/TactTokens.swift
       - run: swift build --target TactExamples
       - run: swift test
+      - run: npm run test:ios
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-review
+          path: artifacts/ios/
+          retention-days: 7
