@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import metadata from "../package.json" with { type: "json" };
+import type { SearchData } from "./search-index.ts";
 import { guides } from "./registry.ts";
 import { groups, links, slug } from "./routes.ts";
 
@@ -54,13 +55,6 @@ export const catalog = {
   pages: links,
 };
 
-export interface Destination {
-  name: string;
-  href: string;
-  group: string;
-  aliases?: string;
-}
-
 const aliases: Record<string, string> = {
   "Relay · Project management": "SaaS dashboard workspace tasks sign in register sidebar",
   "Tailwind CSS": "tailwindcss v4 utilities className overrides layers theme bridge design tokens",
@@ -79,38 +73,36 @@ const aliases: Record<string, string> = {
   Installation: "install npm packages setup",
 };
 
-export const destinations: Destination[] = [
-  ...links.map(({ name, href }) => ({
+export const searchData: SearchData = {
+  pages: [
+    ...links.map(({ name, href }) => ({
+      name,
+      href,
+      group: href.startsWith("/examples") ? "Example" : (guides[name]?.group ?? "Guide"),
+      aliases: [aliases[name], ...(related[name] ?? [])].filter(Boolean).join(" "),
+    })),
+    {
+      name: "Scrollbars",
+      group: "Layout",
+      href: "/docs/layout-patterns#scrollbars",
+      aliases: "scrollbarRef",
+    },
+    { name: "Save book", group: "Example", href: "/docs/getting-started#stateful-action" },
+    {
+      name: "Theme customizer",
+      group: "Guide",
+      href: "/docs/theming#customizer",
+      aliases: "TactProvider corners radius",
+    },
+  ],
+  components: components.map(({ name, href, props }) => ({
     name,
     href,
-    group: href.startsWith("/examples") ? "Example" : (guides[name]?.group ?? "Guide"),
-    aliases: [aliases[name], ...(related[name] ?? [])].filter(Boolean).join(" "),
-  })),
-  {
-    name: "Scrollbars",
-    group: "Layout",
-    href: "/docs/layout-patterns#scrollbars",
-    aliases: "scrollbarRef",
-  },
-  { name: "Save book", group: "Example", href: "/docs/getting-started#stateful-action" },
-  { name: "Theme customizer", group: "Guide", href: "/docs/theming#customizer", aliases: "TactProvider corners radius" },
-  ...components.flatMap(({ name, href, props }) =>
-    props
+    props: props
       .flatMap(([names]) => names.split(" / "))
       // Exported helpers already lead to the guide through its aliases.
-      .filter((prop) => !related[name]?.includes(prop))
-      .map((prop) => ({
-        name: prop.includes(".") ? prop.replace(".", " · ") : `${name} · ${prop}`,
-        group: "Prop",
-        href: `${href}#props`,
-        aliases: prop.split(".").at(-1),
-      })),
-  ),
-  ...icons.map((name) => ({ name, group: "Icon", href: `/docs/iconography#${name}` })),
-  ...Object.keys(tokens).map((name) => ({
-    name,
-    group: "Token",
-    aliases: `--tact-${name.replaceAll(".", "-")}`,
-    href: `/docs/design-tokens#${name}`,
+      .filter((prop) => !related[name]?.includes(prop)),
   })),
-];
+  icons,
+  tokens: Object.keys(tokens),
+};

@@ -1,22 +1,13 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { GuideLink } from "./GuideLink";
-import { useRef, useEffect, useId, useState } from "react";
-import {
-  Button,
-  CommandIcon,
-  Dialog,
-  Drawer,
-  IconButton,
-  MenuIcon,
-  MonitorIcon,
-  SearchIcon,
-} from "@tact-ui/react";
+import { useId, useState } from "react";
+import { Button, CommandIcon, Dialog, Drawer, IconButton, MenuIcon, MonitorIcon } from "@tact-ui/react";
 import { Appearance } from "../components/Appearance";
 import { groups, sections, slug } from "./routes";
 
-import type { Destination } from "./catalog";
-import { Search } from "./Search";
+import type { SearchData } from "./search-index";
+import { SearchDialog } from "./Search";
 
 const pages = [
   ["/", "Introduction"],
@@ -25,43 +16,10 @@ const pages = [
   ["/examples", "Examples"],
 ];
 
-export function Navigation({ destinations }: { destinations: Destination[] }) {
+export function Navigation({ searchData }: { searchData: SearchData }) {
   const path = usePathname();
   const tileCutout = useId();
-  const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [query, setQuery] = useState("");
-  const field = useRef<HTMLInputElement>(null);
-  const search = useRef<HTMLButtonElement>(null);
-  const origin = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    function onSearch() {
-      if (open) {
-        setOpen(false);
-        return;
-      }
-      const current = document.activeElement;
-      origin.current =
-        current instanceof HTMLElement && current !== document.body ? current : search.current;
-      setQuery("");
-      setOpen(true);
-    }
-    function onKey(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        onSearch();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("tact-search", onSearch);
-    const trigger = search.current;
-    trigger?.setAttribute("aria-keyshortcuts", "Meta+K Control+K");
-    return () => {
-      trigger?.removeAttribute("aria-keyshortcuts");
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("tact-search", onSearch);
-    };
-  }, [open]);
   const nav = (
     <nav aria-label="Documentation">
       {pages.map(([href, name]) => (
@@ -103,41 +61,7 @@ export function Navigation({ destinations }: { destinations: Destination[] }) {
         </GuideLink>
         {nav}
         <div className="guide-actions">
-          <Dialog
-            title="Search tact-ui"
-            open={open}
-            onOpenChange={(value) => {
-              if (value) {
-                origin.current = search.current;
-                setQuery("");
-              }
-              setOpen(value);
-            }}
-            initialFocus={field}
-            finalFocus={() => {
-              if (!origin.current) return false;
-              return origin.current.isConnected ? origin.current : search.current;
-            }}
-            className="guide-search"
-            trigger={
-              <IconButton ref={search} aria-label="Search documentation">
-                <SearchIcon />
-              </IconButton>
-            }
-          >
-            <Search
-              destinations={destinations}
-              field={field}
-              query={query}
-              setQuery={setQuery}
-              close={(reason) => {
-                // Native navigation focuses the fragment. Restoring focus on exit
-                // would move it again to the fragment's first tabbable child.
-                if (reason === "fragment") origin.current = null;
-                setOpen(false);
-              }}
-            />
-          </Dialog>
+          <SearchDialog searchData={searchData} />
           <Dialog
             title="Display settings"
             trigger={

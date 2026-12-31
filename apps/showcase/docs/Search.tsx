@@ -2,19 +2,21 @@
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { useRouter } from "next/navigation";
-import { useMemo, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
   ArrowUpIcon,
   CornerDownLeftIcon,
+  Dialog,
+  IconButton,
   MonitorIcon,
   MoonIcon,
   SearchIcon,
   SunIcon,
 } from "@tact-ui/react";
 import { chooseTheme } from "../components/Appearance";
-import type { Destination } from "./catalog";
+import { createSearch, destinations, type Destination, type SearchData } from "./search-index";
 
 const actions = [
   { name: "Use system theme", theme: "system", Icon: MonitorIcon },
@@ -23,43 +25,21 @@ const actions = [
 ] as const;
 
 type Result = Destination | (typeof actions)[number];
-function normalize(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-function rank(item: Result, term: string) {
-  const name = normalize(item.name);
-  if (name === term) return 0;
-  if ("group" in item && item.group === "Prop") {
-    if (normalize(item.aliases ?? "") === term) return 1;
-    return name.includes(term) ? 3 : 4;
-  }
-  if (name.startsWith(term)) return 1;
-  if (name.includes(term)) return 2;
-  if ("aliases" in item && item.aliases && normalize(item.aliases).includes(term)) return 3;
-  return 4;
-}
-
 interface SearchProps {
-  destinations: Destination[];
+  searchData: SearchData;
   field: Ref<HTMLInputElement>;
   query: string;
   setQuery: (value: string) => void;
   close: (reason?: "fragment") => void;
 }
 
-export function Search({ destinations, field, query, setQuery, close }: SearchProps) {
+function Search({ searchData, field, query, setQuery, close }: SearchProps) {
   const router = useRouter();
-  const results = useMemo(() => {
-    const term = normalize(query);
-    const items: Result[] = [...destinations, ...actions];
-    if (!term)
-      return items.filter((item) => "theme" in item || !["Prop", "Token", "Icon"].includes(item.group));
-    return items
-      .map((item) => ({ item, score: rank(item, term) }))
-      .filter(({ score }) => score < 4)
-      .sort((a, b) => a.score - b.score)
-      .map(({ item }) => item);
-  }, [query, destinations]);
+  const search = useMemo(
+    () => createSearch<Result>([...destinations(searchData), ...actions]),
+    [searchData],
+  );
+  const results = useMemo(() => search(query), [query, search]);
 
   function select(item: Result) {
     if ("theme" in item) {
@@ -138,5 +118,78 @@ export function Search({ destinations, field, query, setQuery, close }: SearchPr
         <span>Esc Close</span>
       </div>
     </Autocomplete.Root>
+  );
+}
+
+export function SearchDialog({ searchData }: { searchData: SearchData }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const search = useRef<HTMLButtonElement>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    function onSearch() {
+      if (open) {
+        setOpen(false);
+        return;
+      }
+      const current = document.activeElement;
+      origin.current =
+        current instanceof HTMLElement && current !== document.body ? current : search.current;
+      setQuery("");
+      setOpen(true);
+    }
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        onSearch();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("tact-search", onSearch);
+    const trigger = search.current;
+    trigger?.setAttribute("aria-keyshortcuts", "Meta+K Control+K");
+    return () => {
+      trigger?.removeAttribute("aria-keyshortcuts");
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("tact-search", onSearch);
+    };
+  }, [open]);
+  return (
+    <Dialog
+      title="Search tact-ui"
+      open={open}
+      onOpenChange={(value) => {
+        if (value) {
+          origin.current = search.current;
+          setQuery("");
+        }
+        setOpen(value);
+      }}
+      initialFocus={field}
+      finalFocus={() => {
+        if (!origin.current) return false;
+        return origin.current.isConnected ? origin.current : search.current;
+      }}
+      className="guide-search"
+      trigger={
+        <IconButton ref={search} aria-label="Search documentation">
+          <SearchIcon />
+        </IconButton>
+      }
+    >
+      <Search
+        searchData={searchData}
+        field={field}
+        query={query}
+        setQuery={setQuery}
+        close={(reason) => {
+          // Native navigation focuses the fragment. Restoring focus on exit
+          // would move it again to the fragment's first tabbable child.
+          if (reason === "fragment") origin.current = null;
+          setOpen(false);
+        }}
+      />
+    </Dialog>
   );
 }

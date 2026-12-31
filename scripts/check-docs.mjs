@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as reactPackage from "@tact-ui/react";
 import { allComponents, links } from "../apps/showcase/docs/routes.ts";
+import { destinations } from "../apps/showcase/docs/search-index.ts";
 import {
   installCode,
   layoutCode,
@@ -20,7 +21,13 @@ const dir = mkdtempSync(join(root, ".check-guides-"));
 try {
   const app = join(root, "apps/showcase");
   process.chdir(app);
-  const { catalog } = await import("../apps/showcase/docs/catalog.ts");
+  const { catalog, searchData } = await import("../apps/showcase/docs/catalog.ts");
+  const entries = destinations(searchData);
+  const bytes = Buffer.byteLength(JSON.stringify(searchData));
+  console.log(`Search data: ${entries.length} destinations in ${bytes} bytes before compression.`);
+  assert.equal(new Set(entries.map(({ name }) => name)).size, entries.length, "Duplicate search label");
+  const routes = new Set(links.map(({ href }) => href));
+  for (const { href } of entries) assert(routes.has(href.split("#")[0]), `Unknown search route ${href}`);
   const documented = new Set([
     ...catalog.components.flatMap((item) => item.exports),
     ...catalog.utilities.map((item) => item.name),
