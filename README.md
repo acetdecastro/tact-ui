@@ -67,7 +67,7 @@ Press ⌘ K or Ctrl K to search guides, props, icons, tokens and appearance acti
 | --- | --- | --- |
 | Foundations | [Design tokens](http://localhost:3000/docs/design-tokens) | Inspect color pairs and type roles |
 | Typography | [Sunghyun Sans](http://localhost:3000/docs/typography) | Compare the four weights and size scale |
-| Scrollbars | [Layout patterns](http://localhost:3000/docs/layout-patterns#scrollbars) | Scroll through the guide links or drag the thumb |
+| Scrollbars | [Layout patterns](http://localhost:3000/docs/layout-patterns#scrollbars) | Scroll across components and down the guide list, then try higher contrast |
 | Iconography | [Kubai](http://localhost:3000/docs/iconography) | Change the size and stroke and enable parent-triggered motion |
 | Theme customizer | [Theming](http://localhost:3000/docs/theming#customizer) | Try an accent in controls, Folio, Ledger and Relay, then copy CSS for light, dark and system appearance |
 | Date entry | [DateField](http://localhost:3000/components/date-field) and [Calendar](http://localhost:3000/components/calendar) | Type a date or choose one with the arrow keys and Enter |
@@ -177,18 +177,39 @@ A Tailwind v4 host may add `@import "@tact-ui/tokens/theme.css";` after its Tail
 
 ### Scrollable regions
 
-Desktop scrollbars stay visible whenever content overflows, including in Select, Menu and Dialog. Add `tact-scrollbar` to the scrolling element and set its dimensions and overflow in your layout.
+Sidebar, Drawer, Dialog, Select and other scrollable components use native scrollbars. On hover-capable devices, moving into a region reveals its thumb. Nested regions respond independently. For a custom region, add `tact-scrollbar` to the scrolling element. With CSS alone, direct hover and press colors change instantly. Use [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) from `@tact-ui/react` in a client component to animate those changes. The ref also adds the class when a component only exposes a ref.
 
 ```tsx
-<nav className="tact-scrollbar" aria-label="Chapters"
-  style={{ maxHeight: "12rem", overflow: "auto" }}>
+<nav ref={scrollbarRef} className="tact-scrollbar" aria-label="Chapters"
+  style={{ maxHeight: "12rem", overflow: "auto", paddingInlineEnd: "var(--tact-scrollbar-spacing)" }}>
   {chapterLinks}
 </nav>
 ```
 
-The [showcase layout](apps/showcase/app/layout.tsx) uses `tact-scrollbar` on `html` and reserves the same space on short pages. If a React 19 client component only exposes a ref, [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) applies the same class.
+**Page scrollbars are opt-in.** The [showcase layout](apps/showcase/app/layout.tsx) sets `className="tact-scrollbar"` on `html`. To reveal the thumb during scrolling and near a viewport edge, mount this component once inside `body`. This also handles nested `tact-scrollbar` regions, so you can omit their individual refs. React runs the cleanup on unmount.
 
-The [stylesheet](packages/react/src/styles/scrollbar.css) uses the current theme’s `--tact-color-scrollbar-thumb`, `--tact-color-scrollbar-hover` and `--tact-color-scrollbar-pressed`. Firefox uses a thin native scrollbar with a themed thumb. Touch and forced-color modes retain system styling.
+```tsx
+"use client";
+import { useEffect } from "react";
+import { scrollbarRef } from "@tact-ui/react";
+
+export function DocumentScrollbar() {
+  useEffect(() => scrollbarRef(document.documentElement), []);
+  return null;
+}
+```
+
+The [live guide](http://localhost:3000/docs/layout-patterns#scrollbars) demonstrates higher contrast on a single region. Override the following CSS variables on your scrolling element or theme.
+
+| Variables | Defaults |
+| --- | --- |
+| `--tact-scrollbar-thickness`, `--tact-scrollbar-grab` | 5px visible thumb in a 9px grab area on both axes |
+| `--tact-scrollbar-spacing` | 8px clearance for content |
+| `--tact-color-scrollbar-thumb`, `--tact-color-scrollbar-hover`, `--tact-color-scrollbar-pressed` | Foreground at 24% opacity, mixed with 9% black on hover and 16% black while pressed |
+| `--tact-duration-scrollbar`, `--tact-ease-scrollbar` | 180ms ease-in-out, instantaneous with reduced motion |
+| `--tact-scrollbar-edge`, `--tact-scrollbar-delay` | 32px from the relevant viewport edge and 400ms of inactivity before fading out |
+
+The [stylesheet](packages/react/src/styles/scrollbar.css) uses native scrollbar parts where available. Firefox controls the size and shape of its thin scrollbar. Touch and forced colors retain system styling.
 
 ## Architecture
 

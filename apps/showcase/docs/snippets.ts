@@ -44,6 +44,39 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   </html>;
 }`;
 
+export const scrollRegionCode = `"use client";
+import "@tact-ui/react/styles.css";
+import { scrollbarRef } from "@tact-ui/react";
+
+type Link = { name: string; href: string };
+
+export function Guides({ topics, guides }: { topics: Link[]; guides: Link[] }) {
+  const gap = "var(--tact-scrollbar-spacing)";
+  return (
+    <nav ref={scrollbarRef} className="tact-scrollbar" aria-label="Guides"
+      style={{ maxHeight: "14rem", overflowY: "auto", paddingInlineEnd: gap }}>
+      <div ref={scrollbarRef} className="tact-scrollbar"
+        style={{ display: "flex", gap, overflowX: "auto", paddingBlockEnd: gap }}>
+        {topics.map(({ name, href }) => (
+          <a key={href} href={href} style={{ whiteSpace: "nowrap" }}>{name}</a>
+        ))}
+      </div>
+      {guides.map(({ name, href }) => (
+        <a key={href} href={href} style={{ display: "block" }}>{name}</a>
+      ))}
+    </nav>
+  );
+}`;
+
+export const documentScrollbarCode = `"use client";
+import { useEffect } from "react";
+import { scrollbarRef } from "@tact-ui/react";
+
+export function DocumentScrollbar() {
+  useEffect(() => scrollbarRef(document.documentElement), []);
+  return null;
+}`;
+
 export const lockCode = (
   size: number,
   stroke: number,

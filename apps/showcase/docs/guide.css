@@ -103,11 +103,33 @@
 }
 .guide-scroll-sample {
   height: auto;
-  max-height: 12rem;
+  max-height: 14rem;
   margin-block: var(--tact-space-4);
-  padding: var(--tact-space-1);
+  padding: var(--tact-scrollbar-spacing);
   border-radius: var(--tact-radius-control);
   border: var(--tact-border-width) solid var(--rule);
+}
+.guide-scroll-sample[data-contrast] {
+  --tact-color-scrollbar-thumb: var(--tact-color-text-muted);
+  --tact-color-scrollbar-hover: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black 9%);
+  --tact-color-scrollbar-pressed: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black 16%);
+}
+.guide-scroll-row {
+  scrollbar-gutter: auto;
+  display: flex;
+  gap: var(--tact-space-2);
+  overflow-x: auto;
+  padding-block-end: var(--tact-scrollbar-spacing);
+}
+.guide-scroll-row a {
+  background: var(--soft);
+  font-size: var(--tact-type-label);
+  font-weight: var(--tact-weight-medium);
+  white-space: nowrap;
+}
+.guide-scroll-row a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 #scrollbars {
   scroll-margin-top: 6rem;

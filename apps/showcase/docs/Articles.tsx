@@ -10,7 +10,7 @@ import { FirstComponent } from "./First";
 import { Install } from "./Install";
 import { Icons, Motion, ScrollbarSample } from "./Playgrounds";
 import { Code } from "./Code";
-import { installCode, layoutCode } from "./snippets";
+import { documentScrollbarCode, installCode, layoutCode, scrollRegionCode } from "./snippets";
 
 function Scale({ prefix }: { prefix: string }) {
   return (
@@ -323,6 +323,12 @@ struct ReadingAction: View {
         Use primary text for the task and secondary text for its context. Reserve subtle borders for
         decorative separation. Choose the stronger control border for inputs.
       </p>
+      <p>
+        Scrollbar swatches show each thumb over its theme canvas. In CSS the thumb blends with
+        the surface behind it. The default colors have less than 3:1 contrast on the canvas. Try
+        the <Link href="/docs/layout-patterns#scrollbars">higher contrast example</Link> if the
+        thumb is an important cue.
+      </p>
     </>,
   ],
   Typography: [
@@ -442,23 +448,40 @@ struct ReadingAction: View {
         Scrollbars
       </h2>
       <p>
-        Desktop scrollbars stay visible whenever content overflows. Hover over the thumb in the list
-        below to widen it, then drag it to scroll.
+        Scroll across the component links, then down the list of guides. Move the pointer between
+        them to reveal each scrollbar independently. Try dragging a thumb or tabbing through the links.
       </p>
       <ScrollbarSample />
-      <Code>{`<nav
-  aria-label="Foundation guides"
-  className="tact-scrollbar"
-  style={{ maxHeight: "12rem", overflow: "auto" }}
->
-  {links.map(({ href, name }) => (
-    <a key={href} href={href} style={{ display: "block" }}>{name}</a>
-  ))}
-</nav>`}</Code>
       <p>
-        Add <code>tact-scrollbar</code> to the scrolling element. If a client component only exposes a
-        ref, pass <code>scrollbarRef</code> to apply the same class. Touch and forced colors keep the
-        system scrollbar.
+        Sidebar, Drawer, Dialog and dropdowns already use these scrollbars. For your own layout, add{" "}
+        <code>tact-scrollbar</code> to each scrolling element. Leave 8 px between the content and
+        the track with <code>--tact-scrollbar-spacing</code>. For smooth hover and drag colors, use{" "}
+        <code>scrollbarRef</code> on each region or once on the document. With CSS alone, direct
+        hover and press colors change instantly.
+      </p>
+      <Code label="Copy nested scrollbar example">{scrollRegionCode}</Code>
+      <p>
+        Where the browser exposes scrollbar parts, the thumb stays 5 px thick inside a 9 px grab
+        area. It uses the foreground color at 24% opacity and darkens on hover and press. To match
+        the contrast switch above, add <code>data-contrast</code> to the outer nav and apply this rule.
+      </p>
+      <Code language="css" label="Copy higher contrast scrollbar colors">{`nav.tact-scrollbar[data-contrast] {
+  --tact-color-scrollbar-thumb: var(--tact-color-text-muted);
+  --tact-color-scrollbar-hover: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black 9%);
+  --tact-color-scrollbar-pressed: color-mix(in srgb, var(--tact-color-scrollbar-thumb), black 16%);
+}`}</Code>
+      <p>
+        The page scrollbar is optional. Add <code>className="tact-scrollbar"</code> to{" "}
+        <code>html</code> and mount <code>{"<DocumentScrollbar />"}</code> once inside the body.
+        Scroll this page or move within 32 px of its scrolling edge to reveal the thumb. Away from
+        the edge, it fades out after 400 ms of inactivity.
+      </p>
+      <Code label="Copy document scrollbar setup">{documentScrollbarCode}</Code>
+      <p>
+        Set <code>--tact-scrollbar-edge</code> and <code>--tact-scrollbar-delay</code> on the root
+        to adjust the distance and delay. The 180 ms fade follows <code>--tact-duration-scrollbar</code>.
+        Reduced motion makes state changes immediate. Firefox uses a thin native scrollbar. Touch
+        and forced colors keep system styling.
       </p>
     </>,
   ],

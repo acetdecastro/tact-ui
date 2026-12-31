@@ -30,15 +30,46 @@ import { Book } from "../folio/Book";
 import { SaveBook } from "./SaveBook";
 import { sections, slug } from "./routes";
 
+const scrollableComponents = [
+  "Sidebar",
+  "Drawer",
+  "Dialog",
+  "Select",
+  "Menu",
+  "Popover",
+  "Autocomplete",
+  "Table",
+  "Textarea",
+  "CommandPalette",
+];
+
 export function ScrollbarSample() {
+  const [contrast, setContrast] = useState(false);
   return (
-    <nav aria-label="Foundation guides" className="guide-results guide-scroll-sample tact-scrollbar">
-      {sections.Foundations.map((name) => (
-        <GuideLink key={name} href={`/docs/${slug(name)}`}>
-          {name}
-        </GuideLink>
-      ))}
-    </nav>
+    <>
+      <Inline>
+        <Switch id="scroll-contrast" checked={contrast} onCheckedChange={setContrast} />
+        <Label htmlFor="scroll-contrast">Increase thumb contrast</Label>
+      </Inline>
+      <nav
+        aria-label="Foundation guides"
+        className="guide-results guide-scroll-sample tact-scrollbar"
+        data-contrast={contrast || undefined}
+      >
+        <ul className="guide-scroll-row tact-scrollbar" aria-label="Scrollable components">
+          {scrollableComponents.map((name) => (
+            <li key={name}>
+              <GuideLink href={`/components/${slug(name)}`}>{name}</GuideLink>
+            </li>
+          ))}
+        </ul>
+        {sections.Foundations.map((name) => (
+          <GuideLink key={name} href={`/docs/${slug(name)}`}>
+            {name}
+          </GuideLink>
+        ))}
+      </nav>
+    </>
   );
 }
 
