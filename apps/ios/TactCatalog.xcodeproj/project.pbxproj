@@ -1,0 +1,141 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 77;
+    objects = {
+        7BBBC105B677574903B5EF9B /* Project */ = {
+            isa = PBXProject;
+            attributes = { BuildIndependentTargetsInParallel = 1; TargetAttributes = { CC78013C2CD2276FB1175151 /* UITests */ = { TestTargetID = 0D5AAA9807CE2B527CC60330 /* Application */; }; }; };
+            buildConfigurationList = 3032F9BEBDE24CB69878DEF8 /* ProjectConfigurations */;
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = 4D87BA094CE35671151E1A49 /* RootGroup */;
+            packageReferences = (BCF99ADB8EC88F33844352A2 /* Package */);
+            preferredProjectObjectVersion = 77;
+            productRefGroup = A94E941CF2A3D6A46C546884 /* Products */;
+            targets = (0D5AAA9807CE2B527CC60330 /* Application */, CC78013C2CD2276FB1175151 /* UITests */);
+        };
+        4D87BA094CE35671151E1A49 /* RootGroup */ = { isa = PBXGroup; children = (308084D485ED9E32148874ED /* AppFolder */, 7BC5F3D01D67B19770897899 /* TestFolder */, A94E941CF2A3D6A46C546884 /* Products */); sourceTree = "<group>"; };
+        308084D485ED9E32148874ED /* AppFolder */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Catalog; sourceTree = "<group>"; };
+        7BC5F3D01D67B19770897899 /* TestFolder */ = { isa = PBXFileSystemSynchronizedRootGroup; path = CatalogTests; sourceTree = "<group>"; };
+        A94E941CF2A3D6A46C546884 /* Products */ = { isa = PBXGroup; children = (2225D3BE87762B6654D88286 /* AppFile */, BE44F483F74FF73D903137ED /* TestFile */); name = Products; sourceTree = "<group>"; };
+        2225D3BE87762B6654D88286 /* AppFile */ = { isa = PBXFileReference; explicitFileType = wrapper.application; path = TactCatalog.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        BE44F483F74FF73D903137ED /* TestFile */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = TactCatalogTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+        0D5AAA9807CE2B527CC60330 /* Application */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = BA559FA3A572F31E1C2BB531 /* AppConfigurations */;
+            buildPhases = (E18B243C94E7B02EA7CB2712 /* AppSources */, 519F11E6A9772853664AAB4F /* AppLink */, CB81571F64D11611044EFE37 /* AppResources */);
+            dependencies = ();
+            fileSystemSynchronizedGroups = (308084D485ED9E32148874ED /* AppFolder */);
+            name = TactCatalog;
+            packageProductDependencies = (A3C8E523190CF45EA45B259F /* TactUI */, 6F4F521B731A81AA5DCF671B /* TactTokens */);
+            productName = TactCatalog;
+            productReference = 2225D3BE87762B6654D88286 /* AppFile */;
+            productType = "com.apple.product-type.application";
+        };
+        CC78013C2CD2276FB1175151 /* UITests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 746686730DA4B9A632C0B292 /* TestConfigurations */;
+            buildPhases = (9A9D6EED107691C464BD83B5 /* TestSources */, 3720FA858E164D7129A8751E /* TestLink */);
+            dependencies = (BF1BE6BE952914AE2997BC0C /* TestHost */);
+            fileSystemSynchronizedGroups = (7BC5F3D01D67B19770897899 /* TestFolder */);
+            name = TactCatalogTests;
+            productName = TactCatalogTests;
+            productReference = BE44F483F74FF73D903137ED /* TestFile */;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
+        BF1BE6BE952914AE2997BC0C /* TestHost */ = { isa = PBXTargetDependency; target = 0D5AAA9807CE2B527CC60330 /* Application */; targetProxy = 454836CD00AA62990481CF4F /* Proxy */; };
+        454836CD00AA62990481CF4F /* Proxy */ = { isa = PBXContainerItemProxy; containerPortal = 7BBBC105B677574903B5EF9B /* Project */; proxyType = 1; remoteGlobalIDString = 0D5AAA9807CE2B527CC60330 /* Application */; remoteInfo = TactCatalog; };
+
+        BCF99ADB8EC88F33844352A2 /* Package */ = { isa = XCLocalSwiftPackageReference; relativePath = "../.."; };
+        A3C8E523190CF45EA45B259F /* TactUI */ = { isa = XCSwiftPackageProductDependency; productName = TactUI; };
+        6F4F521B731A81AA5DCF671B /* TactTokens */ = { isa = XCSwiftPackageProductDependency; productName = TactTokens; };
+        70B7AA0751171B5648A9EDD8 /* UIBuild */ = { isa = PBXBuildFile; productRef = A3C8E523190CF45EA45B259F /* TactUI */; };
+        D52B0AB3305F3FA1915032ED /* TokensBuild */ = { isa = PBXBuildFile; productRef = 6F4F521B731A81AA5DCF671B /* TactTokens */; };
+        E18B243C94E7B02EA7CB2712 /* AppSources */ = { isa = PBXSourcesBuildPhase; files = (); };
+        519F11E6A9772853664AAB4F /* AppLink */ = { isa = PBXFrameworksBuildPhase; files = (70B7AA0751171B5648A9EDD8 /* UIBuild */, D52B0AB3305F3FA1915032ED /* TokensBuild */); };
+        CB81571F64D11611044EFE37 /* AppResources */ = { isa = PBXResourcesBuildPhase; files = (CFE9CC6FFA8EB4CA1D8D7E5D /* SourcesCopy */); };
+        9A9D6EED107691C464BD83B5 /* TestSources */ = { isa = PBXSourcesBuildPhase; files = (); };
+        3720FA858E164D7129A8751E /* TestLink */ = { isa = PBXFrameworksBuildPhase; files = (); };
+
+        9DAC89384E29A42AE901B14A /* Samples */ = { isa = PBXFileReference; lastKnownFileType = folder; path = Catalog/Samples; sourceTree = SOURCE_ROOT; };
+        CFE9CC6FFA8EB4CA1D8D7E5D /* SourcesCopy */ = { isa = PBXBuildFile; fileRef = 9DAC89384E29A42AE901B14A /* Samples */; };
+
+        3032F9BEBDE24CB69878DEF8 /* ProjectConfigurations */ = { isa = XCConfigurationList; buildConfigurations = (80C123E77D77FF2A39B9C1C1 /* ProjectDebug */, DD5EE65DF4297CFCBE050365 /* ProjectRelease */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        80C123E77D77FF2A39B9C1C1 /* ProjectDebug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                SWIFT_VERSION = 6.0;
+                CLANG_ENABLE_MODULES = YES;
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+            };
+            name = Debug;
+        };
+        DD5EE65DF4297CFCBE050365 /* ProjectRelease */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                TARGETED_DEVICE_FAMILY = "1,2";
+                SWIFT_VERSION = 6.0;
+                CLANG_ENABLE_MODULES = YES;
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;
+            };
+            name = Release;
+        };
+        BA559FA3A572F31E1C2BB531 /* AppConfigurations */ = { isa = XCConfigurationList; buildConfigurations = (CAD43DBEF4E549B7B6559AD6 /* AppDebug */, 21FD3165781B41DB8B9B9FD4 /* AppRelease */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        CAD43DBEF4E549B7B6559AD6 /* AppDebug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.TactCatalog;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+                INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+                CURRENT_PROJECT_VERSION = 1;
+                MARKETING_VERSION = 1.0;
+            };
+            name = Debug;
+        };
+        21FD3165781B41DB8B9B9FD4 /* AppRelease */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.TactCatalog;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+                INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown";
+                CURRENT_PROJECT_VERSION = 1;
+                MARKETING_VERSION = 1.0;
+            };
+            name = Release;
+        };
+        746686730DA4B9A632C0B292 /* TestConfigurations */ = { isa = XCConfigurationList; buildConfigurations = (C56BAE25B6055E7BFB1ADB41 /* TestDebug */, A2628526977CB879CE5D9CF3 /* TestRelease */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        C56BAE25B6055E7BFB1ADB41 /* TestDebug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.TactCatalogTests;
+                TEST_TARGET_NAME = TactCatalog;
+            };
+            name = Debug;
+        };
+        A2628526977CB879CE5D9CF3 /* TestRelease */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                PRODUCT_BUNDLE_IDENTIFIER = local.tactui.TactCatalogTests;
+                TEST_TARGET_NAME = TactCatalog;
+            };
+            name = Release;
+        };
+    };
+    rootObject = 7BBBC105B677574903B5EF9B /* Project */;
+}

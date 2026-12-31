@@ -12,3 +12,6 @@ artifacts/
 
 .build/
 .swiftpm/
+
+xcuserdata/
+DerivedData/

@@ -1,4 +1,22 @@
-# SwiftUI portability
+# SwiftUI components and iPhone catalog
+
+Open [TactCatalog.xcodeproj](../apps/ios/TactCatalog.xcodeproj) in Xcode, select **TactCatalog** and run on an iPhone simulator. Search the Catalog tab by task or API name. In Settings, choose the appearance and product preset independently. To try a component in your own app, open its example and choose **Swift** then **Copy**. The app bundles the same [Swift files](../apps/ios/Catalog/Samples/) it compiles. Paste the file into an iOS 16 or newer target linked to TactUI and TactTokens. Put the view inside your NavigationStack to enable its toolbar and search field.
+
+## Native examples
+
+| Open | Try | Reuse |
+| --- | --- | --- |
+| [Actions](../apps/ios/Catalog/Samples/ActionsSample.swift) | Add a seat, clear the selection and save. Try saving twice while the first save runs. | TactButton, TactIconButton, TactButtonStyle, TactActionBar |
+| [Forms](../apps/ios/Catalog/Samples/FormsSample.swift) | Submit a blank name, correct the field and set the summary frequency. | TactField around TextField, native Picker and Toggle |
+| [Feedback](../apps/ios/Catalog/Samples/FeedbackSample.swift) | Recover from an offline state and show the full inbox. | TactNotice, TactToast, TactSkeleton, TactEmptyState |
+| [Information](../apps/ios/Catalog/Samples/InformationSample.swift) | Accept an invitation to update the metric, progress and membership. | TactMetric, TactCard, TactAvatar, TactListRow, TactStatus, TactTone |
+| [Data](../apps/ios/Catalog/Samples/DataSample.swift) | Search by weekday, combine the query with a reading goal and reset empty results. | TactSparkline, TactTrend, Swift Charts, exact values in a List |
+| [Overlays](../apps/ios/Catalog/Samples/OverlaysSample.swift) | Edit a project in a sheet, long-press its name for shortcuts, cancel removal or undo it. | Native sheet, contextMenu and confirmationDialog |
+| [Settings](../apps/ios/Catalog/Samples/SettingsSample.swift) | Switch themes, check a row and a button, then restore defaults. | TactTokens.ProductTheme, Form, Picker and a [two-tab shell](../apps/ios/Catalog/CatalogView.swift) |
+
+The product examples keep their state in the host app. [Sign in](../apps/ios/Catalog/Samples/OnboardingSample.swift) uses a sample code, [Workspaces](../apps/ios/Catalog/Samples/WorkspaceSample.swift) scopes role changes to the selected team and [Subscription](../apps/ios/Catalog/Samples/BillingSample.swift) previews a plan change without charging anyone. [Attachments](../apps/ios/Catalog/Samples/AttachmentsSample.swift) reads the selected file name only. Connect your own identity provider, permissions, billing and upload services before using these flows in a product.
+
+## Install
 
 With Swift 6, add the checkout containing [Package.swift](../Package.swift) as a local package in Xcode. Select the TactTokens product for shared values and TactUI for SwiftUI controls. The web installer is separate. For another Swift package, use a local dependency and add the products to your target.
 
@@ -17,9 +35,15 @@ Open [Examples.swift](../apps/swift-examples/Examples.swift) in Xcode for the li
 
 The file exposes every semantic role and scale in the [resolved manifest](../packages/tokens/generated/manifest.json). The source palette stays private to the generator. Apps can use the scalar values without SwiftUI. Apple builds with SwiftUI also get color resolution and animations.
 
-## Shared workspace patterns
+## Actions and feedback
 
-The TactUI product also includes TactSparkline, TactTrend and TactActionBar. The Folio example renders reading minutes with a spoken series and signed change. Relay uses a native TextField, Toggle and DatePicker and adapts action placement with ViewThatFits. Platform coverage is listed in the [workspace release guide](workspace.md).
+Use `TactButton("Save", loading: saving, action: save)` for a named action. Bind loading to the lifetime of the operation. The button keeps its width, height and spoken name while disabled. Use `TactIconButton("Add guest", icon: .plus)` for a compact button. Both accept `.primary`, `.secondary`, `.destructive` and `.ghost` variants. A native Button with `role: .destructive` keeps its destructive treatment under TactButtonStyle. Each button preserves a minimum 44-point target.
+
+Give TactField one native control. Keep focus, validation and submission in the caller. Pass `error: nil` for a valid input. An error takes the place of the hint, appears below the input and updates its accessibility hint. Keep the draft intact and focus the first invalid field.
+
+Choose a TactTone of `.neutral`, `.information`, `.success`, `.warning` or `.error`. Use a persistent TactNotice for an error with a retry action. For brief confirmations, attach `.tactToast($toast)` to a scrollable screen and assign a fresh TactToast on success. The latest confirmation replaces any previous one and clears after four seconds. With VoiceOver enabled it stays until dismissed and announces its message on iOS. Set the binding to nil to clear it explicitly. Keep important actions available outside the toast.
+
+TactAvatar accepts a name and an optional SwiftUI Image. The fallback takes the first character from each of the first two words. Hide the avatar from accessibility when an adjacent label already identifies the person. Supply formatted strings to TactMetric and TactStatus so the host can use its locale and terminology.
 
 ## A status label
 
@@ -75,7 +99,11 @@ swift build --target TactExamples
 swift test
 ```
 
-Tests compare semantic colors, shadow fields, typography, dimensions, icon metrics, density, timing curves and durations against the manifest. Tests also compare the original names with web values. The generated file and the status example type-check with Apple Swift 6.1.2 on arm64 macOS. Device rendering, Dynamic Type and assistive technology still need native testing.
+Tests cover generated roles, theme selection, foreground contrast in both appearances, initials, toast identities, touch targets, loading layout and row wrapping. The iOS test also checks the row at maximum Dynamic Type. Use the catalog to review the actual appearance and interaction on a device with VoiceOver, Switch Control and Reduce Motion.
+
+## Product presets
+
+Apply `.tactProductTheme(.rezlyV1)` to the app shell. Other options are `.folioV1`, `.ledgerV1`, `.relayV1` and `.standard`. The modifier sets the tint, native type design and corners. TactListRow takes its vertical spacing from the preset. TactButtonStyle reads its primary color pair and press duration, with Reduce Motion taking precedence. Custom controls can read `@Environment(\.tactProductTheme) private var product`. Use `.tactCorners` on a descendant to override its radius independently.
 
 ## Corner presets
 
@@ -106,7 +134,7 @@ Button { minutes += 5 } label: {
 .buttonStyle(TactButtonStyle())
 ```
 
-The [upstream Swift package](https://github.com/kubai087/kubai-icons-swift/blob/0.35.2/Package.swift) requires newer deployment targets. To support all tact-ui platforms, `npm run icons:swift` extracts the four paths from the rendered React adapter. Commit the generated Swift source and preserve the [Kubai notices](../packages/swift/NOTICE.md). SwiftPM builds need no Node installation. The web typecheck detects stale paths.
+The [upstream Swift package](https://github.com/kubai087/kubai-icons-swift/blob/0.35.2/Package.swift) requires newer deployment targets. To support all tact-ui platforms, `npm run icons:swift` extracts the four paths from the rendered React adapter. It also generates two template images for the native catalog tabs, which require image assets. Commit the generated Swift source and [catalog assets](../apps/ios/Catalog/TabIcons.xcassets/) and preserve the [Kubai notices](../packages/swift/NOTICE.md). SwiftPM builds need no Node installation. The web typecheck detects stale paths and assets.
 
 ## A task and its action
 
@@ -130,3 +158,5 @@ struct TaskSummary: View {
 ```
 
 Verify the native layout on a device at maximum Dynamic Type with VoiceOver and Reduce Motion. Check contrast, pressed feedback and focus restoration in both appearances.
+
+In the catalog the native switch keeps the light information blue track in both appearances. Its system thumb stays white, so the pale primary fill in dark appearance would obscure the switch position.

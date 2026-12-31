@@ -35,6 +35,7 @@ public struct TactSparkline: View {
 }
 
 public struct TactTrend: View {
+    @Environment(\.colorScheme) private var scheme
     let change: Int
     let unit: String
     let label: String
@@ -53,7 +54,7 @@ public struct TactTrend: View {
             }
             Text("\(delta) \(label)")
         }
-        .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+        .font(.subheadline).monospacedDigit().foregroundStyle(TactTokens.colorTextSecondary.color(for: scheme))
     }
 }
 

@@ -1,7 +1,15 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PlusIcon } from "@tact-ui/react/icons";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  LayoutGridIcon,
+  PlusIcon,
+  SettingsIcon,
+} from "@tact-ui/react/icons";
 
 // Export just the straight-line glyphs used on the older SwiftUI deployment targets.
 const glyphs = { arrowDown: ArrowDownIcon, arrowUp: ArrowUpIcon, check: CheckIcon, plus: PlusIcon };
@@ -34,7 +42,35 @@ ${cases.join("\n")}
 }
 #endif
 `;
-if (process.argv.includes("--check")) {
-  if (output !== readFileSync(file, "utf8"))
-    throw new Error("Run npm run icons:swift to refresh Kubai paths");
-} else writeFileSync(file, output);
+function emit(path, source) {
+  if (process.argv.includes("--check")) {
+    if (source !== readFileSync(path, "utf8"))
+      throw new Error(`Run npm run icons:swift to refresh ${path}`);
+  } else {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, source);
+  }
+}
+emit(file, output);
+
+// Native tab bars accept template images. Keep their vector assets in the
+// catalog so the library target has no resources or runtime SVG parser.
+const catalog = "apps/ios/Catalog/TabIcons.xcassets";
+const info = { author: "xcode", version: 1 };
+emit(`${catalog}/Contents.json`, `${JSON.stringify({ info }, null, 2)}\n`);
+for (const [name, Icon] of Object.entries({ CatalogTab: LayoutGridIcon, SettingsTab: SettingsIcon })) {
+  const svg = renderToStaticMarkup(createElement(Icon, { size: 24 }));
+  if (!svg.includes('viewBox="0 0 24 24"') || /<defs|transform=|opacity=|mask=/.test(svg))
+    throw new Error(`Review unsupported Kubai template for ${name}`);
+  const template = svg
+    .replaceAll("currentColor", "#000")
+    .replace(/ (?:overflow|aria-hidden|class|style|data-l|pathLength)="[^"]*"/g, "");
+  const path = `${catalog}/${name}.imageset`;
+  const metadata = {
+    images: [{ filename: `${name}.svg`, idiom: "universal" }],
+    info,
+    properties: { "preserves-vector-representation": true, "template-rendering-intent": "template" },
+  };
+  emit(`${path}/Contents.json`, `${JSON.stringify(metadata, null, 2)}\n`);
+  emit(`${path}/${name}.svg`, `${template}\n`);
+}
