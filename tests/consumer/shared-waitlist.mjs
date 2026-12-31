@@ -68,7 +68,23 @@ async function exercise(engine, createHost) {
     await expect(button(page, "Seat Noor")).toBeVisible();
     await expect(page.getByRole("listitem")).toHaveCount(1);
     await signIn(other);
-    await button(other, "Seat Noor").click();
+    // Hold the request long enough to inspect the exact pending action.
+    const pending = Promise.withResolvers();
+    await other.route(
+      "**/api/waitlist",
+      async (route) => {
+        await pending.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    try {
+      await button(other, "Seat Noor").click();
+      await expect(button(other, "Seat Noor")).toHaveAttribute("aria-busy", "true");
+      await expect(button(other, "Refresh")).toBeDisabled();
+    } finally {
+      pending.resolve();
+    }
     await expect(other.getByText("Nobody waiting")).toBeVisible();
     await button(page, "Seat Noor").press("Enter");
     await expect(page.getByText(/The waitlist changed/)).toBeVisible();

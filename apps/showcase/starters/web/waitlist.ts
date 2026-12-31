@@ -12,7 +12,7 @@ export type Change =
 export interface WaitlistModel extends Queue {
   save(change: Change): Party[] | null | Promise<Party[] | null>;
   refresh(): boolean | Promise<boolean>;
-  busy?: boolean;
+  pending?: Change | { action: "refresh" };
   access?: {
     role: "host" | "viewer";
     draft?: Party;

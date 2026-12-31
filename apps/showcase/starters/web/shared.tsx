@@ -31,7 +31,10 @@ function SignIn({ busy, error, submit }: { busy: boolean; error?: string; submit
   const field = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   useEffect(() => {
-    if (!busy) field.current?.focus();
+    if (!busy) {
+      field.current?.focus();
+      field.current?.select();
+    }
   }, [busy]);
   return (
     <form
@@ -73,11 +76,12 @@ function SignIn({ busy, error, submit }: { busy: boolean; error?: string; submit
 export function SharedWaitlist({ children }: { children(model: WaitlistModel): ReactNode }) {
   const [view, setView] = useState<View>();
   const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const [authenticating, setAuthenticating] = useState(false);
+  const [pending, setPending] = useState<WaitlistModel["pending"]>();
   const [draft, setDraft] = useState<Party>();
 
   async function signIn(code: string) {
-    setBusy(true);
+    setAuthenticating(true);
     setError(undefined);
     try {
       const response = await request("session", "POST", undefined, { code });
@@ -98,16 +102,16 @@ export function SharedWaitlist({ children }: { children(model: WaitlistModel): R
     } catch {
       setError("Could not open the shared list. Check your connection and try again.");
     } finally {
-      setBusy(false);
+      setAuthenticating(false);
     }
   }
 
-  if (!view) return <SignIn busy={busy} error={error} submit={signIn} />;
+  if (!view) return <SignIn busy={authenticating} error={error} submit={signIn} />;
 
   async function signOut() {
-    if (busy || !view) return;
+    if (pending || !view) return;
     setView(undefined);
-    setBusy(true);
+    setAuthenticating(true);
     setError(undefined);
     setDraft(undefined);
     try {
@@ -116,14 +120,14 @@ export function SharedWaitlist({ children }: { children(model: WaitlistModel): R
     } catch {
       setError("Signed out here. The service could not confirm sign out.");
     } finally {
-      setBusy(false);
+      setAuthenticating(false);
     }
   }
 
   async function sync(change?: Change) {
-    if (!view || busy || (change && view.role !== "host")) return null;
+    if (!view || pending || (change && view.role !== "host")) return null;
     setError(undefined);
-    setBusy(true);
+    setPending(change ?? { action: "refresh" });
     const party = change?.action === "add" ? change.party : undefined;
     try {
       // A draft keeps its UUID on retry even across reauthentication.
@@ -160,12 +164,12 @@ export function SharedWaitlist({ children }: { children(model: WaitlistModel): R
       );
       return null;
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
 
   return children({
-    busy,
+    pending,
     error,
     parties: view.parties,
     save: sync,

@@ -94,7 +94,8 @@ function LocalWaitlist() {
   return <Waitlist {...useWaitlist()} />;
 }
 
-function Waitlist({ parties, save, error, refresh, busy = false, access }: WaitlistModel) {
+function Waitlist({ parties, save, error, refresh, pending, access }: WaitlistModel) {
+  const busy = !!pending;
   const viewer = access?.role === "viewer";
   const [view, setView] = useState("waiting");
   const [query, setQuery] = useState("");
@@ -111,10 +112,10 @@ function Waitlist({ parties, save, error, refresh, busy = false, access }: Waitl
   const clear = useRef<HTMLButtonElement>(null);
   const selectedStatus = () =>
     status.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ?? null;
-  const shared = !!access;
+  const [focusStatus] = useState(!!access && !adding);
   useEffect(() => {
-    if (shared) status.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
-  }, [shared]);
+    if (focusStatus) status.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  }, [focusStatus]);
   const waiting = useMemo(() => {
     let count = 0;
     let guests = 0;
@@ -187,6 +188,7 @@ function Waitlist({ parties, save, error, refresh, busy = false, access }: Waitl
             variant="secondary"
             size="sm"
             focusableWhenDisabled
+            loading={pending?.action === "refresh"}
             disabled={busy}
             onClick={reload}
           >
@@ -283,6 +285,7 @@ function Waitlist({ parties, save, error, refresh, busy = false, access }: Waitl
                   trailing={
                     !viewer && (
                       <Button
+                        loading={pending?.action === "move" && pending.id === party.id}
                         disabled={busy || Boolean(error)}
                         variant="secondary"
                         aria-label={`${seated ? "Return" : "Seat"} ${party.name}`}
@@ -350,7 +353,12 @@ function Waitlist({ parties, save, error, refresh, busy = false, access }: Waitl
           destructive
           trigger={
             !viewer && seated && visible.length > 0 && !term ? (
-              <Button disabled={busy || Boolean(error)} ref={clear} variant="ghost">
+              <Button
+                loading={pending?.action === "clear"}
+                disabled={busy || Boolean(error)}
+                ref={clear}
+                variant="ghost"
+              >
                 Clear seated parties
               </Button>
             ) : undefined
