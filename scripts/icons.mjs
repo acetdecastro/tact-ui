@@ -11,6 +11,7 @@ const artwork = new Map([
   ["apps/showcase/ledger/Ledger.tsx", "0 0 36 32"],
   ["apps/showcase/ledger/components.tsx", "0 0 32 24"],
   ["apps/showcase/relay/RelayMark.tsx", "0 0 28 28"],
+  ["apps/showcase/starters/web/PlaceCard.tsx", "0 0 120 76"],
   ["packages/react/src/components/charts.tsx", "0 0 100 100"],
 ]);
 const failures = [];

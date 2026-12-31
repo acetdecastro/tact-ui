@@ -125,7 +125,7 @@ export function packStarters(destination) {
     mkdirSync(join(web, vendor), { recursive: true });
     copyFileSync(join(repo, source, "README.md"), join(root, "README.md"));
     copyFileSync(join(repo, "LICENSE"), join(root, "LICENSE"));
-    for (const file of ["index.html", "style.css", "main.tsx", "waitlist.ts", "tsconfig.json"]) {
+    for (const file of ["index.html", "style.css", "main.tsx", "PlaceCard.tsx", "waitlist.ts", "tsconfig.json"]) {
       copyFileSync(join(repo, source, "web", file), join(web, file));
     }
     const starter = manifest(join(source, "web"));

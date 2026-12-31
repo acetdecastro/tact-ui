@@ -86,7 +86,26 @@ async function verify(bundle, current, previousStorage) {
     if (current) await expect(button("Add party")).toHaveCSS("background-color", "rgb(7, 95, 98)");
     if (!previousStorage) {
       await expect(page.getByText("Nobody waiting")).toBeVisible();
+      const introduction = page.locator(".tact-empty");
+      await expect(introduction.locator(".place-card")).toHaveAttribute("aria-hidden", "true");
+      await expect(introduction.getByRole("button", { name: "Add party" })).toBeInViewport();
+      await expect(search).toBeHidden();
+      await checkLayout(page);
+      await page.setViewportSize({ width: 320, height: 780 });
+      await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+      await seated.click();
+      await expect(page.locator(".queue")).toHaveCSS("animation-name", "none");
+      await button("Show waiting").press("Enter");
+      await expect(waiting).toBeFocused();
+      await button("Add party").press("Enter");
+      await expect(name).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(button("Add party")).toBeFocused();
       await add(guest);
+      await expect(page.getByText(`${guest} joined the waitlist.`)).toBeVisible();
+      await expect(page.locator("header").getByRole("button", { name: "Add party" })).toBeFocused();
+      await expect(search).toBeVisible();
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await add(other);
       await button(`Seat ${guest}`).press("Enter");
       await expect(button(`Seat ${other}`)).toBeFocused();
@@ -121,7 +140,8 @@ async function verify(bundle, current, previousStorage) {
     await button("Clear seated").click();
     await expect(page.getByText("No parties seated")).toBeVisible();
     await expect(seated).toBeFocused();
-    await waiting.click();
+    await button("Show waiting").click();
+    await expect(waiting).toBeFocused();
     await expect(button(`Seat ${other}`)).toBeVisible();
     await expect(page.getByRole("listitem")).toHaveCount(1);
 
