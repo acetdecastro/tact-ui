@@ -34,6 +34,8 @@ test.afterEach(async ({ page }) => {
 });
 for (const route of routes) {
   test(`${route} at five widths and both appearances`, async ({ page }) => {
+    // Match the checked-in reading date. Leave timers running for the loading preview.
+    if (route === "reader") await page.clock.setFixedTime(new Date("2026-12-28T12:00:00"));
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       for (const width of widths) {
