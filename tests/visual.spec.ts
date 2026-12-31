@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { openPreview } from "./preview";
-import { allComponents, articles, slug } from "../apps/showcase/docs/routes";
+import { articles, groups, slug } from "../apps/showcase/docs/routes";
 
 const routes = ["marketing", "reader", "invoices", "dashboard"];
 const widths = [320, 390, 768, 1024, 1440];
@@ -162,17 +162,19 @@ test("the typography guide renders all four local Sunghyun Sans weights", async 
   expect(files).toHaveLength(5);
   for (const file of files) expect(new URL(file).origin).toBe(new URL(page.url()).origin);
 });
-test("component previews, source and accessible narrow layouts", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  for (const name of allComponents) {
-    await openPreview(page, slug(name));
-    await expect(page.locator("h1")).toHaveText(name);
-    await expect(page.locator(".guide-preview")).toBeVisible();
-    await expect(page.locator("pre")).toContainText(`function ${name}Example`);
-    await settle(page);
-    await accessible(page);
-  }
-});
+for (const [group, components] of Object.entries(groups)) {
+  test(`${group} component previews, source and accessible narrow layouts`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    for (const name of components) {
+      await openPreview(page, slug(name));
+      await expect(page.locator("h1")).toHaveText(name);
+      await expect(page.locator(".guide-preview")).toBeVisible();
+      await expect(page.locator("pre")).toContainText(`function ${name}Example`);
+      await settle(page);
+      await accessible(page);
+    }
+  });
+}
 test("field error inside an open dialog", async ({ page }) => {
   await page.goto("/examples/reader");
   await page.getByRole("button", { name: "Log reading" }).click();
