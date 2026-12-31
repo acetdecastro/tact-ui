@@ -5,6 +5,7 @@ A local design system for React and SwiftUI products. Shared tokens drive both p
 - **Web** — Start with [the component directory](http://localhost:3000/components) or a [working sign-in pattern](http://localhost:3000/docs/sign-in-and-setup). Search for Patterns to find all eight workflows.
 - **iOS** — Open [TactCatalog.xcodeproj](apps/ios/TactCatalog.xcodeproj) in Xcode. See [the SwiftUI guide](docs/swiftui.md) for TactTokens, TactUI and copyable examples.
 - **New products** — Compare [versioned themes](http://localhost:3000/docs/product-themes) for Folio, Ledger, Relay and Rezly. Try the same waitlist task in [two standalone starter apps](apps/showcase/starters/README.md).
+- **Agents** — [Install the skill with npx](docs/cli.md) to search the offline catalog and copy React or SwiftUI examples into a product.
 - **Maintainers** — Read [the contribution and compatibility policy](CONTRIBUTING.md) and [release checks](docs/quality.md).
 
 ## Start here
@@ -60,7 +61,17 @@ See the [screen review](docs/review.md), [design rules](DESIGN.md) and [contribu
 
 ## Install in a separate app
 
-Run `npm run pack:local` for the [React and SwiftUI release archives](docs/distribution.md) and the two-platform starter ZIP. For React, extract `artifacts/tact-ui-2.4.0.zip`. Run this command from an npm app that uses React 19 and React DOM 19. Substitute the path of the extracted folder.
+Run `npm run pack:local` here, then use the CLI archive from your React 19 app. Replace the path and keep the `file:` prefix. The unscoped npm name `tact-ui` belongs to another project.
+
+```sh
+CLI="file:/path/to/artifacts/tact-ui-cli-2.4.0.tgz"
+npx --yes "$CLI" init --skill
+npx --yes "$CLI" show Button
+```
+
+Omit `--skill` to install just the library. Use `skill install` on its own for an existing app or `init --platform swift --skill` for the native package and skill. See [the CLI guide](docs/cli.md) for local paths, offline search, JSON output and dry runs.
+
+The [React and SwiftUI archives](docs/distribution.md) and the two-platform starter ZIP remain available. To use the web ZIP, extract `artifacts/tact-ui-2.4.0.zip` and run the included installer from your React app.
 
 ```sh
 node "/path/to/tact-ui-2.4.0/install.mjs"

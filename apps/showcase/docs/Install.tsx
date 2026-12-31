@@ -20,8 +20,16 @@ const installation = [
     content: (
       <>
         <p>
-          Extract <code>artifacts/tact-ui-{version}.zip</code>. From your app’s root, run the installer
-          using the path to the extracted folder.
+          From your React app, point npx at the CLI archive in <code>artifacts/</code>. Keep the{" "}
+          <code>file:</code> prefix. Add <code>--skill</code> to install the project skill and offline
+          examples for your coding agent.
+        </p>
+        <Code language="bash" label="Copy npx command">
+          {`npx --yes "file:/path/to/tact-ui-cli-${version}.tgz" init`}
+        </Code>
+        <p>
+          If you have the web ZIP instead, extract <code>tact-ui-{version}.zip</code> and use the
+          installer inside it.
         </p>
         <Code
           language="bash"

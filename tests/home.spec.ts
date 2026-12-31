@@ -80,6 +80,7 @@ test("local setup and the first component are copyable at phone width", async ({
   await page.getByText("View source", { exact: true }).click();
   for (const [label, text] of [
     ["Copy build commands", "npm ci\nnpm run pack:local"],
+    ["Copy npx command", 'npx --yes "file:/path/to/tact-ui-cli-'],
     ["Copy installer command", "/install.mjs"],
     ["Copy style imports", "@tact-ui/react/styles.css"],
     ["Copy code", "export function SaveBook()"],

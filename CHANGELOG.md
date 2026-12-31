@@ -1,5 +1,9 @@
 # tact-ui changes
 
+## Unreleased tooling
+
+- Added a local [npx installer](docs/cli.md) for existing React and SwiftUI projects. It bundles the 2.4.0 packages, a project or user skill and offline API search with copyable examples and JSON output.
+
 ## 2.4.0
 
 - Added native actions, forms, feedback and information components. The iPhone catalog includes 11 copyable examples, system settings and native navigation, overlays and charts.
