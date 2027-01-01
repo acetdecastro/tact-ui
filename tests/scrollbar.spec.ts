@@ -77,7 +77,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const action = page.getByRole("combobox", { name: "Preview component" });
     const menu = page.locator(".tact-popup");
     const resting = {
-      width: "9px",
+      width: "11px",
       inset: "2px",
       color: "rgba(0, 0, 0, 0)",
       track: "rgba(0, 0, 0, 0)",
@@ -109,7 +109,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const y = bounds.y + Math.round(thumbCenter);
     // Chromium can return the resting pseudo-style while painting a hovered thumb.
     // Compare a slice through the actual grip before moving the scroll position.
-    const grip = (top = y) => page.screenshot({ clip: { x: x - 4, y: top, width: 9, height: 4 } });
+    const grip = (top = y) => page.screenshot({ clip: { x: x - 5, y: top, width: 11, height: 4 } });
     const trackY = bounds.y + Math.round(bounds.height) - 36;
     const visible = await grip();
     expect(visible).not.toEqual(await grip(trackY));

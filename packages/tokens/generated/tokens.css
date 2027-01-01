@@ -99,8 +99,8 @@
   --tact-corners-soft-display: 2.25rem;
   --tact-border-width: 0.0625rem;
   --tact-blur-backdrop: 0.125rem;
-  --tact-scrollbar-thickness: 5px;
-  --tact-scrollbar-grab: 9px;
+  --tact-scrollbar-thickness: 7px;
+  --tact-scrollbar-grab: 11px;
   --tact-scrollbar-spacing: 8px;
   --tact-scrollbar-edge: 32px;
   --tact-scrollbar-delay: 400ms;

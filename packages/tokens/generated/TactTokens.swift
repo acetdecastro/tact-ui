@@ -208,8 +208,8 @@ public enum TactTokens {
     public static let cornersSoftDisplay: CGFloat = 36
     public static let borderWidth: CGFloat = 1
     public static let blurBackdrop: CGFloat = 2
-    public static let scrollbarThickness: CGFloat = 5
-    public static let scrollbarGrab: CGFloat = 9
+    public static let scrollbarThickness: CGFloat = 7
+    public static let scrollbarGrab: CGFloat = 11
     public static let scrollbarSpacing: CGFloat = 8
     public static let scrollbarEdge: CGFloat = 32
     public static let scrollbarDelay: Double = 0.4

@@ -632,14 +632,14 @@
   "scrollbar.thickness": {
     "type": "dimension",
     "unit": "logical",
-    "light": 5,
-    "dark": 5
+    "light": 7,
+    "dark": 7
   },
   "scrollbar.grab": {
     "type": "dimension",
     "unit": "logical",
-    "light": 9,
-    "dark": 9
+    "light": 11,
+    "dark": 11
   },
   "scrollbar.spacing": {
     "type": "dimension",

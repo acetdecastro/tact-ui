@@ -251,7 +251,7 @@ async function checkPage(page, tailwind, tokens) {
       return color;
     }, tokens["color.text.primary"][theme]);
     await stack.evaluate((el) => el.style.setProperty("max-height", "4rem"));
-    assert.equal(await scrollbar(stack), "9px");
+    assert.equal(await scrollbar(stack), "11px");
     await expectHiddenThumb(stack);
     await stack.hover();
     await expect(stack).toHaveCSS("--tact-thumb-y", thumb);
@@ -259,7 +259,21 @@ async function checkPage(page, tailwind, tokens) {
     await expect(stack).toHaveJSProperty("scrollTop", 24);
     await expect(stack).toHaveCSS("--tact-thumb-y", thumb);
     await expectHiddenThumb(stack);
-    await stack.evaluate((el) => el.style.removeProperty("max-height"));
+    // A consumer can keep its own geometry without changing the theme defaults.
+    await stack.evaluate((el) => {
+      el.style.setProperty("--tact-scrollbar-thickness", "6px");
+      el.style.setProperty("--tact-scrollbar-grab", "12px");
+    });
+    assert.equal(await scrollbar(stack), "12px");
+    assert.equal(
+      await stack.evaluate((el) => getComputedStyle(el, "::-webkit-scrollbar-thumb").borderLeftWidth),
+      "3px",
+    );
+    await stack.evaluate((el) => {
+      el.style.removeProperty("--tact-scrollbar-thickness");
+      el.style.removeProperty("--tact-scrollbar-grab");
+      el.style.removeProperty("max-height");
+    });
     const action = section.getByRole("button", { name: "New invoice" });
     const density = theme === "light" ? "comfortable" : "compact";
     const family = theme === "light" ? /^"?Sunghyun Sans"?,/ : "monospace";
@@ -312,7 +326,7 @@ async function checkPage(page, tailwind, tokens) {
     await expect(save).toHaveCSS("background-color", primary);
     await expect(save).toHaveCSS("min-height", height);
     await expect(save).toHaveCSS("font-family", family);
-    assert.equal(await scrollbar(dialog), "9px");
+    assert.equal(await scrollbar(dialog), "11px");
     await expectHiddenThumb(dialog);
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveText("Prices include tax.");

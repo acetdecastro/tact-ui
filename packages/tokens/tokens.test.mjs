@@ -197,7 +197,7 @@ test("scrollbar colors follow each foreground and preserve the canvas-composited
 
 test("scrollbar geometry stays in CSS pixels and only the fade responds to reduced motion", () => {
   const css = read("tokens.css");
-  for (const [name, px] of Object.entries({ thickness: 5, grab: 9, spacing: 8, edge: 32 })) {
+  for (const [name, px] of Object.entries({ thickness: 7, grab: 11, spacing: 8, edge: 32 })) {
     assert.ok(css.includes(`--tact-scrollbar-${name}: ${px}px;`));
   }
   const [normal, reduced] = css.split("@media (prefers-reduced-motion: reduce)");

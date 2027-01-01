@@ -16,7 +16,7 @@ async function ready(page: Page, path: string) {
 // alone don't tell us whether a browser invalidated and repainted the thumb.
 async function stripe(page: Page, x: number, y: number, horizontal = false) {
   const image = await page.screenshot({
-    clip: { x, y, width: horizontal ? 1 : 9, height: horizontal ? 9 : 1 },
+    clip: { x, y, width: horizontal ? 1 : 11, height: horizontal ? 11 : 1 },
   });
   return page.evaluate(
     async (url) => {
@@ -33,7 +33,7 @@ async function stripe(page: Page, x: number, y: number, horizontal = false) {
 
 function expectStripe(pixels: number[], canvas: number, ink = canvas) {
   // Each color channel, with one level of tolerance for alpha rounding.
-  const expected = pixels.map((_, i) => (i < 6 || i >= 21 ? canvas : ink));
+  const expected = pixels.map((_, i) => (i < 6 || i >= 27 ? canvas : ink));
   expect(pixels.map((value, i) => (Math.abs(value - expected[i]) <= 1 ? expected[i] : value))).toEqual(
     expected,
   );
@@ -55,10 +55,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     const row = await inner.boundingBox();
     if (!box || !row) throw new Error("Missing scrollports");
     const snap = browserName === "webkit" ? Math.floor : Math.round;
-    const x = snap(box.x + box.width) - 10;
+    const x = snap(box.x + box.width) - 12;
     const y = Math.round(box.y) + 40;
     const rowX = Math.round(row.x) + 55;
-    const rowY = Math.round(row.y + row.height) - 9;
+    const rowY = Math.round(row.y + row.height) - 11;
     const [canvas, normal, hover, pressed] =
       colorScheme === "light" ? [255, 198, 180, 166] : [12, 68, 62, 57];
     const outerPixels = () => stripe(page, x, y);
@@ -136,11 +136,11 @@ test("page activity resets the 400ms delay and only relevant edges reveal the vi
   await page.mouse.move(1168, 24);
   await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
   if (browserName !== "firefox") {
-    expectStripe(await stripe(page, 1191, 24), 255, 198);
+    expectStripe(await stripe(page, 1189, 24), 255, 198);
     await page.mouse.move(1195, 24);
-    expectStripe(await stripe(page, 1191, 24), 255, 180);
+    expectStripe(await stripe(page, 1189, 24), 255, 180);
     await page.mouse.down();
-    expectStripe(await stripe(page, 1191, 24), 255, 166);
+    expectStripe(await stripe(page, 1189, 24), 255, 166);
     await page.mouse.up();
   }
   await page.mouse.move(690, 150);
@@ -300,7 +300,7 @@ test("the horizontal viewport thumb stays pressed during an off-track drag", asy
     await page.mouse.wheel(120, 0);
     await page.mouse.move(680, 350);
   } else {
-    const sample = () => stripe(page, 460, 796, true);
+    const sample = () => stripe(page, 460, 794, true);
     expectStripe(await sample(), 255, 198);
     await page.mouse.move(680, 800);
     expectStripe(await sample(), 255, 180);
