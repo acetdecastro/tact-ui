@@ -13,3 +13,9 @@ export async function copyCode(page: Page, name: string) {
   await expect(block.getByRole("status")).toHaveText("Copied");
   return page.evaluate(() => navigator.clipboard.readText());
 }
+
+export async function pauseClock(page: Page) {
+  const start = new Date("2027-01-04T12:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 10000));
+}

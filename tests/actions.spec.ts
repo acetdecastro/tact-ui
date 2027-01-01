@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { openPreview } from "./preview";
+import { openPreview, pauseClock } from "./preview";
 
 // Paint over the actual canvas to resolve color-mix() and the translucent selected fill.
 const contrast = (button: Locator, border = false) =>
@@ -135,6 +135,7 @@ for (const [component, before, after] of [
 test("logging reserves the icon slot while pending and confirms once the total changes", async ({
   page,
 }) => {
+  await pauseClock(page);
   await openPreview(page, "button");
   await page.evaluate(() => document.fonts.ready);
   const log = page.getByRole("button", { name: "Log 5 min" });
@@ -149,6 +150,8 @@ test("logging reserves the icon slot while pending and confirms once the total c
   await expect(log.locator(".tact-spinner")).toBeVisible();
   await expect(log.locator(".tact-check")).toBeHidden();
   expect(await size()).toEqual(original);
+  // Advance the demo save without consuming its confirmation while inspecting the spinner.
+  await page.clock.runFor(650);
   await expect(page.getByText("15 min today", { exact: true })).toBeVisible();
   await expect(log).toBeFocused();
   await expect(log.locator(".tact-check")).toBeVisible();
@@ -170,6 +173,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         if (secondary) expect(await contrast(control, true)).toBeGreaterThanOrEqual(3);
       }
     };
+    await pauseClock(page);
     await openPreview(page, "button");
     await page.evaluate(() => document.fonts.ready);
     const preview = page.locator(".guide-preview");
@@ -187,8 +191,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
     const log = preview.getByRole("button", { name: "Log 5 min" });
     await log.click();
+    await expect(log).toBeDisabled();
+    await page.clock.runFor(650);
     await expect(log.locator(".tact-check")).toBeVisible();
     await checkPair(log);
+    await page.clock.resume();
     await page.goto("/docs/theming");
     const sample = page.locator(".theme-sample");
     await page.getByLabel("Accent", { exact: true }).fill("#888888");

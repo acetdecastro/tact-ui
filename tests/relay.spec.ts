@@ -145,9 +145,16 @@ test("Back closes the current draft and restores the destination heading", async
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("Relay refreshes a task's five-second toast and preserves Undo after expiry", async ({ page }) => {
+async function enterForToastTiming(page: Page) {
   await page.clock.install();
   await enter(page);
+  // Keep sign-in and focus restoration live. Freeze virtual time before
+  // the first toast so driver latency never consumes its five-second budget.
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 10000)));
+}
+
+test("Relay refreshes a task's five-second toast and preserves Undo after expiry", async ({ page }) => {
+  await enterForToastTiming(page);
   const complete = button(page, "Complete task");
   const toast = page.getByRole("region", { name: "Notifications" }).getByRole("dialog");
   await complete.press("Space");
@@ -168,6 +175,7 @@ test("Relay refreshes a task's five-second toast and preserves Undo after expiry
   await page.mouse.move(0, 0);
   await page.clock.fastForward(3000);
   await expect(toast).toHaveCount(0);
+  await page.clock.resume();
   await expect(page.locator("h1")).toBeFocused();
   await page.getByRole("button", { name: /Account menu/ }).click();
   await page.getByRole("menuitem", { name: "Undo last change" }).click();
@@ -177,9 +185,8 @@ test("Relay refreshes a task's five-second toast and preserves Undo after expiry
 test("distinct changes stack with independent deadlines and only the latest can undo", async ({
   page,
 }) => {
-  await page.clock.install();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await enter(page);
+  await enterForToastTiming(page);
   await button(page, "Complete task").press("Space");
   const messages = page.getByRole("region", { name: "Notifications" }).getByRole("dialog");
   await expect(messages).toHaveAccessibleDescription("Approve final copy");
@@ -192,14 +199,19 @@ test("distinct changes stack with independent deadlines and only the latest can 
   await expect(messages.first()).toHaveAccessibleDescription("Pilot launch");
   await expect(messages.first()).toHaveCSS("transition-duration", /^0s(, 0s)*$/);
   await expect(messages.last().getByRole("button", { name: "Undo" })).toHaveCount(0);
+  // At four seconds the original toast has one second left. Run the
+  // intervening frames so the editor can release its modal backdrop.
+  await page.clock.runFor(1000);
+  await expect(page.locator(".tact-backdrop")).toHaveCount(0);
   await messages.first().hover();
   await page.clock.fastForward(6000);
   await expect(messages).toHaveCount(2);
   await page.mouse.move(0, 0);
-  await page.clock.fastForward(2300);
+  await page.clock.fastForward(1000);
   await expect(messages).toHaveCount(1);
   await expect(messages).toHaveAccessibleDescription("Pilot launch");
   await button(page, "Undo").click();
+  await page.clock.resume();
   await expect(link(page, "Pilot launch")).toHaveCount(0);
   await expect(page.getByRole("listitem").filter({ hasText: "Website launch" })).toContainText("6 of 6");
 });
