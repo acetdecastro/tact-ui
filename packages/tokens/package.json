@@ -1,6 +1,6 @@
 {
   "name": "@tact-ui/tokens",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "description": "Portable design tokens and web adapters for tact-ui",
   "type": "module",
   "files": [
