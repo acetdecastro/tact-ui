@@ -27,8 +27,8 @@ export async function waitForSearch(page: Page) {
   );
 }
 
+// Install before navigation, but keep timers and animation frames running through
+// hydration. pauseAt jumps instantly and requires a target ahead of the live clock.
 export async function pauseClock(page: Page) {
-  const start = new Date("2027-01-04T12:00:00Z");
-  await page.clock.install({ time: start });
-  await page.clock.pauseAt(new Date(start.getTime() + 10000));
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 10000)));
 }

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { pauseClock } from "./preview";
 
 const relay = "/examples/relay";
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -148,9 +149,7 @@ test("Back closes the current draft and restores the destination heading", async
 async function enterForToastTiming(page: Page) {
   await page.clock.install();
   await enter(page);
-  // Keep sign-in and focus restoration live. Freeze virtual time before
-  // the first toast so driver latency never consumes its five-second budget.
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 10000)));
+  await pauseClock(page);
 }
 
 test("Relay refreshes a task's five-second toast and preserves Undo after expiry", async ({ page }) => {

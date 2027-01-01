@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { openGuide, pauseClock } from "./preview";
 
 test.use({ viewport: { width: 320, height: 720 } });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
-  await page.goto("/docs/iconography");
+  await openGuide(page, "/docs/iconography");
+  await pauseClock(page);
   // Keep denied access and the successful retry local to this page.
   await page.evaluate(() => {
     let denied = true;
@@ -60,6 +62,7 @@ test("manual copy instructions leave the snippet readable and reset when it chan
   expect(message.y + message.height).toBeLessThanOrEqual(source.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
+  await page.clock.resume();
   for (const size of ["48", "32"]) {
     await page.getByRole("combobox", { name: /Size/ }).click();
     await page.getByRole("option", { name: size, exact: true }).click();

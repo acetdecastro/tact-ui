@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { openPreview, pauseClock } from "./preview";
+import { openGuide, openPreview, pauseClock } from "./preview";
 
 // Paint over the actual canvas to resolve color-mix() and the translucent selected fill.
 const contrast = (button: Locator, border = false) =>
@@ -80,7 +80,9 @@ test("a copy confirms success only, announces failures and restores the original
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/docs/iconography");
+  await page.clock.install();
+  await openGuide(page, "/docs/iconography");
+  await pauseClock(page);
   const copy = page.getByRole("button", { name: "Copy icon import" });
   const check = copy.locator(".tact-check");
   await copy.click();
@@ -89,6 +91,7 @@ test("a copy confirms success only, announces failures and restores the original
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("import { CopyIcon }");
   await copy.click();
   await expect(check).toBeVisible();
+  await page.clock.resume();
   await expect(check).toBeHidden();
   await expect(copy).toBeFocused();
   await page.evaluate(() => {
@@ -110,8 +113,10 @@ for (const [component, before, after] of [
   test(`${component} keeps its button in place and exposes only the current action`, async ({
     page,
   }) => {
+    if (component === "skeleton") await page.clock.install();
     await openPreview(page, component);
     await page.evaluate(() => document.fonts.ready);
+    if (component === "skeleton") await pauseClock(page);
     const original = page.getByRole("button", { name: before, exact: true });
     const alternate = page.getByRole("button", { name: after, exact: true });
     const geometry = (button: Locator) =>
@@ -135,12 +140,13 @@ for (const [component, before, after] of [
 test("logging reserves the icon slot while pending and confirms once the total changes", async ({
   page,
 }) => {
-  await pauseClock(page);
+  await page.clock.install();
   await openPreview(page, "button");
   await page.evaluate(() => document.fonts.ready);
   const log = page.getByRole("button", { name: "Log 5 min" });
   const size = () => log.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight]);
   const original = await size();
+  await pauseClock(page);
   await log.press("Enter");
   await expect(log).toBeDisabled();
   await expect(log).toHaveCSS("box-shadow", "none");
@@ -173,7 +179,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         if (secondary) expect(await contrast(control, true)).toBeGreaterThanOrEqual(3);
       }
     };
-    await pauseClock(page);
+    await page.clock.install();
     await openPreview(page, "button");
     await page.evaluate(() => document.fonts.ready);
     const preview = page.locator(".guide-preview");
@@ -190,13 +196,14 @@ for (const colorScheme of ["light", "dark"] as const) {
       }
     }
     const log = preview.getByRole("button", { name: "Log 5 min" });
+    await pauseClock(page);
     await log.click();
     await expect(log).toBeDisabled();
     await page.clock.runFor(650);
     await expect(log.locator(".tact-check")).toBeVisible();
     await checkPair(log);
     await page.clock.resume();
-    await page.goto("/docs/theming");
+    await openGuide(page, "/docs/theming");
     const sample = page.locator(".theme-sample");
     await page.getByLabel("Accent", { exact: true }).fill("#888888");
     await page
@@ -280,7 +287,7 @@ test("saved corners follow the examples while the customizer stays independent",
   await expect(page.locator("html")).toHaveAttribute("data-tact-corners", "soft");
   await page.goto("/examples/relay");
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCSS("border-radius", "16px");
-  await page.goto("/docs/theming");
+  await openGuide(page, "/docs/theming");
   const sample = page.locator(".theme-sample");
   await expect(sample.getByRole("button", { name: "Preview list" })).toHaveCSS("border-radius", "12px");
   await page.getByRole("radio", { name: "Sharp" }).click();

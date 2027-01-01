@@ -1,5 +1,13 @@
-import { expect, test } from "@playwright/test";
-import { openPreview, pauseClock } from "./preview";
+import { expect, test, type Page } from "@playwright/test";
+import { openGuide, openPreview, pauseClock } from "./preview";
+
+// Start mount-time previews via client navigation. A direct visit would either
+// race the preview deadline or freeze the initial hydration along with it.
+async function startExample(page: Page, view: string) {
+  await openGuide(page, "/examples");
+  await pauseClock(page);
+  await page.locator(`main a[href="/examples/${view}"]`).press("Enter");
+}
 
 for (const [view, label, content] of [
   ["reader", "Loading reading sessions", "Log reading"],
@@ -9,18 +17,15 @@ for (const [view, label, content] of [
 ] as const) {
   test(`${view} reserves space for one second before revealing data`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
+    await page.clock.install();
     if (view === "relay") {
-      // Relay renders its form only after hydration. Its preview timer starts
-      // on sign-in, so leave the clock running until the form is interactive.
-      await page.clock.install();
-      await page.goto("/examples/relay");
       const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+      await page.goto("/examples/relay");
       await expect(signIn).toBeEnabled();
-      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 10000)));
+      await pauseClock(page);
       await signIn.press("Enter");
     } else {
-      await pauseClock(page);
-      await page.goto(`/examples/${view}`);
+      await startExample(page, view);
     }
     const status = page.getByRole("status").filter({ hasText: label });
     await expect(status).toBeAttached();
@@ -43,9 +48,11 @@ for (const [view, label, content] of [
   });
 }
 test("Replay keeps the placeholder still under reduced motion and forced colors", async ({ page }) => {
-  await pauseClock(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
   await openPreview(page, "skeleton");
+  await pauseClock(page);
+  await page.getByRole("button", { name: "Reset example" }).press("Enter");
   const preview = page.locator(".guide-preview");
   const shape = preview.locator(".tact-skeleton").first();
   await expect(shape).toHaveCSS("animation-name", "none");
@@ -59,16 +66,17 @@ test("Replay keeps the placeholder still under reduced motion and forced colors"
 });
 
 test("Preview loading can be switched off per product in this tab", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/examples/invoices");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Demo controls" }).click();
   const toggle = page.getByRole("switch", { name: "Preview loading" });
   await toggle.click();
   await expect(toggle).not.toBeChecked();
-  await pauseClock(page);
-  await page.goto("/examples/dashboard");
+  await startExample(page, "dashboard");
   await expect(page.getByRole("figure", { name: "Monthly payments" })).toBeVisible();
   await expect(page.locator(".data-preview")).toHaveCount(0);
-  await page.goto("/examples/reader");
+  await page.clock.resume();
+  await startExample(page, "reader");
   await expect(page.locator(".data-preview-content")).toBeVisible();
 });
