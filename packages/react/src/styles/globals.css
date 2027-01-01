@@ -302,7 +302,11 @@
   font-size: var(--tact-type-label);
 }
 :root.tact-dialog-open {
+  scrollbar-gutter: auto;
   margin-inline-end: var(--tact-dialog-gutter);
+}
+:root.tact-dialog-both-edges {
+  margin-inline-start: var(--tact-dialog-gutter);
 }
 /* Mixing the two mechanisms can keep the scrollbar hidden after close in WebKit. */
 :root.tact-dialog-open::-webkit-scrollbar,
@@ -322,6 +326,8 @@
 .tact-backdrop {
   transition: opacity var(--tact-duration-selection);
   inset: 0;
+  /* Inset alone can exclude an overlay scrollbar on mobile WebKit. */
+  width: 100vw;
   background: #0005;
   backdrop-filter: blur(var(--tact-blur-backdrop));
 }

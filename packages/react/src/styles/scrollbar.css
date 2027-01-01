@@ -23,10 +23,13 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  /* Gutter size never follows the thumb's visibility. Reserve a viewport
-     track without clipping fixed dialog backdrops with scrollbar-gutter. */
+  /* Reserve the viewport track even on short pages. Restoring forced scroll
+     during fragment navigation can send WebKit to the end of the document. */
   :where(:root.tact-scrollbar) {
     overflow-y: scroll;
+  }
+  :where(:root.tact-scrollbar:has(:target)) {
+    overflow-y: auto;
   }
   :where(.tact-scrollbar:not(:root, .tact-table-container)) {
     scrollbar-gutter: stable;

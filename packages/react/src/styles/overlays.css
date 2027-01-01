@@ -31,6 +31,7 @@
 .tact-drawer-viewport {
   position: fixed;
   inset: 0;
+  width: 100vw;
   z-index: 100;
   display: flex;
   overflow: clip;
