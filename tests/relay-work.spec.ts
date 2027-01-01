@@ -301,9 +301,16 @@ test("task search and sort survive switching to stacked rows", async ({ page }) 
   await expect(button(page, "Filters and sort")).toBeFocused();
   await expect(rows.last()).toContainText("No date");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.locator(".relay-tasks th[aria-sort]")).toHaveAttribute("aria-sort", "descending");
+  // The desktop headers mount after ResizeObserver switches out of stacked mode.
+  await expect(page.locator('.relay-tasks th[data-column="Due date"]')).toHaveAttribute(
+    "aria-sort",
+    "descending",
+  );
   await button(page, "Task").press("Enter");
-  await expect(page.locator(".relay-tasks th[aria-sort]")).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.locator('.relay-tasks th[data-column="Task"]')).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
 });
 
 test("phone task filters apply together and cancel without changing the list", async ({ page }) => {
