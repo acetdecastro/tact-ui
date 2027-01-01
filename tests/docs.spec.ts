@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { copyCode } from "./preview";
 
 test("search shortcut, component preview controls and clipboard", async ({ page, context }) => {
@@ -43,6 +43,38 @@ test("documentation navigation works at narrow widths", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("Colors");
   await expect(page.getByRole("dialog")).toBeHidden();
 });
+
+// Kubai removes dash attributes when drawing finishes. Observe the entire
+// interaction so even a drawing that completes between assertions is recorded.
+async function checkDrawing(button: Locator, expected: boolean, interact: () => Promise<void>) {
+  const drawing = await button.evaluateHandle((element) => {
+    const state = { seen: false };
+    const observer = new MutationObserver(() => {
+      state.seen = true;
+    });
+    observer.observe(element, { subtree: true, attributes: true, attributeFilter: ["stroke-dasharray"] });
+    return { state, observer };
+  });
+  try {
+    await interact();
+    const seen = () => drawing.evaluate(({ state }) => state.seen);
+    if (expected) await expect.poll(seen).toBe(true);
+    else expect(await seen()).toBe(false);
+  } finally {
+    await drawing.evaluate(({ observer }) => observer.disconnect());
+    await drawing.dispose();
+  }
+}
+
+async function hoverIcon(button: Locator, expected: boolean) {
+  await checkDrawing(button, expected, async () => {
+    await button.hover({ force: await button.isDisabled(), position: { x: 10, y: 12 } });
+    await expect(button.and(button.page().locator(":hover"))).toBeVisible();
+    await button.evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)));
+  });
+  await button.page().mouse.move(1, 1);
+}
+
 test("Kubai stroke and size controls, default stillness, an opt-in animation and reduced motion", async ({
   page,
 }) => {
@@ -55,28 +87,23 @@ test("Kubai stroke and size controls, default stillness, an opt-in animation and
   await page.getByRole("option", { name: "2", exact: true }).click();
   await expect(page.locator(".icon-grid .kubai-line path").first()).toHaveAttribute("stroke-width", "2");
   const download = page.getByRole("button", { name: "Download example" });
-  const glyph = download.locator("svg");
-  // Kubai initializes identity transforms independently of motion. Only the
-  // Download animation draws/erases line segments via stroke-dasharray.
-  const animated = () => glyph.locator("[stroke-dasharray]").count();
-  await download.hover({ position: { x: 10, y: 12 } });
-  await page.waitForTimeout(120);
-  expect(await animated()).toBe(0);
+  await hoverIcon(download, false);
   const motion = page.getByRole("switch");
   await motion.click();
-  await download.hover({ position: { x: 10, y: 12 } });
-  await expect.poll(animated, { intervals: [16, 32, 64] }).toBeGreaterThan(0);
+  await expect(motion).toBeChecked();
+  await hoverIcon(download, true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await motion.click();
-  await page.keyboard.press("Tab");
-  await expect(download).toBeFocused();
-  await page.waitForTimeout(120);
-  expect(await animated()).toBe(0);
-  await expect(download).toHaveCSS("outline-style", "solid");
-  const file = page.waitForEvent("download");
-  await download.press("Enter");
-  expect((await file).suggestedFilename()).toBe("Locks.tsx");
+  await expect(motion).toBeChecked();
+  await checkDrawing(download, false, async () => {
+    await motion.press("Tab");
+    await expect(download).toBeFocused();
+    await expect(download).toHaveCSS("outline-style", "solid");
+    const file = page.waitForEvent("download");
+    await download.press("Enter");
+    expect((await file).suggestedFilename()).toBe("Locks.tsx");
+  });
 });
 
 test("the component directory prefetches only the focused or hovered guide", async ({ page }) => {
@@ -143,45 +170,14 @@ test("Ledger export animates only when enabled and motion is allowed", async ({ 
   const action = page.getByRole("button", { name: "Export invoices", exact: true });
   await expect(action).toBeEnabled();
 
-  // Kubai removes the dash attributes when the drawing finishes, even during hover.
-  // Record the whole hover so a short animation cannot fall between assertions.
-  async function checkHover(shouldAnimate: boolean) {
-    const drawing = await action.evaluateHandle((button) => {
-      const state = { seen: false };
-      const observer = new MutationObserver(() => {
-        state.seen = true;
-      });
-      observer.observe(button, {
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["stroke-dasharray"],
-      });
-      return { state, observer };
-    });
-    try {
-      await action.hover({ force: await action.isDisabled() });
-      const seen = () => drawing.evaluate(({ state }) => state.seen);
-      if (shouldAnimate) {
-        await expect.poll(seen).toBe(true);
-      } else {
-        await page.waitForTimeout(150);
-        expect(await seen()).toBe(false);
-      }
-    } finally {
-      await drawing.evaluate(({ observer }) => observer.disconnect());
-      await drawing.dispose();
-      await page.mouse.move(1, 1);
-    }
-  }
-
-  await checkHover(true);
+  await hoverIcon(action, true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(action.locator("[stroke-dasharray]")).toHaveCount(0);
-  await checkHover(false);
+  await hoverIcon(action, false);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.getByLabel("Search invoices").fill("not-an-invoice");
   await expect(action).toBeDisabled();
-  await checkHover(false);
+  await hoverIcon(action, false);
 });
 
 test("Tailwind guide scopes the live comparison and copies each card", async ({ page, context }) => {
@@ -209,7 +205,7 @@ test("Tailwind guide scopes the live comparison and copies each card", async ({ 
   expect(await root.getAttribute("data-tact-theme")).toBe(theme);
   expect(await root.getAttribute("data-tact-corners")).toBe(corners);
   await page.setViewportSize({ width: 320, height: 800 });
-  expect(new Set(await positions()).size).toBe(3);
+  await expect.poll(async () => new Set(await positions()).size).toBe(3);
   const toggle = cards.first().getByRole("switch");
   await toggle.press("Space");
   await expect(toggle).not.toBeChecked();

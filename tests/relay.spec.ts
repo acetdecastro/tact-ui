@@ -251,7 +251,19 @@ test("sidebar rows keep their height and position while expanding", async ({ pag
   const shell = page.locator(".relay-shell");
   await button(page, "Collapse sidebar").click();
   await shell.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  // Freeze the expansion at the state change, before a slow driver can miss it.
+  await shell.evaluate((el) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      for (const animation of el.getAnimations()) {
+        if (animation instanceof CSSTransition && animation.transitionProperty === "grid-template-columns")
+          animation.pause();
+      }
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ["data-collapsed"] });
+  });
   await button(page, "Expand sidebar").press("Enter");
+  await expect(shell).toHaveAttribute("data-collapsed", "false");
 
   // Scrub the first frames, where labels used to wrap one letter per line.
   const frames = await shell.evaluate((el) => {
@@ -259,7 +271,6 @@ test("sidebar rows keep their height and position while expanding", async ({ pag
       .getAnimations()
       .find((a) => a instanceof CSSTransition && a.transitionProperty === "grid-template-columns");
     if (!expansion?.effect) throw new Error("Missing sidebar expansion");
-    expansion.pause();
     const duration = Number(expansion.effect.getComputedTiming().duration);
     const rows = el.querySelectorAll<HTMLElement>(
       ".relay-sidebar :is(.relay-nav a, .relay-reports-nav button, .relay-account)",
@@ -278,19 +289,19 @@ test("collapsed sidebar tooltips sit to the right on hover and keyboard focus", 
   async function expectRightOf(trigger: Locator, name: string) {
     const tip = page.getByRole("tooltip", { name, exact: true });
     await expect(tip).toBeVisible();
-    await expect(async () => {
-      const anchor = await trigger.boundingBox();
-      const popup = await tip.boundingBox();
-      if (!anchor || !popup) throw new Error("Tooltip or trigger is missing");
-      const sidebar = await page.getByRole("complementary").boundingBox();
-      if (!sidebar) throw new Error("Sidebar is missing");
-      expect(popup.x).toBeGreaterThan(sidebar.x + sidebar.width);
-      expect(Math.abs(popup.y + popup.height / 2 - (anchor.y + anchor.height / 2))).toBeLessThan(2);
-    }).toPass({ timeout: 3000 });
+    const anchor = await trigger.boundingBox();
+    const popup = await tip.boundingBox();
+    const sidebar = await page.getByRole("complementary").boundingBox();
+    if (!anchor || !popup || !sidebar) throw new Error("Missing tooltip, trigger or sidebar");
+    expect(popup.x).toBeGreaterThan(sidebar.x + sidebar.width);
+    expect(Math.abs(popup.y + popup.height / 2 - (anchor.y + anchor.height / 2))).toBeLessThan(2);
   }
 
   await enter(page);
   await button(page, "Collapse sidebar").press("Enter");
+  const shell = page.locator(".relay-shell");
+  await expect(shell).toHaveAttribute("data-collapsed", "true");
+  await shell.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
   await page.keyboard.press("Tab");
   const overview = link(page, "Overview");
   await expect(overview).toBeFocused();
