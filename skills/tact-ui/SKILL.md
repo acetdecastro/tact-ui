@@ -2,7 +2,7 @@
 name: tact-ui
 description: Install, upgrade, compose or review tact-ui in React and SwiftUI apps. Use when the user asks for tact-ui or the target already uses @tact-ui/react, @tact-ui/tokens, TactUI or TactTokens.
 metadata:
-  version: "2.10.0"
+  version: "2.10.1"
 ---
 
 # tact-ui
@@ -12,6 +12,8 @@ Identify the target app, its installed version and its existing theme before cho
 ## Scrollable React layouts
 
 Use the built-in Drawer and Dialog scroll lock. Remove old backdrop width overrides and check in-page links with the drawer closed on mobile WebKit. For custom overflow regions, use `tact-scrollbar` and the `scrollbarRef` export from `@tact-ui/react`. Only opt into page styling when requested. In that case put the class on `html` and return `scrollbarRef(document.documentElement)` from a single mount effect for cleanup. Keep SwiftUI scrolling native.
+
+From 2.10.1, match the viewport scrollbar to the page by setting `--tact-color-canvas` on `html.tact-scrollbar`. Remove any WebKit scrollbar background workaround. Keep nested tracks transparent. Verify both themes with rendered pixels, including the space beside the thumb.
 
 With page styling enabled, keep the vertical desktop thumb visible at rest. Nested regions reveal their thumbs on hover or scroll and stay visible during a drag. Use the shared 7px thumb and 11px grab area. For custom sizes, set `--tact-scrollbar-thickness` and `--tact-scrollbar-grab` together on the region. Leave native touch and forced-color behavior intact. Test keyboard scrolling with the pointer outside the region.
 
@@ -44,14 +46,14 @@ When the user requests setup, choose one command from the app root with Node 24,
 
 ```sh
 # React and the project skill
-npx --yes github:acetdecastro/tact-ui#cli-v2.10.0 init --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.10.1 init --skill
 # SwiftUI and the project skill
-npx --yes github:acetdecastro/tact-ui#cli-v2.10.0 init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.10.1 init --platform swift --skill
 # Project skill only
-npx --yes github:acetdecastro/tact-ui#cli-v2.10.0 skill install
+npx --yes github:acetdecastro/tact-ui#cli-v2.10.1 skill install
 ```
 
-Omit `--skill` for the library alone. Append `--dry-run --json` to inspect destinations. For a trusted local archive, replace the GitHub argument with `"file:/absolute/path/to/tact-ui-cli-2.10.0.tgz"`.
+Omit `--skill` for the library alone. Append `--dry-run --json` to inspect destinations. For a trusted local archive, replace the GitHub argument with `"file:/absolute/path/to/tact-ui-cli-2.10.1.tgz"`.
 
 An older skill can block installation before any project files change. On `CONFLICT`, inspect the reported path. For a requested skill upgrade, preserve the prior `.agents/skills/tact-ui/` outside skill discovery directories, reinstall and review local edits before restoring them. For a global install, use `skill install --global` and the skill under `${CODEX_HOME:-$HOME/.codex}/skills/`. Start a new session after updating the skill. Keep older vendor folders until the app passes its checks.
 

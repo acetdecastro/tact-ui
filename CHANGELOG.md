@@ -1,5 +1,11 @@
 # tact-ui changes
 
+## 2.10.1
+
+- The desktop viewport scrollbar on `html.tact-scrollbar` follows `--tact-color-canvas` through theme changes. This eliminates the gray strip in WebKit dark mode. Nested tracks remain transparent and the 7px thumb retains its 11px grab area.
+- Browser tests check painted scrollbar colors and transitions, and wait for hydration before pausing virtual time.
+- The [GitHub installer](docs/cli.md) at `cli-v2.10.1` includes the updated [agent skill](skills/tact-ui/SKILL.md) and matching React, token and SwiftUI packages. [Upgrade from 2.10.0](MIGRATION.md#moving-from-2100-to-2101) and remove the WebKit background workaround.
+
 ## 2.10.0
 
 - The [GitHub installer](docs/cli.md) at `cli-v2.10.0` bundles matching React, token and SwiftUI packages. The [agent skill](skills/tact-ui/SKILL.md) covers timing tests during hydration. [Upgrade from 2.9](MIGRATION.md#moving-from-29-to-210) without changing component code.
