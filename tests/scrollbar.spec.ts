@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { openGuide } from "./preview";
 
 // Chromium normally hides scrollbars in headless mode, including their drag targets.
 test.use({
@@ -34,7 +35,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         ],
       });
     await setTransparency("no-preference");
-    await page.goto("/");
+    await openGuide(page, "/");
     await page.evaluate(() => document.fonts.ready);
     const trigger = page.getByRole("button", { name: "Appearance" });
     const header = page.locator("header");
@@ -71,7 +72,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    await page.goto("/components");
+    await openGuide(page, "/components");
     await page.evaluate(() => document.fonts.ready);
     const rail = page.getByRole("navigation", { name: "Component index" });
     const action = page.getByRole("combobox", { name: "Preview component" });
@@ -223,7 +224,7 @@ test("a drawer opened from a menu covers the inherited gutter and preserves scro
 
 test("forced colors and touch retain system scrollbars", async ({ page, browser }) => {
   await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/docs/layout-patterns#scrollbars");
+  await openGuide(page, "/docs/layout-patterns#scrollbars");
   const sample = page.getByRole("navigation", { name: "Foundation guides" });
   expect((await thumb(sample)).width).toBe("auto");
   await sample.getByRole("link").last().focus();

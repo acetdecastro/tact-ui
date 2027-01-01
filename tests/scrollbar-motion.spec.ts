@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openGuide, pauseClock } from "./preview";
 
 test.use({
   launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
@@ -8,7 +9,7 @@ test.use({
 const clear = "rgba(0, 0, 0, 0)";
 const guide = "/docs/layout-patterns#scrollbars";
 async function ready(page: Page, path: string) {
-  await page.goto(path, { waitUntil: "networkidle" });
+  await openGuide(page, path);
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -153,7 +154,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     } else {
       await expect(root).toHaveCSS("scrollbar-color", /0\.24/);
     }
-    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1500)));
+    await pauseClock(page);
     for (const top of [40, 80]) {
       await rail.evaluate((el, value) => new Promise<void>((resolve) => {
         el.addEventListener("scroll", () => resolve(), { once: true });
@@ -308,7 +309,7 @@ test("the horizontal viewport thumb stays pressed during an off-track drag", asy
     await page.mouse.move(680, 800);
     expectStripe(await sample(), 255, 180);
     // Capturing the drag and release frames can itself take longer than the idle delay.
-    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1500)));
+    await pauseClock(page);
     await page.mouse.down();
     await page.mouse.move(748, 714, { steps: 3 });
     await expect.poll(() => page.evaluate(() => window.scrollX)).toBeGreaterThan(0);
