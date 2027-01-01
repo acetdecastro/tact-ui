@@ -1,5 +1,10 @@
 # tact-ui changes
 
+## 2.10.0
+
+- The [GitHub installer](docs/cli.md) at `cli-v2.10.0` bundles matching React, token and SwiftUI packages. The [agent skill](skills/tact-ui/SKILL.md) covers timing tests during hydration. [Upgrade from 2.9](MIGRATION.md#moving-from-29-to-210) without changing component code.
+- The Relay skeleton test lets sign-in become interactive before pausing the clock. The loading tests check that placeholders remain visible at 999 ms and give way to content at 1,000 ms.
+
 ## 2.9.0
 
 - The [GitHub installer](docs/cli.md) at `cli-v2.9.0` bundles matching React, token and SwiftUI packages. The [agent skill](skills/tact-ui/SKILL.md) adds browser testing guidance. [Upgrade from 2.8](MIGRATION.md#moving-from-28-to-29) without changing component code.
