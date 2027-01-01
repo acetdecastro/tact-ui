@@ -10,6 +10,11 @@
   inherits: true;
   initial-value: transparent;
 }
+@property --tact-viewport-canvas {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
 /* Typed lengths expose resolved pixels for native thumb hit testing. */
 @property --tact-track-inset {
   syntax: "<length>";
@@ -100,11 +105,24 @@
       scrollbar-color: auto;
       scrollbar-width: auto;
     }
+    /* WebKit exposes its native gray canvas behind transparent viewport parts.
+       Animate the backing color on html and let body inherit it. */
+    :root.tact-scrollbar {
+      --tact-viewport-canvas: var(--tact-color-canvas);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :root.tact-scrollbar {
+        transition-property: --tact-thumb-x, --tact-thumb-y, --tact-viewport-canvas;
+      }
+    }
     /* Chromium repaints the viewport thumb through body. */
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar {
       width: var(--tact-scrollbar-grab);
       height: var(--tact-scrollbar-grab);
       background: transparent;
+    }
+    :where(:root.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar {
+      background: var(--tact-viewport-canvas);
     }
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-track,
     :where(.tact-scrollbar, :root.tact-scrollbar > body)::-webkit-scrollbar-corner {

@@ -134,10 +134,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await ready(page, "/components");
     const root = page.locator("html");
     const rail = page.getByRole("navigation", { name: "Component index" });
-    // WebKit composites the viewport over its native dark canvas (#1e1e1e).
     const [canvas, normal, hover, pressed] =
-      colorScheme === "light" ? [255, 198, 180, 166] :
-      browserName === "webkit" ? [30, 82, 75, 69] : [12, 68, 62, 57];
+      colorScheme === "light" ? [255, 198, 180, 166] : [12, 68, 62, 57];
     const pixels = () => stripe(page, 1189, 24);
     await page.mouse.move(690, 150);
     await expect(root).toHaveCSS("--tact-scrollbar-grab", "11px");
@@ -175,31 +173,11 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("rapid reversals interpolate from the painted frame and settle without a size change", async ({
-  page,
-  browserName,
-}) => {
-  await ready(page, "/components");
-  const rail = page.getByRole("navigation", { name: "Component index" });
-  const box = await rail.boundingBox();
-  if (!box) throw new Error("Missing sidebar");
-  const x = Math.round(box.x + box.width) - 5;
-  const y = Math.round(box.y) + 32;
-  await expect(rail).toHaveCSS("transition-duration", /^0\.18s(, 0\.18s)*$/);
-  await expect(rail).toHaveCSS(
-    "transition-timing-function",
-    /ease-in-out|cubic-bezier\(0.42, 0, 0.58, 1\)/,
-  );
-
-  // WebKit invalidates scrollbar styles during screenshots. Sample its live
-  // compositor instead, holding each midpoint until a frame actually arrives.
-  const duration = 1600;
-  await rail.evaluate(
-    (el, ms) => el.style.setProperty("--tact-duration-scrollbar", `${ms}ms`),
-    duration,
-  );
+// WebKit can invalidate scrollbar styles during screenshots. Sample its live
+// compositor instead, holding each midpoint until a frame actually arrives.
+async function sampleFrames(page: Page, enabled: boolean, x: number, y: number) {
   let frame: Buffer | undefined;
-  if (browserName !== "firefox") {
+  if (enabled) {
     await page.screencast.start({
       size: { width: 1200, height: 805 },
       quality: 100,
@@ -210,7 +188,7 @@ test("rapid reversals interpolate from the painted frame and settle without a si
     });
   }
   const painted = async (expected: number) => {
-    if (browserName === "firefox") return;
+    if (!enabled) return;
     // Allow JPEG rounding, including when tracing downsamples the frame.
     await expect
       .poll(async () => {
@@ -229,6 +207,73 @@ test("rapid reversals interpolate from the painted frame and settle without a si
       })
       .toBeCloseTo(expected, -1);
   };
+  return painted;
+}
+
+test("the viewport gutter follows the canvas through theme changes", async ({ page, browserName }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await ready(page, "/components");
+  const root = page.locator("html");
+  const width = await root.evaluate((el) => el.clientWidth);
+  const track = () => stripe(page, 1189, 760);
+  if (browserName !== "firefox") expectStripe(await track(), 255);
+
+  for (const theme of ["dark", "light"] as const) {
+    const painted = await sampleFrames(page, browserName !== "firefox", 1195, 760);
+    await root.evaluate((el, theme) => {
+      el.dataset.tactTheme = theme;
+      for (const animation of el.getAnimations()) {
+        if ((animation as CSSTransition).transitionProperty !== "--tact-viewport-canvas") continue;
+        animation.pause();
+        animation.currentTime = Number(animation.effect?.getTiming().duration) / 2;
+      }
+    }, theme);
+    // Firefox owns its thin native track. Only exposed parts have exact pixel geometry.
+    try {
+      await painted(134);
+    } finally {
+      if (browserName !== "firefox") await page.screencast.stop();
+    }
+    await root.evaluate((el) => {
+      for (const animation of el.getAnimations()) animation.finish();
+    });
+    const dark = theme === "dark";
+    if (browserName !== "firefox") {
+      expectStripe(await track(), dark ? 12 : 255);
+      expectStripe(await stripe(page, 1189, 24), dark ? 12 : 255, dark ? 68 : 198);
+    } else {
+      await expect(root).toHaveCSS("scrollbar-color", /transparent|rgba\(0, 0, 0, 0\)/);
+    }
+    expect(await root.evaluate((el) => el.clientWidth)).toBe(width);
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await root.evaluate((el) => el.style.setProperty("--tact-color-canvas", "#444"));
+  if (browserName !== "firefox") expectStripe(await track(), 68);
+});
+
+test("rapid reversals interpolate from the painted frame and settle without a size change", async ({
+  page,
+  browserName,
+}) => {
+  await ready(page, "/components");
+  const rail = page.getByRole("navigation", { name: "Component index" });
+  const box = await rail.boundingBox();
+  if (!box) throw new Error("Missing sidebar");
+  const x = Math.round(box.x + box.width) - 5;
+  const y = Math.round(box.y) + 32;
+  await expect(rail).toHaveCSS("transition-duration", /^0\.18s(, 0\.18s)*$/);
+  await expect(rail).toHaveCSS(
+    "transition-timing-function",
+    /ease-in-out|cubic-bezier\(0.42, 0, 0.58, 1\)/,
+  );
+
+  const duration = 1600;
+  await rail.evaluate(
+    (el, ms) => el.style.setProperty("--tact-duration-scrollbar", `${ms}ms`),
+    duration,
+  );
+  const painted = await sampleFrames(page, browserName !== "firefox", x, y);
   const move = (left: number) => page.mouse.move(left, y);
   const outside = x + 52;
   const pauseHalfway = () =>

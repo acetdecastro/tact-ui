@@ -473,6 +473,8 @@ struct ReadingAction: View {
       <p>
         The page scrollbar is optional. Add <code>className="tact-scrollbar"</code> to{" "}
         <code>html</code> and mount <code>{"<DocumentScrollbar />"}</code> once inside the body.
+        The viewport scrollbar uses <code>--tact-color-canvas</code> on the root, including in
+        WebKit dark mode. Nested tracks stay transparent.
         The vertical desktop thumb stays visible at rest. Scroll sideways or move within 32 px of
         the bottom edge to reveal the horizontal thumb. Nested and horizontal page thumbs fade
         after 400 ms without scrolling when the pointer is away. Dragging keeps the thumb visible.
