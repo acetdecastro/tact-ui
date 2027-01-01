@@ -1,5 +1,11 @@
 # tact-ui changes
 
+## 2.7.0
+
+- The [GitHub installer](docs/cli.md) at `cli-v2.7.0` bundles the matching React, token and SwiftUI packages and updated agent skill. See the [2.6 upgrade guide](MIGRATION.md#moving-from-26-to-27).
+- React components share [native scrollbar styling](README.md#scrollable-regions) with theme and motion tokens, independent nested regions and opt-in page scrollbars.
+- Drawers and dialogs preserve page width on mobile WebKit and compensate for traditional scrollbars. In-page links keep their intended scroll position after closing. Remove the temporary backdrop width workaround.
+
 ## 2.6.0
 
 - The [GitHub installer](docs/cli.md) at `cli-v2.6.0` delivers matching 2.6.0 packages and an updated agent skill for React and SwiftUI. [Upgrade from 2.5](MIGRATION.md#moving-from-25-to-26) with your existing skill edits and rollback files preserved.
