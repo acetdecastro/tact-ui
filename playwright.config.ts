@@ -5,6 +5,7 @@ const baseURL = dev ? "http://localhost:3167" : "http://localhost:3179";
 // cold-load budgets and Chromium-specific capabilities stay in the full suite.
 const crossBrowser = [
   "accordion.spec.ts",
+  "drawer-layout.spec.ts",
   "forms.spec.ts",
   "guide-navigation.spec.ts",
   "overlays.spec.ts",
