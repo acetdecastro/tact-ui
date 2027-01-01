@@ -2,12 +2,16 @@
 name: tact-ui
 description: Install, upgrade, compose or review tact-ui in React and SwiftUI apps. Use when the user asks for tact-ui or the target already uses @tact-ui/react, @tact-ui/tokens, TactUI or TactTokens.
 metadata:
-  version: "2.6.0"
+  version: "2.7.0"
 ---
 
 # tact-ui
 
 Identify the target app, its installed version and its existing theme before choosing controls. Read [React](references/react.md) for web work or [SwiftUI](references/swiftui.md) for native work. For a feature on both platforms, share the user outcome, labels and state transitions. Keep interaction and navigation native to each platform.
+
+## Scrollable React layouts
+
+Use the built-in Drawer and Dialog scroll lock. Remove old backdrop width overrides and check in-page links with the drawer closed on mobile WebKit. For custom overflow regions, use `tact-scrollbar` and the `scrollbarRef` export from `@tact-ui/react`. Only opt into page styling when requested. In that case put the class on `html` and return `scrollbarRef(document.documentElement)` from a single mount effect for cleanup. Keep SwiftUI scrolling native.
 
 ## Find an example
 
@@ -30,14 +34,14 @@ When the user requests setup, choose one command from the app root with Node 24,
 
 ```sh
 # React and the project skill
-npx --yes github:acetdecastro/tact-ui#cli-v2.6.0 init --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 init --skill
 # SwiftUI and the project skill
-npx --yes github:acetdecastro/tact-ui#cli-v2.6.0 init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 init --platform swift --skill
 # Project skill only
-npx --yes github:acetdecastro/tact-ui#cli-v2.6.0 skill install
+npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 skill install
 ```
 
-Omit `--skill` for the library alone. Append `--dry-run --json` to inspect destinations. For a trusted local archive, replace the GitHub argument with `"file:/absolute/path/to/tact-ui-cli-2.6.0.tgz"`.
+Omit `--skill` for the library alone. Append `--dry-run --json` to inspect destinations. For a trusted local archive, replace the GitHub argument with `"file:/absolute/path/to/tact-ui-cli-2.7.0.tgz"`.
 
 An older skill can block installation before any project files change. On `CONFLICT`, inspect the reported path. For a requested skill upgrade, preserve the prior `.agents/skills/tact-ui/` outside skill discovery directories, reinstall and review local edits before restoring them. For a global install, use `skill install --global` and the skill under `${CODEX_HOME:-$HOME/.codex}/skills/`. Start a new session after updating the skill. Keep older vendor folders until the app passes its checks.
 
