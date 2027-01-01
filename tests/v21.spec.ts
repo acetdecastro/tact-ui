@@ -154,9 +154,17 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
       });
       await page.goto("/examples/reader");
       await expect(page.locator("h1")).toHaveText("12 min");
+      // The midnight effect migrates relative dates before arming its timer.
+      await expect
+        .poll(() => page.evaluate(() => {
+          const raw = localStorage.getItem("tact-folio-reading-v1");
+          return raw && JSON.parse(raw).sessions[0].day;
+        }))
+        .toBe("2028-02-29");
       await page.clock.fastForward(61000);
       await expect(page.locator("h1")).toHaveText("0 min");
       await page.reload();
+      await expect(page.locator("h1")).toHaveText("0 min");
       await button(page, "History").click();
       await expect(page.locator(".session-time")).toContainText("Yesterday");
       await button(page, "Filters").click();
