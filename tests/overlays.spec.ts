@@ -95,7 +95,7 @@ test("a compact drawer is flush with the window and reachable without a swipe", 
   await done.click();
   await expect(opener).toBeFocused();
   await opener.press("Enter");
-  await expect(drawer).toBeVisible();
+  await expect(drawer.and(page.locator(":focus-within"))).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();
 });

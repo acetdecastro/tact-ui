@@ -121,6 +121,7 @@ test("Clear date removes a prefilled date and leaves no selection on reopen", as
   const picker = page.getByRole("dialog", { name: "Choose date" });
   await expect(field).toHaveValue("2027-05-20");
   await trigger.press("Enter");
+  await expect(picker.locator("td button:focus")).toHaveText("20");
   await picker.getByRole("button", { name: "Clear date" }).press("Enter");
   await expect(field).toHaveValue("");
   await expect(page.locator(".guide-preview output")).toHaveText("No deadline");
@@ -146,12 +147,14 @@ for (const timezoneId of ["America/Los_Angeles", "Asia/Manila"]) {
       await expect(picker.locator("td button:focus")).toHaveText("20");
       await page.keyboard.press("Escape");
       await expect(picker).toBeHidden();
+      await expect(trigger).toBeFocused();
       await field.fill("2028-02-28");
       await expect(output).toHaveText("2028-02-28");
       await trigger.press("Enter");
       await expect(picker.locator("td button:focus")).toHaveText("28");
       await expect(picker.locator("td button:focus")).toHaveAttribute("aria-label", /28 February 2028/);
       await page.keyboard.press("ArrowRight");
+      await expect(picker.locator("td button:focus")).toHaveText("29");
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue("2028-02-29");
       await expect(picker).toBeHidden();
@@ -181,8 +184,9 @@ test("Ledger limits the calendar to dates from issue and Escape leaves the invoi
   await expect(panel.getByText("29", { exact: true })).toBeDisabled();
   await panel.getByText("30", { exact: true }).click();
   await expect(field).toHaveValue("2027-01-30");
+  await expect(page.getByRole("button", { name: "Choose date" })).toBeFocused();
   await page.getByRole("button", { name: "Choose date" }).click();
-  await expect(panel).toBeVisible();
+  await expect(panel.locator("td button:focus")).toHaveText("30");
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(field).toBeVisible();

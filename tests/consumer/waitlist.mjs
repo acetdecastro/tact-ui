@@ -80,6 +80,7 @@ async function verify(bundle, current, previousStorage) {
     await name.fill(guestName);
     await button("Join waitlist").click();
     await expect(button(`Seat ${guestName}`)).toBeVisible();
+    await expect(page.locator("header").getByRole("button", { name: "Add party" })).toBeFocused();
   }
 
   try {
@@ -104,7 +105,6 @@ async function verify(bundle, current, previousStorage) {
       await expect(button("Add party")).toBeFocused();
       await add(guest);
       await expect(page.getByText(`${guest} joined the waitlist.`)).toBeVisible();
-      await expect(page.locator("header").getByRole("button", { name: "Add party" })).toBeFocused();
       await expect(search).toBeVisible();
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await add(other);

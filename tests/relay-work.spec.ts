@@ -7,6 +7,7 @@ async function choose(page: Page, name: string, label: string) {
   await field.click();
   await page.getByRole("option", { name: label, exact: true }).click();
   await expect(field).toHaveText(label);
+  await expect(field).toBeFocused();
 }
 
 async function start(page: Page, view: string) {
@@ -126,6 +127,7 @@ test("adding a task activates an empty project, then completion, Undo and reopen
   await button(page, "New task").click();
   const dialog = page.getByRole("dialog", { name: "New task" });
   await expect(dialog.getByRole("combobox", { name: "Project" })).toHaveValue("Field notes");
+  await expect(page.getByLabel("Task title")).toBeFocused();
   await button(page, "Create task").press("Enter");
   await expect(page.getByRole("alert")).toHaveText("Enter a task title.");
   const title = "Sort interviews";
@@ -356,7 +358,7 @@ test("the mobile task menu keeps saved views, columns and batch selection reacha
   for (const name of ["Saved views", "Visible columns"]) {
     await tools.press("Enter");
     await page.getByRole("menuitem", { name }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("dialog").and(page.locator(":focus-within"))).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(tools).toBeFocused();
   }

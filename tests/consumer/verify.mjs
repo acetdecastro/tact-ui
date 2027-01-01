@@ -336,6 +336,7 @@ async function checkPage(page, tailwind, tokens) {
     await expect(calendar.locator(".rdp-selected button")).toHaveCSS("background-color", primary);
     await calendar.getByText("16", { exact: true }).click();
     await expect(dialog.getByLabel("Due date")).toHaveValue("2027-02-16");
+    await expect(dialog.getByRole("button", { name: "Choose date" })).toBeFocused();
     const customer = dialog.getByRole("combobox", { name: "Customer" });
     await customer.fill("Isla");
     const option = page.getByRole("option", { name: "Isla Coffee" });

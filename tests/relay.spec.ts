@@ -68,7 +68,8 @@ test("one launch task updates every view, including the filtered lists and persi
   await expect(page.getByRole("checkbox")).toHaveCount(12);
   await expect(undo).toHaveCount(0);
   await page.getByRole("button", { name: /Account menu/ }).press("Enter");
-  await page.getByRole("menuitem", { name: "Undo last change" }).press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Undo last change" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("checkbox")).toHaveCount(11);
   await expect(page.locator("h1")).toBeFocused();
   await link(page, "Overview").press("Enter");
@@ -306,7 +307,8 @@ test("collapsed navigation persists, stays keyboard accessible and supports appe
   const menu = page.getByRole("menu");
   await expect(menu).toHaveAttribute("data-side", "right");
   await expect(menu).toHaveAttribute("data-align", "end");
-  await page.getByRole("menuitem", { name: "Display settings" }).press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Display settings" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await page.getByRole("radio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-tact-theme", "dark");
   await page.keyboard.press("Escape");
@@ -322,10 +324,11 @@ test("phone drawer restores focus on dismissal, follows navigation and signs out
   const trigger = button(page, "Open navigation");
   await trigger.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Relay" });
-  await expect(drawer).toBeVisible();
+  await expect(drawer.and(page.locator(":focus-within"))).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   await trigger.press("Enter");
+  await expect(drawer.and(page.locator(":focus-within"))).toBeVisible();
   await link(page, "Tasks").press("Enter");
   await expect(drawer).toBeHidden();
   await expect(page.locator("h1")).toHaveText("Tasks");

@@ -11,6 +11,7 @@ async function save(p: Page, name: string) {
   await button(p, "Save current view").click();
   await expect(button(p, name)).toBeVisible();
   await p.keyboard.press("Escape");
+  await expect(button(p, "Views")).toBeFocused();
 }
 test("palette navigates to projects and task views disappear at sign-out", async ({ page }) => {
   await signIn(page);
@@ -23,8 +24,10 @@ test("palette navigates to projects and task views disappear at sign-out", async
   await button(page, "Views").click();
   await button(page, "Review queue").click();
   await expect(search).toHaveValue("Approve");
+  await expect(button(page, "Views")).toBeFocused();
   await page.keyboard.press("Control+k");
   const field = page.getByRole("searchbox", { name: "Search commands" });
+  await expect(field).toBeFocused();
   await field.fill("website launch");
   await field.press("ArrowDown");
   await page.keyboard.press("Enter");
@@ -36,6 +39,7 @@ test("palette navigates to projects and task views disappear at sign-out", async
   await page.goto("/examples/relay?view=tasks");
   await button(page, "Sign in").click();
   await button(page, "Views").click();
+  await expect(page.getByLabel("View name")).toBeVisible();
   await expect(button(page, "Review queue")).toHaveCount(0);
 });
 test("invoice range and customers survive restoring a view and context actions open details", async ({
@@ -48,6 +52,7 @@ test("invoice range and customers survive restoring a view and context actions o
   await page.getByRole("checkbox", { name: "Forma Studio" }).click();
   await page.getByRole("checkbox", { name: "Isla Coffee" }).click();
   await page.keyboard.press("Escape");
+  await expect(dialog.getByRole("button", { name: "Customers" })).toBeFocused();
   await dialog.getByLabel("Start date", { exact: true }).fill("2027-01-26");
   await dialog.getByLabel("End date", { exact: true }).fill("2027-01-28");
   await button(page, "Apply filters").click();

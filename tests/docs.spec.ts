@@ -13,6 +13,7 @@ test("search shortcut, component preview controls and clipboard", async ({ page,
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /Search with Command/ })).toBeFocused();
   await page.keyboard.press("Control+k");
+  await expect(field).toBeFocused();
   await field.fill("button");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/components\/button$/);

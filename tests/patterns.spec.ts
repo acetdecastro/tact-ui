@@ -141,6 +141,7 @@ test("invoice search intersects filters and recovers from no matches", async ({ 
   await records.getByRole("button", { name: "Status" }).click();
   await page.getByRole("checkbox", { name: "Paid" }).click();
   await page.keyboard.press("Escape");
+  await expect(records.getByRole("button", { name: "Status" })).toBeFocused();
   await expect(records).toContainText("1 of 4 invoices");
   await expect(records).toContainText("INV-104");
   await records.getByRole("button", { name: "Remove filter: Paid" }).click();

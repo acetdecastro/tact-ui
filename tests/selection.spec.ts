@@ -57,6 +57,7 @@ test("Relay keeps selection separate from completion and undoes each batch toget
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toBeHidden();
+  await expect(button(page, "Assign")).toBeFocused();
   await expect(bar(page)).toBeVisible();
   await button(page, "Assign").click();
   await page.getByRole("menuitem", { name: "Theo Tan" }).click();

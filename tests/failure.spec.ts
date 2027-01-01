@@ -48,6 +48,8 @@ test("Relay workspace offers the same simulation from the account menu", async (
   await button(page, "Sign in").click();
   await page.locator(".relay-account").click();
   await page.getByRole("menuitem", { name: "Display settings" }).press("Enter");
+  const settings = page.getByRole("dialog", { name: "Display settings" });
+  await expect(settings.and(page.locator(":focus-within"))).toBeVisible();
   await button(page, "Simulate failure").press("Enter");
   await button(page, "Error").press("Enter");
   await button(page, "Retry").press("Enter");
