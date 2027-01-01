@@ -1,46 +1,46 @@
-# tact-ui 2.7.0
+# tact-ui 2.8.0
 
 A design system for React and SwiftUI products. Shared tokens drive both platforms. The web showcase includes interactive guides and five product examples. The iPhone catalog includes editable examples and their Swift source.
 
-**New in 2.7.0** — React components share [native scrollbar styles](#scrollable-regions). Drawers and dialogs keep the page width stable on mobile WebKit so links inside a drawer land at the intended position.
+**New in 2.8.0** — [React scrollbars](#scrollable-regions) now use a 7px thumb inside an 11px grab area. The vertical desktop page thumb stays visible when enabled. Nested regions reveal their thumbs independently on hover or scroll.
 
 ## Install in a separate app
 
-Use Node.js 24, npm 11 and Git. From your app’s root, run **one** of the commands below. npx fetches the [versioned installer](https://github.com/acetdecastro/tact-ui/tree/cli-v2.7.0) directly from GitHub. Keep the full GitHub path and tag. The npm name `tact-ui` belongs to another project.
+Use Node.js 24, npm 11 and Git. From your app’s root, run **one** of the commands below. npx fetches the [versioned installer](https://github.com/acetdecastro/tact-ui/tree/cli-v2.8.0) directly from GitHub. Keep the full GitHub path and tag. The npm name `tact-ui` belongs to another project.
 
-**Upgrading from 2.6?** [Back up your existing skill first](MIGRATION.md#moving-from-26-to-27). The installer keeps matching files and refuses to overwrite changes.
+**Upgrading from 2.7?** [Back up your existing skill first](MIGRATION.md#moving-from-27-to-28). The installer keeps matching files and refuses to overwrite changes.
 
 ### React and the agent skill
 
 Run alongside `package.json` in an app with React 19 and React DOM 19.
 
 ```sh
-npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 init --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.8.0 init --skill
 ```
 
-Import `@tact-ui/react/styles.css` once in your entry file or Next.js root layout. Commit `vendor/tact-ui/2.7.0/` with your manifest and lockfile. See [First React component](#first-react-component) for an example.
+Import `@tact-ui/react/styles.css` once in your entry file or Next.js root layout. Commit `vendor/tact-ui/2.8.0/` with your manifest and lockfile. See [First React component](#first-react-component) for an example.
 
 ### SwiftUI and the agent skill
 
 Use Swift 6 and target iOS 16 or later.
 
 ```sh
-npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.8.0 init --platform swift --skill
 ```
 
-In Xcode, add `Vendor/TactUI-2.7.0` as a local package. Link `TactUI` for controls and `TactTokens` if you use tokens directly. See the [SwiftUI guide](docs/swiftui.md#install) for Swift Package Manager and examples.
+In Xcode, add `Vendor/TactUI-2.8.0` as a local package. Link `TactUI` for controls and `TactTokens` if you use tokens directly. See the [SwiftUI guide](docs/swiftui.md#install) for Swift Package Manager and examples.
 
 ### Agent skill only
 
 If you already have tact-ui, add the skill to either project independently.
 
 ```sh
-npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 skill install
+npx --yes github:acetdecastro/tact-ui#cli-v2.8.0 skill install
 ```
 
 All three commands install the skill and offline catalog in `.agents/skills/tact-ui/`. Start a new agent session in the project and try “Use $tact-ui to build a profile editor with validation and save feedback.”
 
-For the library alone, omit `--skill` from either `init` command. The [CLI guide](docs/cli.md) covers dry runs, global skill installation and offline search. See the [2.7.0 release](https://github.com/acetdecastro/tact-ui/releases/tag/v2.7.0) for archives and checksums, [distribution](docs/distribution.md) for ZIP installation and the [changelog](CHANGELOG.md) for changes.
+For the library alone, omit `--skill` from either `init` command. The [CLI guide](docs/cli.md) covers dry runs, global skill installation and offline search. See the [2.8.0 release](https://github.com/acetdecastro/tact-ui/releases/tag/v2.8.0) for archives and checksums, [distribution](docs/distribution.md) for ZIP installation and the [changelog](CHANGELOG.md) for changes.
 
 ## Explore the project
 
@@ -328,7 +328,7 @@ Install the browser engines with `npx playwright install chromium firefox webkit
 
 [CI](.github/workflows/verify.yml) runs the browser comparisons on macOS, builds the release archives and runs the Swift and simulator suites. The workflow has read-only repository permissions. Local builds leave the published GitHub installer unchanged.
 
-### Version 2.7.0
+### Version 2.8.0
 
 The [MIT license](LICENSE) covers tact-ui. See [third-party notices](packages/react/NOTICE.md) for bundled assets. The installed package includes an offline API and design reference at `@tact-ui/react/catalog.json`. Optional entry points are `@tact-ui/react/calendar`, `@tact-ui/react/charts` and `@tact-ui/react/data-table`.
 

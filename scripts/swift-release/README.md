@@ -3,10 +3,10 @@
 If you already have this package, use it directly. To install a new copy with the agent skill in another app, run the following command in that app’s root with Node 24, npm 11 and Git.
 
 ```sh
-npx --yes github:acetdecastro/tact-ui#cli-v2.7.0 init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.8.0 init --platform swift --skill
 ```
 
-The installer writes `Vendor/TactUI-2.7.0/`. Omit `--skill` for the library alone. See the [SwiftUI guide](https://github.com/acetdecastro/tact-ui/blob/v2.7.0/docs/swiftui.md#install) for package references and examples.
+The installer writes `Vendor/TactUI-2.8.0/`. Omit `--skill` for the library alone. See the [SwiftUI guide](https://github.com/acetdecastro/tact-ui/blob/v2.8.0/docs/swiftui.md#install) for package references and examples.
 
 Keep this directory intact, including LICENSE and NOTICE.md. Add the directory as a local package in Xcode and link TactUI. Also link TactTokens to use the generated values directly. From another Swift package, reference this directory by path and add the TactUI product to your target. Requires Swift 6.0 and iOS 16 or macOS 13. Run `swift test` from this folder on a Mac.
 

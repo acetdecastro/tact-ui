@@ -1,5 +1,11 @@
 # tact-ui changes
 
+## 2.8.0
+
+- The [GitHub installer](docs/cli.md) at `cli-v2.8.0` bundles matching React, token and SwiftUI packages and an updated agent skill. See the [2.7 upgrade guide](MIGRATION.md#moving-from-27-to-28).
+- [Custom scrollbars](README.md#scrollable-regions) use a 7px thumb in an 11px grab area. The opt-in vertical desktop page thumb stays visible at rest.
+- Nested scrollbars appear independently on hover or scroll, including keyboard scrolling. They remain visible during drags and fade after 400ms of inactivity when the pointer is away.
+
 ## 2.7.0
 
 - The [GitHub installer](docs/cli.md) at `cli-v2.7.0` bundles the matching React, token and SwiftUI packages and updated agent skill. See the [2.6 upgrade guide](MIGRATION.md#moving-from-26-to-27).
