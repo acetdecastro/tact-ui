@@ -1,0 +1,14 @@
+{
+  "name": "@tact-ui/cli",
+  "version": "2.10.0",
+  "private": true,
+  "description": "Install tact-ui for React and SwiftUI and explore its offline agent catalog",
+  "type": "module",
+  "bin": {
+    "tact-ui": "cli.mjs"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  }
+}
