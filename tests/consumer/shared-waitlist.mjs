@@ -101,6 +101,9 @@ async function exercise(engine, createHost) {
     await expect(page.getByLabel("Guest name")).toHaveValue("Lee");
     await button(page, "Retry join").click();
     await expect(button(page, "Seat Lee")).toBeVisible();
+    // The row can render before the closing dialog restores focus. Otherwise
+    // that handoff can redirect Refresh's Enter key to Add party in Firefox.
+    await expect(button(page, "Add party")).toBeFocused();
     await page.context().setOffline(true);
     await button(page, "Refresh").press("Enter");
     await expect(page.getByText(/Check your connection/)).toBeVisible();
@@ -130,6 +133,7 @@ async function exercise(engine, createHost) {
     await expect(page.getByText("Sam is already seated.")).toBeVisible();
     await expect(button(page, "Return Sam")).toBeVisible();
     await button(page, "Clear seated parties").click();
+    await expect(button(page, "Cancel")).toBeFocused();
     await page.context().setOffline(true);
     await button(page, "Clear seated").press("Enter");
     await expect(page.getByText(/Check your connection/)).toBeVisible();
