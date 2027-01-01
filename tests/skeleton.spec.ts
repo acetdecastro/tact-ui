@@ -8,11 +8,20 @@ for (const [view, label, content] of [
   ["relay", "Loading workspace", "New task"],
 ] as const) {
   test(`${view} reserves space for one second before revealing data`, async ({ page }) => {
-    await pauseClock(page);
     await page.setViewportSize({ width: 320, height: 740 });
-    await page.goto(`/examples/${view}`);
-    if (view === "relay")
-      await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+    if (view === "relay") {
+      // Relay renders its form only after hydration. Its preview timer starts
+      // on sign-in, so leave the clock running until the form is interactive.
+      await page.clock.install();
+      await page.goto("/examples/relay");
+      const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+      await expect(signIn).toBeEnabled();
+      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 10000)));
+      await signIn.press("Enter");
+    } else {
+      await pauseClock(page);
+      await page.goto(`/examples/${view}`);
+    }
     const status = page.getByRole("status").filter({ hasText: label });
     await expect(status).toBeAttached();
     const shape = page.locator("main [aria-busy=true] .tact-skeleton").first();
@@ -23,9 +32,9 @@ for (const [view, label, content] of [
     await expect(
       page.getByRole(view === "dashboard" ? "link" : "button", { name: content, exact: true }),
     ).toBeHidden();
-    await page.clock.runFor(900);
+    await page.clock.runFor(999);
     await expect(shape).toBeVisible();
-    await page.clock.resume();
+    await page.clock.runFor(1);
     await expect(status).toHaveCount(0);
     await expect(shape).toHaveCount(0);
     await expect(
