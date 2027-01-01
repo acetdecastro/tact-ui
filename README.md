@@ -177,16 +177,16 @@ A Tailwind v4 host may add `@import "@tact-ui/tokens/theme.css";` after its Tail
 
 ### Scrollable regions
 
-Sidebar, Drawer, Dialog, Select and other scrollable components use native scrollbars. On hover-capable devices, moving into a region reveals its thumb. Nested regions respond independently. For a custom region, add `tact-scrollbar` to the scrolling element. With CSS alone, direct hover and press colors change instantly. Use [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) from `@tact-ui/react` in a client component to animate those changes. The ref also adds the class when a component only exposes a ref.
+Sidebar, Drawer, Dialog, Select and other scrollable components use native scrollbars. On hover-capable devices, hovering over a region or scrolling it reveals its thumb. After scrolling, it fades out after 400ms unless hovered or dragged. Nested regions respond independently. For a custom region, add `tact-scrollbar` to the scrolling element. Use [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) from `@tact-ui/react` in a client component to reveal the thumb on scroll and animate hover and press colors. CSS alone supports pointer hover with instant color changes. The ref also adds the class when a component only exposes a ref.
 
 ```tsx
-<nav ref={scrollbarRef} className="tact-scrollbar" aria-label="Chapters"
+<nav ref={scrollbarRef} className="chapters tact-scrollbar" aria-label="Chapters"
   style={{ maxHeight: "12rem", overflow: "auto", paddingInlineEnd: "var(--tact-scrollbar-spacing)" }}>
   {chapterLinks}
 </nav>
 ```
 
-**Page scrollbars are opt-in.** The [showcase layout](apps/showcase/app/layout.tsx) sets `className="tact-scrollbar"` on `html`. To reveal the thumb during scrolling and near a viewport edge, mount this component once inside `body`. This also handles nested `tact-scrollbar` regions, so you can omit their individual refs. React runs the cleanup on unmount.
+**Page scrollbars are opt-in.** The [showcase layout](apps/showcase/app/layout.tsx) sets `className="tact-scrollbar"` on `html`. The desktop vertical thumb stays visible even when idle. Mount this component once inside `body` for hover and drag transitions and to reveal the horizontal thumb when scrolling sideways or approaching the bottom edge. This also handles nested `tact-scrollbar` regions, so you can omit their individual refs. React runs the cleanup on unmount.
 
 ```tsx
 "use client";
@@ -203,11 +203,21 @@ The [live guide](http://localhost:3000/docs/layout-patterns#scrollbars) demonstr
 
 | Variables | Defaults |
 | --- | --- |
-| `--tact-scrollbar-thickness`, `--tact-scrollbar-grab` | 5px visible thumb in a 9px grab area on both axes |
+| `--tact-scrollbar-thickness`, `--tact-scrollbar-grab` | 7px visible thumb in an 11px grab area on both axes |
 | `--tact-scrollbar-spacing` | 8px clearance for content |
 | `--tact-color-scrollbar-thumb`, `--tact-color-scrollbar-hover`, `--tact-color-scrollbar-pressed` | Foreground at 24% opacity, mixed with 9% black on hover and 16% black while pressed |
 | `--tact-duration-scrollbar`, `--tact-ease-scrollbar` | 180ms ease-in-out, instantaneous with reduced motion |
-| `--tact-scrollbar-edge`, `--tact-scrollbar-delay` | 32px from the relevant viewport edge and 400ms of inactivity before fading out |
+| `--tact-scrollbar-edge`, `--tact-scrollbar-delay` | 32px from the bottom edge for horizontal page scrolling and 400ms of scroll inactivity for fading thumbs |
+
+To keep a single navigation list visible longer after keyboard scrolling, scope the delay to that list. Set both dimensions together to preserve the transparent 2px borders.
+
+```css
+.chapters.tact-scrollbar {
+  --tact-scrollbar-thickness: 7px;
+  --tact-scrollbar-grab: 11px;
+  --tact-scrollbar-delay: 600ms;
+}
+```
 
 The [stylesheet](packages/react/src/styles/scrollbar.css) uses native scrollbar parts where available. Firefox controls the size and shape of its thin scrollbar. Touch and forced colors retain system styling.
 

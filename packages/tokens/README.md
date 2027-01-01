@@ -39,11 +39,11 @@ The [scrollbar preview](http://localhost:3000/docs/layout-patterns#scrollbars) s
 
 | CSS variable | Default | Purpose |
 | --- | --- | --- |
-| `--tact-scrollbar-thickness` | 5px | Painted thumb on either axis |
-| `--tact-scrollbar-grab` | 9px | Native target, including both 2px transparent borders |
+| `--tact-scrollbar-thickness` | 7px | Painted thumb on either axis |
+| `--tact-scrollbar-grab` | 11px | Native target, including both 2px transparent borders |
 | `--tact-scrollbar-spacing` | 8px | Content clearance where needed |
-| `--tact-scrollbar-edge` | 32px | Document edge proximity |
-| `--tact-scrollbar-delay` | 400ms | Document scroll inactivity |
+| `--tact-scrollbar-edge` | 32px | Bottom edge proximity for the horizontal page thumb |
+| `--tact-scrollbar-delay` | 400ms | Inactivity before nested and horizontal page thumbs fade |
 | `--tact-duration-scrollbar` | 180ms | Visibility and color transitions |
 | `--tact-ease-scrollbar` | ease-in-out | Timing curve in both directions |
 

@@ -68,11 +68,11 @@ The primary capsules in the reference images have been retired. Give primary and
 
 ## Scrollbars
 
-Keep scrolling native. Add [`tact-scrollbar`](http://localhost:3000/docs/layout-patterns#scrollbars) to each scrolling element. On hover-capable devices, reveal the scrollbar under the pointer and let nested regions respond independently. Leave 8px between content and the track where space permits. Provide other cues for overflow, such as the next item peeking into a list. The subtle thumb alone may be hard to see.
+Keep scrolling native. Add [`tact-scrollbar`](http://localhost:3000/docs/layout-patterns#scrollbars) to each scrolling element. On hover-capable devices, reveal the scrollbar on hover or scroll and let nested regions respond independently. Leave 8px between content and the track where space permits. Provide other cues for overflow, such as the next item peeking into a list. The subtle thumb alone may be hard to see.
 
-On browsers that expose scrollbar parts, keep a fully rounded 5px thumb inside a 9px grab area on both axes. Use transparent 2px borders and a transparent track. Use the theme foreground at 24% opacity, mixing in 9% black on direct hover and 16% during a drag. Fade visibility and color over 180 ms with ease-in-out. Preserve geometry, including during a drag outside the region. Skip transitions for reduced motion. Leave touch and forced colors to the system.
+On browsers that expose scrollbar parts, keep a fully rounded 7px thumb inside an 11px grab area on both axes. Use transparent 2px borders and a transparent track. Use the theme foreground at 24% opacity, mixing in 9% black on direct hover and 16% during a drag. Fade visibility and color over 180 ms with ease-in-out. Preserve geometry, including during a drag outside the region. Skip transitions for reduced motion. Leave touch and forced colors to the system.
 
-Opt in to page styling in the app layout with `tact-scrollbar` on `html` and [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) on the document element. Reveal the thumb while scrolling or within 32px of the relevant edge. Keep it visible while hovered or dragged. Start fading out after 400 ms without scrolling when the pointer is away.
+Opt in to page styling in the app layout with `tact-scrollbar` on `html` and [`scrollbarRef`](packages/react/src/lib/scrollbar.ts) on the document element. Keep the desktop vertical page thumb visible at rest. Reveal the horizontal page thumb while scrolling sideways or within 32px of the bottom edge. Nested and horizontal page thumbs fade after 400 ms without scrolling when the pointer is away. Keep them visible during a drag.
 
 ## Components and behavior
 

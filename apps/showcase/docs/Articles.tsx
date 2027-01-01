@@ -448,8 +448,8 @@ struct ReadingAction: View {
         Scrollbars
       </h2>
       <p>
-        Scroll across the component links, then down the list of guides. Move the pointer between
-        them to reveal each scrollbar independently. Try dragging a thumb or tabbing through the links.
+        Hover over the component links or scroll through the guides to reveal each thumb independently.
+        Move the pointer away and tab through the links to see the thumb appear as the list scrolls.
       </p>
       <ScrollbarSample />
       <p>
@@ -461,7 +461,7 @@ struct ReadingAction: View {
       </p>
       <Code label="Copy nested scrollbar example">{scrollRegionCode}</Code>
       <p>
-        Where the browser exposes scrollbar parts, the thumb stays 5 px thick inside a 9 px grab
+        Where the browser exposes scrollbar parts, the thumb stays 7 px thick inside an 11 px grab
         area. It uses the foreground color at 24% opacity and darkens on hover and press. To match
         the contrast switch above, add <code>data-contrast</code> to the outer nav and apply this rule.
       </p>
@@ -473,13 +473,14 @@ struct ReadingAction: View {
       <p>
         The page scrollbar is optional. Add <code>className="tact-scrollbar"</code> to{" "}
         <code>html</code> and mount <code>{"<DocumentScrollbar />"}</code> once inside the body.
-        Scroll this page or move within 32 px of its scrolling edge to reveal the thumb. Away from
-        the edge, it fades out after 400 ms of inactivity.
+        The vertical desktop thumb stays visible at rest. Scroll sideways or move within 32 px of
+        the bottom edge to reveal the horizontal thumb. Nested and horizontal page thumbs fade
+        after 400 ms without scrolling when the pointer is away. Dragging keeps the thumb visible.
       </p>
       <Code label="Copy document scrollbar setup">{documentScrollbarCode}</Code>
       <p>
-        Set <code>--tact-scrollbar-edge</code> and <code>--tact-scrollbar-delay</code> on the root
-        to adjust the distance and delay. The 180 ms fade follows <code>--tact-duration-scrollbar</code>.
+        Set <code>--tact-scrollbar-edge</code> on the root and <code>--tact-scrollbar-delay</code>
+        on any scrolling region. The 180 ms fade follows <code>--tact-duration-scrollbar</code>.
         Reduced motion makes state changes immediate. Firefox uses a thin native scrollbar. Touch
         and forced colors keep system styling.
       </p>
