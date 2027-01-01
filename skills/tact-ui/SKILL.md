@@ -2,7 +2,7 @@
 name: tact-ui
 description: Install, upgrade, compose or review tact-ui in React and SwiftUI apps. Use when the user asks for tact-ui or the target already uses @tact-ui/react, @tact-ui/tokens, TactUI or TactTokens.
 metadata:
-  version: "2.9.0"
+  version: "2.10.0"
 ---
 
 # tact-ui
@@ -20,6 +20,8 @@ With page styling enabled, keep the vertical desktop thumb visible at rest. Nest
 Wait for the intended keyboard target to have focus before pressing a key. After a dialog closes, check where focus returns before starting another action. A newly visible row can appear before that handoff finishes.
 
 Check the relevant copy control’s success status before reading the clipboard. Observe short animations from before the interaction and wait for layout transitions to finish before measuring geometry. Use a controlled browser clock for time-limited states such as toast expiry. Avoid fixed sleeps and test retries that hide timing bugs.
+
+When an action starts a loading timer, let the page hydrate and wait for the control to become interactive before pausing the browser clock. Trigger the action, then check the loading indicator immediately before and at the deadline. For a one-second preview, advance virtual time by 999 ms, verify the skeleton is visible, then advance 1 ms and verify the content appears.
 
 ## Find an example
 
@@ -42,14 +44,14 @@ When the user requests setup, choose one command from the app root with Node 24,
 
 ```sh
 # React and the project skill
-npx --yes github:acetdecastro/tact-ui#cli-v2.9.0 init --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.10.0 init --skill
 # SwiftUI and the project skill
-npx --yes github:acetdecastro/tact-ui#cli-v2.9.0 init --platform swift --skill
+npx --yes github:acetdecastro/tact-ui#cli-v2.10.0 init --platform swift --skill
 # Project skill only
-npx --yes github:acetdecastro/tact-ui#cli-v2.9.0 skill install
+npx --yes github:acetdecastro/tact-ui#cli-v2.10.0 skill install
 ```
 
-Omit `--skill` for the library alone. Append `--dry-run --json` to inspect destinations. For a trusted local archive, replace the GitHub argument with `"file:/absolute/path/to/tact-ui-cli-2.9.0.tgz"`.
+Omit `--skill` for the library alone. Append `--dry-run --json` to inspect destinations. For a trusted local archive, replace the GitHub argument with `"file:/absolute/path/to/tact-ui-cli-2.10.0.tgz"`.
 
 An older skill can block installation before any project files change. On `CONFLICT`, inspect the reported path. For a requested skill upgrade, preserve the prior `.agents/skills/tact-ui/` outside skill discovery directories, reinstall and review local edits before restoring them. For a global install, use `skill install --global` and the skill under `${CODEX_HOME:-$HOME/.codex}/skills/`. Start a new session after updating the skill. Keep older vendor folders until the app passes its checks.
 
