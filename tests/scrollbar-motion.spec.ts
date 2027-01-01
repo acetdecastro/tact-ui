@@ -123,53 +123,56 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("page activity resets the 400ms delay and only relevant edges reveal the viewport thumb", async ({
-  page,
-  browserName,
-}) => {
-  await page.clock.install();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await ready(page, "/components");
-  const root = page.locator("html");
-  await page.mouse.move(1167, 790);
-  await expect(root).toHaveCSS("--tact-thumb-y", clear);
-  await page.mouse.move(1168, 24);
-  await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
-  if (browserName !== "firefox") {
-    expectStripe(await stripe(page, 1189, 24), 255, 198);
-    await page.mouse.move(1195, 24);
-    expectStripe(await stripe(page, 1189, 24), 255, 180);
-    await page.mouse.down();
-    expectStripe(await stripe(page, 1189, 24), 255, 166);
-    await page.mouse.up();
-  }
-  await page.mouse.move(690, 150);
-  await expect(root).toHaveCSS("--tact-thumb-y", clear);
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1500)));
-  const scroll = (top: number) =>
-    page.evaluate(
-      (value) =>
-        new Promise<void>((resolve) => {
-          document.addEventListener("scroll", () => resolve(), { once: true });
-          window.scrollTo(0, value);
-        }),
-      top,
-    );
-  for (const top of [120, 240]) {
-    await scroll(top);
-    await expect(root).toHaveAttribute("data-tact-scroll", "visible");
-    await page.clock.runFor(399);
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`${colorScheme} vertical page thumb stays painted at rest while nested scroll activity expires`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.clock.install();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await ready(page, "/components");
+    const root = page.locator("html");
+    const rail = page.getByRole("navigation", { name: "Component index" });
+    // WebKit composites the viewport over its native dark canvas (#1e1e1e).
+    const [canvas, normal, hover, pressed] =
+      colorScheme === "light" ? [255, 198, 180, 166] :
+      browserName === "webkit" ? [30, 82, 75, 69] : [12, 68, 62, 57];
+    const pixels = () => stripe(page, 1189, 24);
+    await page.mouse.move(690, 150);
+    await expect(root).toHaveCSS("--tact-scrollbar-grab", "11px");
+    await expect(root).toHaveCSS("--tact-scrollbar-thickness", "7px");
     await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
-  }
-  await page.clock.runFor(1);
-  await expect(root).toHaveCSS("--tact-thumb-y", clear);
-  await scroll(0);
-  await page.mouse.move(1175, 711);
-  await page.clock.runFor(800);
-  await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
-  await page.mouse.move(690, 123);
-  await expect(root).toHaveCSS("--tact-thumb-y", clear);
-});
+    if (browserName !== "firefox") {
+      expectStripe(await pixels(), canvas, normal);
+      await page.mouse.move(1195, 24);
+      expectStripe(await pixels(), canvas, hover);
+      await page.mouse.down();
+      expectStripe(await pixels(), canvas, pressed);
+      await page.mouse.up();
+      await page.mouse.move(690, 150);
+    } else {
+      await expect(root).toHaveCSS("scrollbar-color", /0\.24/);
+    }
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1500)));
+    for (const top of [40, 80]) {
+      await rail.evaluate((el, value) => new Promise<void>((resolve) => {
+        el.addEventListener("scroll", () => resolve(), { once: true });
+        el.scrollTop = value;
+      }), top);
+      await page.clock.runFor(399);
+      await expect(rail).not.toHaveCSS("--tact-thumb-y", clear);
+    }
+    await page.clock.runFor(1);
+    await expect(rail).toHaveCSS("--tact-thumb-y", clear);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.clock.runFor(800);
+    await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.clock.runFor(800);
+    await expect(root).not.toHaveCSS("--tact-thumb-y", clear);
+    if (browserName !== "firefox") expectStripe(await pixels(), canvas, normal);
+  });
+}
 
 test("rapid reversals interpolate from the painted frame and settle without a size change", async ({
   page,

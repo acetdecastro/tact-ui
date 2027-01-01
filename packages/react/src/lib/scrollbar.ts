@@ -50,39 +50,59 @@ function listen(doc: Document, view: Window & typeof globalThis) {
   let current: HTMLElement | null = null;
   let dragging = false;
   let pointer: { x: number; y: number } | undefined;
-  let timer: number | undefined;
+  const timers = new Map<HTMLElement, { id: number; delay: number }>();
   let edge = 0;
-  let delay = 0;
+  let scrollLeft = 0;
 
-  function configure() {
-    const style = view.getComputedStyle(root);
-    edge = parseFloat(style.getPropertyValue("--tact-scrollbar-edge"));
-    const time = style.getPropertyValue("--tact-scrollbar-delay").trim();
-    delay = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000);
+  function rest(node: HTMLElement) {
+    if (owners.has(node)) paint(node, "idle");
+    else delete node.dataset.tactScroll;
   }
 
   function leave() {
-    if (current && current !== root) {
-      if (owners.has(current)) paint(current, "idle");
-      else delete current.dataset.tactScroll;
+    if (current) {
+      if (timers.has(current)) paint(current, "visible");
+      else rest(current);
     }
     pointer = undefined;
     current = null;
-    if (owners.has(root)) paint(root, timer ? "visible" : "idle");
+  }
+
+  function cancel(node: HTMLElement) {
+    view.clearTimeout(timers.get(node)?.id);
+    timers.delete(node);
   }
 
   function reset() {
     dragging = false;
-    view.clearTimeout(timer);
-    timer = undefined;
+    for (const node of timers.keys()) {
+      cancel(node);
+      rest(node);
+    }
     leave();
   }
 
-  function atEdge(x: number, y: number) {
+  function reveal(node: HTMLElement) {
+    let activity = timers.get(node);
+    if (!activity) {
+      const time = view.getComputedStyle(node).getPropertyValue("--tact-scrollbar-delay").trim();
+      activity = { id: 0, delay: parseFloat(time) * (time.endsWith("ms") ? 1 : 1000) };
+      timers.set(node, activity);
+      if (current !== node) paint(node, "visible");
+    } else {
+      view.clearTimeout(activity.id);
+    }
+    activity.id = view.setTimeout(() => {
+      timers.delete(node);
+      if (current !== node) rest(node);
+    }, activity.delay);
+  }
+
+  function atEdge(x: number, y: number, onRoot: boolean) {
     const { innerWidth, innerHeight } = view;
     if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
     return (
-      (x >= innerWidth - edge && root.scrollHeight > root.clientHeight) ||
+      (onRoot && x >= root.clientWidth && root.scrollHeight > root.clientHeight) ||
       (y >= innerHeight - edge && root.scrollWidth > root.clientWidth)
     );
   }
@@ -106,13 +126,14 @@ function listen(doc: Document, view: Window & typeof globalThis) {
     }
     let node = target instanceof view.Element ? target.closest<HTMLElement>(".tact-scrollbar") : null;
     if (node && !owners.has(root) && !owners.has(node)) node = null;
-    if (node === root && !atEdge(x, y)) node = null;
+    if (node === root && !atEdge(x, y, target === root)) node = null;
     if (current !== node) leave();
     if (!node) return;
     current = node;
     pointer = target === node || node === root ? { x, y } : undefined;
     const axis = pointer && thumb(node, x, y);
     if (axis && event.type === "pointerdown" && event.button === 0) {
+      if (node !== root) cancel(node);
       dragging = true;
       paint(node, `pressed-${axis}`);
     } else {
@@ -129,21 +150,23 @@ function listen(doc: Document, view: Window & typeof globalThis) {
   function scroll(event: Event) {
     if (!media.matches) return;
     const node = event.target === doc ? root : event.target;
+    if (!(node instanceof view.HTMLElement)) return;
     // A stationary pointer can stop hovering the thumb as the content moves.
     if (!dragging && current && node === current && pointer) {
       const axis = thumb(current, pointer.x, pointer.y);
       paint(current, axis ? `hover-${axis}` : "visible");
     }
-    if (event.target !== doc || !owners.has(root)) return;
-    if (!timer) {
-      configure();
-      if (current !== root) paint(root, "visible");
+    if (node === root) {
+      // The vertical thumb is always visible. Only horizontal movement
+      // should reveal the second axis.
+      if (!owners.has(root) || root.scrollLeft === scrollLeft) return;
+      scrollLeft = root.scrollLeft;
+    } else {
+      if (!node.classList.contains("tact-scrollbar")) return;
+      if (!owners.has(root) && !owners.has(node)) return;
+      if (dragging && node === current) return;
     }
-    view.clearTimeout(timer);
-    timer = view.setTimeout(() => {
-      timer = undefined;
-      if (current !== root) paint(root, "idle");
-    }, delay);
+    reveal(node);
   }
 
   doc.addEventListener("pointerover", update, options);
@@ -161,11 +184,15 @@ function listen(doc: Document, view: Window & typeof globalThis) {
       if (owner.count++ === 0) {
         owners.set(node, owner);
         if (owner.added) node.classList.add("tact-scrollbar");
-        if (node === root) configure();
+        if (node === root) {
+          edge = parseFloat(view.getComputedStyle(root).getPropertyValue("--tact-scrollbar-edge"));
+          scrollLeft = root.scrollLeft;
+        }
         paint(node, "idle");
       }
       return () => {
         if (--owner.count) return;
+        cancel(node);
         if (node === root) reset();
         else if (node === current) {
           dragging = false;

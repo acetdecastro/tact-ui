@@ -69,11 +69,15 @@
     --tact-track-inset: var(--tact-space-4);
   }
 
-  /* Keep a static viewport indicator without JS. The ref manages activity
-     and corrects :hover after a native drag ends outside a component. */
+  /* Keep the desktop page indicator painted even before hydration. */
+  :root.tact-scrollbar {
+    --tact-thumb-y: var(--tact-color-scrollbar-thumb);
+  }
+  /* Without the ref, fall back to native hover and a static viewport. */
   :root.tact-scrollbar:not([data-tact-scroll]),
   :root:not([data-tact-scroll]) .tact-scrollbar:not([data-tact-scroll]):hover:not(:has(.tact-scrollbar:hover)),
-  .tact-scrollbar:where([data-tact-scroll]:not([data-tact-scroll="idle"])) {
+  :root.tact-scrollbar[data-tact-scroll="visible"],
+  .tact-scrollbar:where(:not(:root)[data-tact-scroll]:not([data-tact-scroll="idle"])) {
     --tact-thumb-x: var(--tact-color-scrollbar-thumb);
     --tact-thumb-y: var(--tact-color-scrollbar-thumb);
   }

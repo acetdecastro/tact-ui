@@ -55,6 +55,7 @@ test.each([0, 1])("viewport ownership lasts through the first cleanup (owner %i)
   const owners = [render(<DocumentScrollbar />), render(<DocumentScrollbar />)];
   owners[first].unmount();
   expect(root.classList.contains("tact-scrollbar")).toBe(true);
+  root.scrollLeft += 20;
   fireEvent.scroll(document);
   expect(root.dataset.tactScroll).toBe("visible");
   owners[1 - first].unmount();
@@ -65,6 +66,9 @@ test.each([0, 1])("viewport ownership lasts through the first cleanup (owner %i)
 test("unmounting the viewport cancels its timer and ignores later scrolls", () => {
   const view = render(<DocumentScrollbar />);
   vi.useFakeTimers();
+  fireEvent.scroll(document);
+  expect(vi.getTimerCount()).toBe(0);
+  root.scrollLeft += 20;
   fireEvent.scroll(document);
   expect(vi.getTimerCount()).toBe(1);
   view.unmount();
@@ -78,16 +82,16 @@ test("a missed release or unmount during a thumb drag frees the remaining scroll
   const view = render(<nav ref={scrollbarRef} />);
   const nav = screen.getByRole("navigation");
   const other = render(<aside ref={scrollbarRef} />).getByRole("complementary");
-  // jsdom has no layout engine. Supply the bounds of a 100px scrollport and 9px gutter.
+  // jsdom has no layout engine. Supply the bounds of a 100px scrollport and 11px gutter.
   Object.defineProperties(nav, {
     clientWidth: { value: 100 },
     clientHeight: { value: 100 },
-    offsetWidth: { value: 109 },
+    offsetWidth: { value: 111 },
     offsetHeight: { value: 100 },
     scrollHeight: { value: 200 },
-    getBoundingClientRect: { value: () => new DOMRect(0, 0, 109, 100) },
+    getBoundingClientRect: { value: () => new DOMRect(0, 0, 111, 100) },
   });
-  nav.style.setProperty("--tact-scrollbar-grab", "9px");
+  nav.style.setProperty("--tact-scrollbar-grab", "11px");
   nav.style.setProperty("--tact-track-inset", "4px");
   nav.style.setProperty("--tact-thumb-min", "36px");
   fireEvent.pointerDown(nav, { button: 0, clientX: 104, clientY: 15 });
@@ -103,4 +107,30 @@ test("a missed release or unmount during a thumb drag frees the remaining scroll
   fireEvent.pointerOver(other);
   expect(nav.dataset.tactScroll).toBeUndefined();
   expect(other.dataset.tactScroll).toBe("visible");
+});
+
+test("scroll activity respects local delays, hover and unmount independently", () => {
+  vi.useFakeTimers();
+  const view = render(<nav ref={scrollbarRef}><aside ref={scrollbarRef} /></nav>);
+  const outer = screen.getByRole("navigation");
+  const inner = screen.getByRole("complementary");
+  outer.style.setProperty("--tact-scrollbar-delay", "0.2s");
+  inner.style.setProperty("--tact-scrollbar-delay", "400ms");
+  fireEvent.scroll(inner);
+  expect(outer.dataset.tactScroll).toBe("idle");
+  fireEvent.scroll(outer);
+  vi.advanceTimersByTime(200);
+  expect(outer.dataset.tactScroll).toBe("idle");
+  expect(inner.dataset.tactScroll).toBe("visible");
+  fireEvent.scroll(inner);
+  vi.advanceTimersByTime(399);
+  expect(inner.dataset.tactScroll).toBe("visible");
+  fireEvent.pointerOver(inner);
+  vi.advanceTimersByTime(1);
+  expect(inner.dataset.tactScroll).toBe("visible");
+  fireEvent.pointerOver(outer);
+  expect(inner.dataset.tactScroll).toBe("idle");
+  fireEvent.scroll(inner);
+  view.unmount();
+  expect(vi.getTimerCount()).toBe(0);
 });
