@@ -1,5 +1,10 @@
 # tact-ui changes
 
+## 2.9.0
+
+- The [GitHub installer](docs/cli.md) at `cli-v2.9.0` bundles matching React, token and SwiftUI packages. The [agent skill](skills/tact-ui/SKILL.md) adds browser testing guidance. [Upgrade from 2.8](MIGRATION.md#moving-from-28-to-29) without changing component code.
+- The Firefox offline test waits for dialog focus to settle before sending Enter. Other browser tests now check focus, clipboard completion and layout transitions, and use virtual time for transient states.
+
 ## 2.8.0
 
 - The [GitHub installer](docs/cli.md) at `cli-v2.8.0` bundles matching React, token and SwiftUI packages and an updated agent skill. See the [2.7 upgrade guide](MIGRATION.md#moving-from-27-to-28).

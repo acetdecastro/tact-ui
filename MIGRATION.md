@@ -1,5 +1,31 @@
 # Upgrading tact-ui
 
+## Moving from 2.8 to 2.9
+
+Keep the 2.8.0 vendor folder and save the current project files for rollback. If you have an existing agent skill, move `.agents/skills/tact-ui/` outside the skills directory first. Save any customizations. The installer stops if the existing files differ.
+
+Run **one** of these commands from the app root. Omit `--skill` to install only the library.
+
+**React**
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.9.0 init --skill
+```
+
+Commit `vendor/tact-ui/2.9.0/`, the manifest and lockfile together. Existing imports and stylesheets still work. No component or styling changes are required. The updated agent skill covers browser tests for focus, clipboard feedback and animations.
+
+**SwiftUI**
+
+```sh
+npx --yes github:acetdecastro/tact-ui#cli-v2.9.0 init --platform swift --skill
+```
+
+Switch your local package reference in Xcode or `Package.swift` to `Vendor/TactUI-2.9.0`. Keep the existing product links. Rebuild the app. No Swift source changes are required.
+
+For a global skill, omit `--skill`, move the previous `$CODEX_HOME/skills/tact-ui/` or `~/.codex/skills/tact-ui/` outside the skills directory and follow the [global install steps](docs/cli.md#agent-skill). Start a new agent session after updating the skill.
+
+**Rollback** — Restore the previous React manifest and lockfile and reinstall using `vendor/tact-ui/2.8.0/`, or restore the Swift package reference to `Vendor/TactUI-2.8.0`. Restore the saved 2.8 skill, rebuild and rerun the app’s tests.
+
 ## Moving from 2.7 to 2.8
 
 Keep the 2.7.0 vendor folder and save the current project files for rollback. If you have an existing agent skill, move `.agents/skills/tact-ui/` outside the skills directory first. Save any customizations. The installer stops if the existing files differ.

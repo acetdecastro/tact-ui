@@ -6,7 +6,7 @@ One task exercises the same theme and control choices in two independent apps. A
 
 Start in **Waiting** and add a test party from the empty list. Search appears once there are guests. Try an unmatched name, clear the search and seat the party. Check the confirmation, switch to **Seated** and return the party. The iPhone app also gives haptic feedback on supported devices. Larger accessibility text takes priority over the place card illustration.
 
-Download `Rezly-2.8.0.zip` from the [2.8.0 release](https://github.com/acetdecastro/tact-ui/releases/tag/v2.8.0) or build it under `artifacts/` with `npm run pack:local` in the repository. Extract the ZIP **outside the workspace**. Keep the folder intact when moving it. It includes both apps, their local dependencies and the optional shared service.
+Download `Rezly-2.9.0.zip` from the [2.9.0 release](https://github.com/acetdecastro/tact-ui/releases/tag/v2.9.0) or build it under `artifacts/` with `npm run pack:local` in the repository. Extract the ZIP **outside the workspace**. Keep the folder intact when moving it. It includes both apps, their local dependencies and the optional shared service.
 
 From the extracted `web` directory, use Node 24 and npm 11.
 
@@ -50,8 +50,8 @@ The [web sources](web/) are an installation template. In the repository the inst
 Run `npm run test:consumer` and `npm run test:ios` from the repository root. To check an upgrade, provide a trusted, extracted prior web release and a prior Swift package folder. The web test installs the prior release, creates both waiting and seated records and carries them through the upgrade. The native check compiles the original Swift examples against each version. It runs the new iOS apps against the current release.
 
 ```sh
-TACT_PREVIOUS_RELEASE=/path/to/tact-ui-2.7.0 npm run test:consumer
-TACT_PREVIOUS_SWIFT=/path/to/TactUI-2.7.0 npm run test:ios
+TACT_PREVIOUS_RELEASE=/path/to/tact-ui-2.8.0 npm run test:consumer
+TACT_PREVIOUS_SWIFT=/path/to/TactUI-2.8.0 npm run test:ios
 ```
 
 The local installer produces a relative file dependency for each web package. To upgrade a copied iOS app, add the new Swift package alongside the old one and change the project’s local package reference. Keep the previous package available until the new build passes the same workflow.
