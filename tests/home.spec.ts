@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { allComponents, examples, slug } from "../apps/showcase/docs/routes";
 import pkg from "../package.json" with { type: "json" };
+import { openGuide } from "./preview";
 
 test("the introduction connects the library, five examples and their component guides", async ({
   page,
@@ -37,7 +38,7 @@ test("the book, payment chart and task work independently without changing the f
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.goto("/");
+  await openGuide(page, "/");
   const folio = page.getByRole("region", { name: "Folio" });
   const slider = folio.getByRole("slider");
   await expect(slider).toHaveValue("24");
@@ -75,7 +76,7 @@ test("GitHub installs and the first component are copyable at phone width", asyn
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto("/");
+  await openGuide(page, "/");
   const react = page.getByRole("button", { name: "React and agent skill", exact: true });
   await expect(react).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: "SwiftUI and agent skill" }).press("Enter");

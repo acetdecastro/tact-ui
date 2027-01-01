@@ -14,6 +14,19 @@ export async function copyCode(page: Page, name: string) {
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
+export async function openGuide(page: Page, path: string) {
+  await page.goto(path);
+  await waitForSearch(page);
+}
+
+export async function waitForSearch(page: Page) {
+  // Search registers its shortcuts in the effect that attaches the keyboard listener.
+  await expect(page.getByRole("button", { name: "Search documentation" })).toHaveAttribute(
+    "aria-keyshortcuts",
+    /Control\+K/,
+  );
+}
+
 export async function pauseClock(page: Page) {
   const start = new Date("2027-01-04T12:00:00Z");
   await page.clock.install({ time: start });

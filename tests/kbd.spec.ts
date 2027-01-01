@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { openPreview } from "./preview";
+import { openGuide, openPreview } from "./preview";
 
 test("search explains keyboard controls and finds KbdGroup on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/");
+  await openGuide(page, "/");
   await page.getByRole("button", { name: "Search documentation" }).click();
   const input = page.getByRole("combobox", { name: "Search documentation" });
   await expect(input).toHaveAccessibleDescription(/arrows to move, Enter to select and Escape to close/);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openGuide } from "./preview";
 
 test.describe("native guide navigation", () => {
   test.use({ javaScriptEnabled: false });
@@ -46,7 +47,7 @@ test("the mobile drawer opens at its controls and the desktop index tracks the g
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 720 });
-  await page.goto("/components/pagination");
+  await openGuide(page, "/components/pagination");
   const open = page.getByRole("button", { name: "Open navigation" });
   await open.click();
   const drawer = page.getByRole("dialog", { name: "Navigation" });

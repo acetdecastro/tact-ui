@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { type PatternName, patternFiles, slug } from "../apps/showcase/docs/routes";
+import { openGuide } from "./preview";
 
 async function preview(page: Page, name: PatternName) {
   await page.goto(`/docs/${slug(name)}`);
@@ -14,7 +15,7 @@ test("search opens a copyable sign-in flow and an incorrect code keeps the email
   context,
   browserName,
 }) => {
-  await page.goto("/");
+  await openGuide(page, "/");
   await page.getByRole("button", { name: /Search with Command/ }).click();
   const search = page.getByRole("combobox", { name: "Search documentation" });
   await search.fill("onboarding");

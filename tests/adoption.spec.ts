@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { copyCode, openPreview } from "./preview";
+import { copyCode, openGuide, openPreview, waitForSearch } from "./preview";
 import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import { allComponents } from "../apps/showcase/docs/routes";
 import pkg from "../package.json" with { type: "json" };
@@ -14,10 +14,7 @@ async function scan(page: Page) {
 }
 
 async function search(page: Page, text: string) {
-  await expect(page.getByRole("button", { name: "Search documentation" })).toHaveAttribute(
-    "aria-keyshortcuts",
-    /Control\+K/,
-  );
+  await waitForSearch(page);
   await page.keyboard.press("Control+k");
   const field = page.getByRole("combobox", { name: "Search documentation" });
   await expect(field).toBeFocused();
@@ -29,7 +26,7 @@ async function search(page: Page, text: string) {
 test("search ranks components, navigates by arrow keys, jumps to props and changes appearance", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openGuide(page, "/");
   await page.getByRole("button", { name: "Search documentation" }).focus();
   const field = await search(page, "button");
   const current = page.locator(".guide-result[data-highlighted] span");
@@ -59,7 +56,7 @@ test("search ranks components, navigates by arrow keys, jumps to props and chang
 test("search reaches token and icon entries at phone width", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/");
+  await openGuide(page, "/");
   await page.getByRole("button", { name: "Search documentation" }).click();
   const field = page.getByRole("combobox", { name: "Search documentation" });
   await field.fill("--tact-color-text-primary");
@@ -82,7 +79,7 @@ test("search reaches token and icon entries at phone width", async ({ page, cont
 });
 
 test("search indexes grouped props and component helpers", async ({ page }) => {
-  await page.goto("/");
+  await openGuide(page, "/");
   await page.getByRole("button", { name: "Search documentation" }).click();
   const field = page.getByRole("combobox", { name: "Search documentation" });
   for (const [term, label] of [
@@ -188,7 +185,7 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/docs/theming");
+  await openGuide(page, "/docs/theming");
   const accent = page.getByLabel("Accent", { exact: true });
   await expect(accent).toBeEnabled();
   await accent.fill("#ffffff");
@@ -270,7 +267,7 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
 
 test("Relay's theme preview keeps task progress local and fits a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 750 });
-  await page.goto("/docs/theming");
+  await openGuide(page, "/docs/theming");
   const preview = page.locator(".theme-sample");
   const relay = preview.getByRole("tab", { name: "Relay" });
   await relay.click();
@@ -293,7 +290,7 @@ test("Relay's theme preview keeps task progress local and fits a phone", async (
 });
 
 test("motion gallery compares gesture and transition with reduced motion", async ({ page }) => {
-  await page.goto("/docs/motion");
+  await openGuide(page, "/docs/motion");
   const marker = page.locator(".sample-track span");
   const ribbon = page.locator(".guide-preview [aria-hidden=true] > span[style*='left']");
   await expect(marker).toHaveCSS("transition-duration", "0.28s");

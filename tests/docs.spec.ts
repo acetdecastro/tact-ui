@@ -1,9 +1,9 @@
 import { test, expect, type Locator } from "@playwright/test";
-import { copyCode } from "./preview";
+import { copyCode, openGuide } from "./preview";
 
 test("search shortcut, component preview controls and clipboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await openGuide(page, "/");
   await expect(page.locator(".key-face svg.kubai-icon-command")).toBeVisible();
   await page.getByRole("button", { name: /Search with Command/ }).click();
   await expect(page.locator(".guide-shortcuts svg.kubai-line")).toHaveCount(3);
@@ -37,7 +37,7 @@ test("search shortcut, component preview controls and clipboard", async ({ page,
 });
 test("documentation navigation works at narrow widths", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.goto("/");
+  await openGuide(page, "/");
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Colors" }).click();
   await expect(page.locator("h1")).toHaveText("Colors");
@@ -78,7 +78,7 @@ async function hoverIcon(button: Locator, expected: boolean) {
 test("Kubai stroke and size controls, default stillness, an opt-in animation and reduced motion", async ({
   page,
 }) => {
-  await page.goto("/docs/iconography");
+  await openGuide(page, "/docs/iconography");
   await expect(page.locator(".icon-grid svg")).toHaveCount(6);
   await page.getByRole("combobox", { name: /Size/ }).click();
   await page.getByRole("option", { name: "48", exact: true }).click();
@@ -123,7 +123,7 @@ test("the component directory prefetches only the focused or hovered guide", asy
 });
 
 test("gallery switches the live example and opens its source", async ({ page }) => {
-  await page.goto("/components");
+  await openGuide(page, "/components");
   await page.getByRole("combobox", { name: "Preview component" }).click();
   await page.getByRole("option", { name: "Dialog", exact: true }).click();
   await page.getByRole("link", { name: "View guide" }).click();
@@ -134,7 +134,7 @@ test("gallery switches the live example and opens its source", async ({ page }) 
 test("feedback icons use the theme's semantic ink and retain text in forced colors", async ({
   page,
 }) => {
-  await page.goto("/docs/iconography");
+  await openGuide(page, "/docs/iconography");
   for (const colorScheme of ["dark", "light"] as const) {
     await page.emulateMedia({ colorScheme });
     for (const [tone, name] of [

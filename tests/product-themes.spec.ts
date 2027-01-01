@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { productThemes, tokens } from "@tact-ui/tokens";
-import { copyCode } from "./preview";
+import { copyCode, openGuide } from "./preview";
 
 function rgb(hex: string) {
   return `rgb(${hex.slice(1).match(/../g)?.map((channel) => Number.parseInt(channel, 16)).join(", ")})`;
@@ -12,10 +12,7 @@ test("product presets apply paired colors, type and proportions without changing
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/docs/product-themes");
-  await expect(page.getByRole("button", { name: "Search documentation" })).toHaveAttribute(
-    "aria-keyshortcuts", /Control\+K/,
-  );
+  await openGuide(page, "/docs/product-themes");
   const choose = page.getByRole("combobox", { name: "Product" });
   const preview = page.locator(".guide-preview");
   const button = preview.getByRole("button", { name: "Review preferences" });
@@ -56,7 +53,7 @@ test("a product-only scope keeps its portal, follows system appearance and honor
 }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.goto("/docs/product-themes");
+  await openGuide(page, "/docs/product-themes");
   const scope = page.locator(".guide-preview");
   await expect(scope).not.toHaveAttribute("data-tact-theme");
   const button = scope.getByRole("button", { name: "Review preferences" });
@@ -94,7 +91,7 @@ test("a product-only scope keeps its portal, follows system appearance and honor
 test("both switch positions remain visible in forced colors at large text sizes", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/docs/product-themes");
+  await openGuide(page, "/docs/product-themes");
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(page.getByRole("button", { name: "Open navigation" })).toBeInViewport();
