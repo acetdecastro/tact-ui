@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { copyCode } from "./preview";
 
 test("search shortcut, component preview controls and clipboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -29,11 +30,10 @@ test("search shortcut, component preview controls and clipboard", async ({ page,
   const snippet = page.locator(".guide-code code");
   await expect(snippet.locator(".keyword").first()).toHaveText("import");
   await expect(snippet.locator(".tag .class-name").first()).toBeVisible();
-  await copy.click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await snippet.textContent());
+  const copied = await copyCode(page, "Copy code");
+  expect(copied).toBe(await snippet.textContent());
+  expect(copied).toContain('from "@tact-ui/react"');
   await expect(copy.locator(".tact-check")).toBeVisible();
-  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('from "@tact-ui/react"');
 });
 test("documentation navigation works at narrow widths", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { openPreview } from "./preview";
+import { copyCode, openPreview } from "./preview";
 import tokens from "@tact-ui/tokens/manifest.json" with { type: "json" };
 import { allComponents } from "../apps/showcase/docs/routes";
 import pkg from "../package.json" with { type: "json" };
@@ -215,8 +215,7 @@ test("custom CSS previews stay local across tabs, payment, undo and a portalled 
   await expect(preview.locator("output:visible")).toHaveText("₱18,500.00");
   await page.getByRole("tab", { name: "Folio" }).click();
   await expect(preview.locator("output:visible")).toHaveText("15 min");
-  await page.getByRole("button", { name: "Copy theme CSS" }).click();
-  const text = await page.evaluate(() => navigator.clipboard.readText());
+  const text = await copyCode(page, "Copy theme CSS");
   expect(text).toContain('data-tact-density="compact"');
   expect(text).toContain('data-tact-corners="crisp"');
   expect(text).toContain('.journal[data-tact-theme="dark"]');

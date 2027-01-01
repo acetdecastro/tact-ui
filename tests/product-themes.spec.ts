@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { productThemes, tokens } from "@tact-ui/tokens";
+import { copyCode } from "./preview";
 
 function rgb(hex: string) {
   return `rgb(${hex.slice(1).match(/../g)?.map((channel) => Number.parseInt(channel, 16)).join(", ")})`;
@@ -43,12 +44,10 @@ test("product presets apply paired colors, type and proportions without changing
   }
   await choose.click();
   await page.getByRole("option", { name: "Rezly v1" }).click();
-  await page.getByRole("button", { name: "Copy React theme" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+  expect(await copyCode(page, "Copy React theme")).toContain(
     'product="rezly-v1" data-tact-theme="dark"',
   );
-  await page.getByRole("button", { name: "Copy SwiftUI theme" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(".tactProductTheme(.rezlyV1)");
+  expect(await copyCode(page, "Copy SwiftUI theme")).toContain(".tactProductTheme(.rezlyV1)");
   await expect(page.locator("html")).not.toHaveAttribute("data-tact-product");
 });
 
